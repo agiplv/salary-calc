@@ -6,9 +6,11 @@
     <title>Salary Calculator</title>
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css" />
     <style>
+      .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
       .period-toolbar { margin: 0 16px; width: auto; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results { touch-action: pan-y; }
+      #period-content > .list:first-child { margin-top: 16px; }
     </style>
   </head>
   <body>
@@ -77,7 +79,7 @@
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
-                          <div class="item-title" id="lbl-inputModeSection">Salary Input</div>
+                          <div class="item-title" id="lbl-inputModeSection">Salary Input (monthly)</div>
                           <div id="source-mode-current" class="item-after">Gross</div>
                         </div>
                       </div>
@@ -169,12 +171,12 @@
                     </div>
                   </div>
                 </div>
-                <div class="period-note" id="lbl-period">Results period</div>
-                <div class="period-note" id="period-note">Salary input is monthly. Daily amounts use 260 weekdays per year; public holidays are not deducted.</div>
+                <span id="lbl-period" hidden>Results period</span>
+                <div class="period-note" id="period-note" hidden>Daily amounts use 260 weekdays per year; public holidays are not deducted.</div>
 
               <div class="tabs">
               <div class="tab" id="period-daily" role="tabpanel" aria-labelledby="lbl-periodDaily" aria-describedby="period-note"></div>
-              <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly" aria-describedby="period-note">
+              <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly">
               <div id="period-content">
               <div class="list list-strong list-inset">
                 <ul>
@@ -354,7 +356,7 @@
                 </div>
               </div>
               </div>
-              <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly" aria-describedby="period-note"></div>
+              <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly"></div>
               </div>
               </div>
                 <div class="block"></div>
@@ -587,7 +589,7 @@
       const I18N = {
         en: {
           title: 'Salary Calculator',
-          inputModeSection: 'Salary Input',
+          inputModeSection: 'Salary Input (monthly)',
           grossTab: 'Gross',
           netTab: 'Net',
           employerTab: 'Employer',
@@ -597,7 +599,7 @@
           periodDaily: 'Daily',
           periodMonthly: 'Monthly',
           periodYearly: 'Yearly',
-          periodNote: 'Salary input is monthly. Daily amounts use 260 weekdays per year; public holidays are not deducted.',
+          periodNote: 'Daily amounts use 260 weekdays per year; public holidays are not deducted.',
           gross: 'Salary (Gross) EUR',
           net: 'Salary (Net) EUR',
           employerCost: 'Employer Cost EUR',
@@ -662,7 +664,7 @@
         },
         lv: {
           title: 'Algas kalkulators',
-          inputModeSection: 'Ievades režīms',
+          inputModeSection: 'Ievade (mēnesī)',
           grossTab: 'Bruto',
           netTab: 'Neto',
           employerTab: 'Darba devējs',
@@ -672,7 +674,7 @@
           periodDaily: 'Dienā',
           periodMonthly: 'Mēnesī',
           periodYearly: 'Gadā',
-          periodNote: 'Algu ievada mēnesī. Dienas summas aprēķina, pieņemot 260 darba dienas gadā; svētku dienas netiek atskaitītas.',
+          periodNote: 'Dienas summas aprēķina, pieņemot 260 darba dienas gadā; svētku dienas netiek atskaitītas.',
           gross: 'Alga (Brutto) EUR',
           net: 'Alga (Netto) EUR',
           employerCost: 'Darba devēja izmaksas EUR',
@@ -737,7 +739,7 @@
         },
         ru: {
           title: 'Калькулятор зарплаты',
-          inputModeSection: 'Режим ввода',
+          inputModeSection: 'Ввод (в месяц)',
           grossTab: 'Брутто',
           netTab: 'Нетто',
           employerTab: 'Работодатель',
@@ -747,7 +749,7 @@
           periodDaily: 'В день',
           periodMonthly: 'В месяц',
           periodYearly: 'В год',
-          periodNote: 'Зарплата вводится за месяц. Дневные суммы рассчитаны исходя из 260 будних дней в году; праздничные дни не вычитаются.',
+          periodNote: 'Дневные суммы рассчитаны исходя из 260 будних дней в году; праздничные дни не вычитаются.',
           gross: 'Зарплата (Брутто) EUR',
           net: 'Зарплата (Нетто) EUR',
           employerCost: 'Расходы работодателя EUR',
@@ -1131,6 +1133,7 @@
 
       function updatePeriod(index) {
         currentPeriod = index;
+        $('period-note').hidden = index !== 0;
         periodPanels[index].appendChild(periodContent);
         periodTabs.forEach((tab, i) => {
           const selected = i === currentPeriod;
