@@ -11,6 +11,36 @@
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results { touch-action: pan-y; }
       #period-content > .list:first-child { margin-top: 16px; }
+      .toolbar.tabbar.toolbar-bottom {
+        background: transparent;
+        box-shadow: none;
+      }
+      .toolbar.tabbar.toolbar-bottom .toolbar-inner {
+        left: 16px;
+        right: 16px;
+        width: auto;
+        height: 64px;
+        min-height: 64px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 999px;
+        background: var(--f7-glass-bg-color);
+        box-shadow: var(--f7-glass-shadow);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+      }
+      .toolbar.tabbar.toolbar-bottom .tab-link {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border-radius: 999px;
+      }
+      .toolbar.tabbar.toolbar-bottom .tab-link-active {
+        background: rgba(127, 127, 127, 0.16);
+      }
+      .toolbar.tabbar.toolbar-bottom .icon svg {
+        display: block;
+      }
     </style>
   </head>
   <body>
