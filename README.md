@@ -17,6 +17,19 @@ contributions are not. Actual annual tax settlement can differ. The employer
 rate assumes a permanent contract in the first occupational-accident risk group,
 and does not include optional second-pillar pension contributions.
 
+Finland and Norway use approximate 2026 employee estimates. Finland assumes the
+average municipal tax rate and average employer contributions; its state tax
+bands are progressive, while municipality tax, employee pension/unemployment
+rates, and employer contributions can be changed in Settings. Norway assumes
+employer contribution zone I and uses the 2026 ordinary-income tax, social
+insurance, and bracket-tax rates; the three main rates are editable. These
+estimates omit individual tax-card adjustments, tax credits, church tax, and
+other personal or regional factors, so they are not a substitute for an
+official tax calculation.
+
 Sources: [VMI 2026 income-tax changes](https://www.vmi.lt/evmi/gyventoju-pajamu-mokescio-pakeitimai-nuo-2026-m.),
 [VMI NPD amounts](https://www.vmi.lt/evmi/documents/20142/391008/NPD%20dyd%C5%BEiai.pdf/8ddb3f8e-4628-1e17-9711-40d377742105),
-and [Sodra 2026 contribution rates](https://www.sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus).
+and [Sodra 2026 contribution rates](https://www.sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus),
+[Vero Finland social-insurance rates](https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/being-an-employer/social-insurance-contributions/),
+[Finland 2026 state-tax scale](https://nettopalkka.fi/en/state-income-tax-scale/),
+and [Norway 2026 tax changes](https://www.regjeringen.no/id3144251/).
