@@ -100,6 +100,8 @@
                         <option value="ee">Estonia</option>
                         <option value="se">Sweden</option>
                         <option value="lt">Lithuania</option>
+                        <option value="fi">Finland</option>
+                        <option value="no">Norway</option>
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
@@ -216,6 +218,7 @@
                 </ul>
               </div>
 
+              <div class="block country-estimate-note display-none" id="country-estimate-note"></div>
               <div class="period-results" id="period-results">
                 <div class="toolbar tabbar period-toolbar">
                   <div class="toolbar-inner">
@@ -405,6 +408,78 @@
                                <div id="r-lt-non-tax-min" class="item-after">0.00 €</div>
                              </div>
                             </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiEmployeePension">Employee Pension Contribution</div>
+                               <div id="r-fi-employee-pension" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiEmployeeUnemployment">Employee Unemployment Insurance</div>
+                               <div id="r-fi-employee-unemployment" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiHealthContribution">Health Insurance Contributions</div>
+                               <div id="r-fi-health-contribution" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiStateTax">State Income Tax</div>
+                               <div id="r-fi-state-tax" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiMunicipalTax">Municipal Tax</div>
+                               <div id="r-fi-municipal-tax" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiEmployerContributions">Employer Contributions</div>
+                               <div id="r-fi-employer-contributions" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content fi-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-fiDeductions">Estimated Deductions</div>
+                               <div id="r-fi-deductions" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content no-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-noSocialSecurity">National Insurance Contribution</div>
+                               <div id="r-no-social-security" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
+                            <li class="item-content no-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-noIncomeTax">Tax on Ordinary Income</div>
+                               <div id="r-no-income-tax" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
+                            <li class="item-content no-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-noBracketTax">Bracket Tax</div>
+                               <div id="r-no-bracket-tax" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
+                            <li class="item-content no-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-noEmployerContributions">Employer Contributions</div>
+                               <div id="r-no-employer-contributions" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
+                            <li class="item-content no-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-noDeductions">Standard and Personal Deductions</div>
+                               <div id="r-no-deductions" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
                             <li class="item-content">
                              <div class="item-inner">
                                <div class="item-title" id="lbl-taxableBase">Taxable Base</div>
@@ -451,6 +526,10 @@
                         <option value="en">English</option>
                         <option value="lv">Latviešu</option>
                         <option value="ru">Русский</option>
+                        <option value="fi">Suomi</option>
+                        <option value="sv">Svenska</option>
+                        <option value="no">Norsk</option>
+                        <option value="lt">Lietuvių</option>
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
@@ -747,6 +826,62 @@
                       </div>
                     </div>
                   </li>
+                  <li class="item-content item-input item-input-outline fi-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingFiMunicipalTax">Municipal Tax (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="fi-municipal-tax-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline fi-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingFiEmployeePension">Employee Pension Contribution (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="fi-employee-pension-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline fi-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingFiEmployeeUnemployment">Employee Unemployment Insurance (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="fi-employee-unemployment-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline fi-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingFiEmployerContributions">Employer Contributions (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="fi-employer-contributions-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline no-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingNoIncomeTax">Tax on Ordinary Income (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="no-income-tax-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline no-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingNoSocialSecurity">National Insurance Contribution (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="no-social-security-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline no-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingNoEmployerContributions">Employer Contributions, Zone I (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="no-employer-contributions-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
                 </ul>
                </div>
                <div class="block"></div>
@@ -795,9 +930,20 @@
           countryEe: 'Estonia',
           countrySe: 'Sweden',
           countryLt: 'Lithuania',
+          countryFi: 'Finland',
+          countryNo: 'Norway',
+          fiEstimateNote: 'Approximate 2026 estimate using average Finnish municipal and employer rates. Personal credits, church tax, and individual tax-card settings are not included.',
+          noEstimateNote: 'Approximate 2026 estimate for employer contribution zone I. Individual deductions, credits, and regional exceptions are not included.',
           taxBook: 'Tax Book',
           applyNpd: 'Apply NPD',
           dependents: 'Dependents',
+          dependentsOptionZero: '0 dependents',
+          dependentsOptionOne: '1 dependent',
+          dependentsOptionMany: 'dependents',
+          selectCountry: 'Select country',
+          selectSalaryRate: 'Select salary rate',
+          selectSalaryInputMode: 'Select salary input mode',
+          selectLanguage: 'Select language',
           summaryGross: 'Gross Salary',
           inHand: 'In Hand (Net)',
           totalEmployer: 'Total Employer Cost',
@@ -865,9 +1011,32 @@
           settingLtNpdMax: 'Maximum NPD (€)',
           settingLtNpdThreshold: 'NPD Full Amount Salary Limit (€)',
           settingLtNpdReductionRate: 'NPD Reduction Rate (%)',
+          fiEmployeePension: 'Employee Pension Contribution (7.3%)',
+          fiEmployeeUnemployment: 'Employee Unemployment Insurance (0.89%)',
+          fiHealthContribution: 'Health Insurance Contributions',
+          fiStateTax: 'State Income Tax (progressive)',
+          fiMunicipalTax: 'Municipal Tax (average 7.57%)',
+          fiEmployerContributions: 'Employer Contributions (average 19.89%)',
+          fiDeductions: 'Estimated Deductions',
+          settingFiMunicipalTax: 'Municipal Tax (%)',
+          settingFiEmployeePension: 'Employee Pension Contribution (%)',
+          settingFiEmployeeUnemployment: 'Employee Unemployment Insurance (%)',
+          settingFiEmployerContributions: 'Employer Contributions (%)',
+          noSocialSecurity: 'National Insurance Contribution (7.6%)',
+          noIncomeTax: 'Tax on Ordinary Income (22%)',
+          noBracketTax: 'Bracket Tax',
+          noEmployerContributions: 'Employer Contributions (14.1%)',
+          noDeductions: 'Standard and Personal Deductions',
+          settingNoIncomeTax: 'Tax on Ordinary Income (%)',
+          settingNoSocialSecurity: 'National Insurance Contribution (%)',
+          settingNoEmployerContributions: 'Employer Contributions, Zone I (%)',
           langOptionEn: 'English',
           langOptionLv: 'Latviešu',
           langOptionRu: 'Русский',
+          langOptionFi: 'Suomi',
+          langOptionSv: 'Svenska',
+          langOptionNo: 'Norsk',
+          langOptionLt: 'Lietuvių',
         },
         lv: {
           title: 'Algas kalkulators',
@@ -892,6 +1061,8 @@
           countryEe: 'Igaunija',
           countrySe: 'Zviedrija',
           countryLt: 'Lietuva',
+          countryFi: 'Somija',
+          countryNo: 'Norvēģija',
           taxBook: 'Algas nodokļa grāmatiņa',
           applyNpd: 'Piemērot NPD',
           dependents: 'Apgādājamie',
@@ -989,6 +1160,8 @@
           countryEe: 'Эстония',
           countrySe: 'Швеция',
           countryLt: 'Литва',
+          countryFi: 'Финляндия',
+          countryNo: 'Норвегия',
           taxBook: 'Налоговая книжка',
           applyNpd: 'Применять NPD',
           dependents: 'Иждивенцы',
@@ -1064,6 +1237,299 @@
           langOptionRu: 'Русский',
         },
       };
+
+      const localizedSettings = {
+        fi: {
+          title: 'Palkkalaskuri', inputModeSection: 'Palkan syöttö', inputPeriod: 'Palkkajakso',
+          grossTab: 'Brutto', netTab: 'Netto', employerTab: 'Työnantaja', optionsSection: 'Vähennykset',
+          summarySection: 'Yhteenveto', period: 'Tulosten jakso', periodDaily: 'Päivässä',
+          periodMonthly: 'Kuukaudessa', periodYearly: 'Vuodessa', periodHourly: 'Tunnissa',
+          periodNote: 'Päiväkohtaiset summat perustuvat 260 arkipäivään vuodessa; arkipyhiä ei vähennetä.',
+          periodHourlyNote: 'Tuntipalkka perustuu 2 080 työtuntiin vuodessa (260 arkipäivää × 8 tuntia).',
+          gross: 'Bruttopalkka EUR', net: 'Nettopalkka EUR', employerCost: 'Työnantajan kustannus EUR',
+          countryLv: 'Latvia', countryEe: 'Viro', countrySe: 'Ruotsi', countryLt: 'Liettua',
+          countryFi: 'Suomi', countryNo: 'Norja', taxBook: 'Verokortti', applyNpd: 'Sovella NPD:tä',
+          fiEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Suomen keskimääräisillä kunnallis- ja työnantajamaksuilla. Henkilökohtaisia verohyvityksiä, kirkollisveroa tai verokortin yksilöllisiä tietoja ei huomioida.',
+          noEstimateNote: 'Suuntaa-antava vuoden 2026 arvio työnantajamaksujen I alueelle. Henkilökohtaisia vähennyksiä, verohyvityksiä tai alueellisia poikkeuksia ei huomioida.',
+          dependents: 'Huollettavat', dependentsOptionZero: '0 huollettavaa',
+          dependentsOptionOne: '1 huollettava', dependentsOptionMany: 'huollettavaa',
+          selectCountry: 'Valitse maa', selectSalaryRate: 'Valitse palkkajakso',
+          selectSalaryInputMode: 'Valitse palkan syöttötapa', selectLanguage: 'Valitse kieli',
+          summaryGross: 'Bruttopalkka', inHand: 'Käteen (netto)',
+          totalEmployer: 'Työnantajan kokonaiskustannus', breakdown: 'Eritelty laskelma',
+          empSocial: 'Työntekijän VSAOI (10,5 %)', iin: 'Tulovero (25,5 %)',
+          employerSocial: 'Työnantajan VSAOI (23,59 %)', riskDuty: 'Riskimaksu',
+          allowance: 'Verovapaa vähennys + huollettavat', empUnemployment: 'Työntekijän työttömyysvakuutus (1,6 %)',
+          incomeTax: 'Tulovero (22 %)', employerSocialTax: 'Työnantajan sosiaalivero (33 %)',
+          employerUnemployment: 'Työnantajan työttömyysvakuutus (0,8 %)', nonTaxMin: 'Verovapaa vähimmäismäärä',
+          taxableBase: 'Verotettava tulo', grossLabel: 'Brutto', netLabel: 'Netto', taxes: 'Verot',
+          darkMode: 'Tumma', lightMode: 'Vaalea', country: 'Maa', lang: 'Kieli',
+          tabCalculator: 'Laskuri', tabSettings: 'Asetukset', taxSettings: 'Veroasetukset',
+          settingLvEmployeeVsaoi: 'Työntekijän VSAOI (%)', settingLvEmployerVsaoi: 'Työnantajan VSAOI (%)',
+          settingLvIin: 'Tulovero (%)', settingLvNonTaxMin: 'Verovapaa vähimmäismäärä (€)',
+          settingLvDepAllowance: 'Huollettavan vähennys (€)', settingLvRiskDuty: 'Riskimaksu (€)',
+          settingEeEmpUnemployment: 'Työntekijän työttömyysvakuutus (%)',
+          settingEeEmployerUnemployment: 'Työnantajan työttömyysvakuutus (%)',
+          settingEeIncomeTax: 'Tulovero (%)', settingEeEmployerSocialTax: 'Työnantajan sosiaalivero (%)',
+          settingEeNonTaxMinMax: 'Verovapaan määrän enimmäismäärä (€)',
+          settingEeNonTaxMinLow: 'Verovapaan määrän alaraja (€)', settingEeNonTaxMinHigh: 'Verovapaan määrän yläraja (€)',
+          seKommunalskatt: 'Kunnallisvero (32 %)', sePensionFee: 'Eläkemaksu (7 %)',
+          seStateTax: 'Valtion tulovero (20 %)', seEmployerContributions: 'Työnantajamaksut (31,42 %)',
+          seGrundavdrag: 'Perusvähennys', settingSeKommunalskatt: 'Kunnallisvero (%)',
+          settingSeStateTaxRate: 'Valtion tulovero (%)', settingSeStateTaxThreshold: 'Valtionveron raja (SEK/kk)',
+          settingSeGrundavdrag: 'Perusvähennys (SEK/kk)', settingSePensionFeeRate: 'Eläkemaksu (%)',
+          settingSePensionFeeGrossCap: 'Eläkemaksun palkkakatto (SEK/kk)', settingSeEmployerContributions: 'Työnantajamaksut (%)',
+          ltEmployeeSocial: 'Työntekijän sosiaalivakuutus (19,5 %)', ltIncomeTax: 'Tulovero (20 % / 25 % / 32 %)',
+          ltEmployerSocial: 'Työnantajan sosiaalimaksut (1,77 %)', ltNonTaxMin: 'Verovapaat tulot (NPD)',
+          settingLtEmployeeVsd: 'Työntekijän VSD (%)', settingLtEmployeePsd: 'Työntekijän PSD (%)',
+          settingLtEmployerVsd: 'Työnantajan VSD (%)', settingLtEmployerFunds: 'Työnantajamaksut (%)',
+          settingLtSocialCap: 'VSD-maksukatto (€/kk)', settingLtIncomeTaxLow: 'Tuloveron alin verokanta (%)',
+          settingLtIncomeTaxLowThreshold: 'Tuloveron alaraja (€/kk)', settingLtIncomeTaxMid: 'Tuloveron keskimmäinen verokanta (%)',
+          settingLtIncomeTaxHighThreshold: 'Tuloveron keskimmäinen raja (€/kk)',
+          settingLtIncomeTaxHigh: 'Tuloveron ylin verokanta (%)', settingLtNpdMax: 'NPD-enimmäismäärä (€)',
+          settingLtNpdThreshold: 'Täyden NPD:n palkkaraja (€)', settingLtNpdReductionRate: 'NPD:n vähennysprosentti (%)',
+          fiEmployeePension: 'Työntekijän eläkemaksu (7,3 %)',
+          fiEmployeeUnemployment: 'Työntekijän työttömyysvakuutus (0,89 %)',
+          fiHealthContribution: 'Sairausvakuutusmaksut', fiStateTax: 'Valtion tulovero (progressiivinen)',
+          fiMunicipalTax: 'Kunnallisvero (keskiarvo 7,57 %)',
+          fiEmployerContributions: 'Työnantajamaksut (keskiarvo 19,89 %)', fiDeductions: 'Arvioidut vähennykset',
+          settingFiMunicipalTax: 'Kunnallisvero (%)', settingFiEmployeePension: 'Työntekijän eläkemaksu (%)',
+          settingFiEmployeeUnemployment: 'Työntekijän työttömyysvakuutus (%)',
+          settingFiEmployerContributions: 'Työnantajamaksut (%)',
+          noSocialSecurity: 'Sosiaaliturvamaksu (7,6 %)', noIncomeTax: 'Yleisen tulon vero (22 %)',
+          noBracketTax: 'Porrastettu vero', noEmployerContributions: 'Työnantajamaksut (14,1 %)',
+          noDeductions: 'Vakiovähennys ja henkilökohtainen vähennys',
+          settingNoIncomeTax: 'Yleisen tulon vero (%)', settingNoSocialSecurity: 'Sosiaaliturvamaksu (%)',
+          settingNoEmployerContributions: 'Työnantajamaksut, alue I (%)',
+          langOptionEn: 'English', langOptionLv: 'Latviešu', langOptionRu: 'Русский',
+          langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių',
+        },
+        sv: {
+          title: 'Lönekalkylator', inputModeSection: 'Löneinmatning', inputPeriod: 'Löneperiod',
+          grossTab: 'Brutto', netTab: 'Netto', employerTab: 'Arbetsgivare', optionsSection: 'Justeringar',
+          summarySection: 'Sammanfattning', period: 'Resultatperiod', periodDaily: 'Per dag',
+          periodMonthly: 'Per månad', periodYearly: 'Per år', periodHourly: 'Per timme',
+          periodNote: 'Dagsbelopp beräknas på 260 vardagar per år; helgdagar dras inte av.',
+          periodHourlyNote: 'Timlönen beräknas på 2 080 arbetstimmar per år (260 vardagar × 8 timmar).',
+          gross: 'Bruttolön EUR', net: 'Nettolön EUR', employerCost: 'Arbetsgivarens kostnad EUR',
+          countryLv: 'Lettland', countryEe: 'Estland', countrySe: 'Sverige', countryLt: 'Litauen',
+          countryFi: 'Finland', countryNo: 'Norge', taxBook: 'Skattetabell', applyNpd: 'Tillämpa NPD',
+          fiEstimateNote: 'Ungefärlig uppskattning för 2026 med genomsnittlig finsk kommunal- och arbetsgivaravgift. Personliga skatteavdrag, kyrkoskatt och individuella skattekortsuppgifter ingår inte.',
+          noEstimateNote: 'Ungefärlig uppskattning för 2026 i arbetsgivaravgiftszon I. Personliga avdrag, skattereduktioner och regionala undantag ingår inte.',
+          dependents: 'Försörjningsberättigade', dependentsOptionZero: '0 försörjningsberättigade',
+          dependentsOptionOne: '1 försörjningsberättigad', dependentsOptionMany: 'försörjningsberättigade',
+          selectCountry: 'Välj land', selectSalaryRate: 'Välj löneperiod',
+          selectSalaryInputMode: 'Välj inmatningssätt för lön', selectLanguage: 'Välj språk',
+          summaryGross: 'Bruttolön', inHand: 'I handen (netto)',
+          totalEmployer: 'Arbetsgivarens totala kostnad', breakdown: 'Detaljerad beräkning',
+          empSocial: 'Arbetstagarens VSAOI (10,5 %)', iin: 'Inkomstskatt (25,5 %)',
+          employerSocial: 'Arbetsgivarens VSAOI (23,59 %)', riskDuty: 'Riskavgift',
+          allowance: 'Skattefritt belopp + försörjningsberättigade',
+          empUnemployment: 'Arbetstagarens arbetslöshetsförsäkring (1,6 %)', incomeTax: 'Inkomstskatt (22 %)',
+          employerSocialTax: 'Arbetsgivarens socialskatt (33 %)',
+          employerUnemployment: 'Arbetsgivarens arbetslöshetsförsäkring (0,8 %)',
+          nonTaxMin: 'Skattefritt minimibelopp', taxableBase: 'Beskattningsbar inkomst',
+          grossLabel: 'Brutto', netLabel: 'Netto', taxes: 'Skatter', darkMode: 'Mörkt', lightMode: 'Ljust',
+          country: 'Land', lang: 'Språk', tabCalculator: 'Kalkylator', tabSettings: 'Inställningar',
+          taxSettings: 'Skatteinställningar', settingLvEmployeeVsaoi: 'Arbetstagarens VSAOI (%)',
+          settingLvEmployerVsaoi: 'Arbetsgivarens VSAOI (%)', settingLvIin: 'Inkomstskatt (%)',
+          settingLvNonTaxMin: 'Skattefritt minimibelopp (€)', settingLvDepAllowance: 'Avdrag för försörjningsberättigad (€)',
+          settingLvRiskDuty: 'Riskavgift (€)', settingEeEmpUnemployment: 'Arbetstagarens arbetslöshetsförsäkring (%)',
+          settingEeEmployerUnemployment: 'Arbetsgivarens arbetslöshetsförsäkring (%)', settingEeIncomeTax: 'Inkomstskatt (%)',
+          settingEeEmployerSocialTax: 'Arbetsgivarens socialskatt (%)',
+          settingEeNonTaxMinMax: 'Högsta skattefria belopp (€)', settingEeNonTaxMinLow: 'Nedre gräns för skattefritt belopp (€)',
+          settingEeNonTaxMinHigh: 'Övre gräns för skattefritt belopp (€)',
+          seKommunalskatt: 'Kommunalskatt (32 %)', sePensionFee: 'Pensionsavgift (7 %)',
+          seStateTax: 'Statlig inkomstskatt (20 %)', seEmployerContributions: 'Arbetsgivaravgifter (31,42 %)',
+          seGrundavdrag: 'Grundavdrag', settingSeKommunalskatt: 'Kommunalskatt (%)',
+          settingSeStateTaxRate: 'Statlig inkomstskatt (%)', settingSeStateTaxThreshold: 'Gräns för statlig skatt (SEK/mån)',
+          settingSeGrundavdrag: 'Grundavdrag (SEK/mån)', settingSePensionFeeRate: 'Pensionsavgift (%)',
+          settingSePensionFeeGrossCap: 'Lönegräns för pensionsavgift (SEK/mån)',
+          settingSeEmployerContributions: 'Arbetsgivaravgifter (%)',
+          ltEmployeeSocial: 'Arbetstagarens socialförsäkring (19,5 %)',
+          ltIncomeTax: 'Inkomstskatt (20 % / 25 % / 32 %)',
+          ltEmployerSocial: 'Arbetsgivarens socialavgifter (1,77 %)', ltNonTaxMin: 'Skattefri inkomst (NPD)',
+          settingLtEmployeeVsd: 'Arbetstagarens VSD (%)', settingLtEmployeePsd: 'Arbetstagarens PSD (%)',
+          settingLtEmployerVsd: 'Arbetsgivarens VSD (%)', settingLtEmployerFunds: 'Arbetsgivaravgifter (%)',
+          settingLtSocialCap: 'Tak för VSD-avgift (€/mån)', settingLtIncomeTaxLow: 'Lägsta inkomstskattesats (%)',
+          settingLtIncomeTaxLowThreshold: 'Nedre gräns för inkomstskatt (€/mån)',
+          settingLtIncomeTaxMid: 'Mellersta inkomstskattesats (%)',
+          settingLtIncomeTaxHighThreshold: 'Mellersta gräns för inkomstskatt (€/mån)',
+          settingLtIncomeTaxHigh: 'Högsta inkomstskattesats (%)', settingLtNpdMax: 'Högsta NPD (€)',
+          settingLtNpdThreshold: 'Lönegräns för fullt NPD (€)', settingLtNpdReductionRate: 'Minskning av NPD (%)',
+          fiEmployeePension: 'Arbetstagarens pensionsavgift (7,3 %)',
+          fiEmployeeUnemployment: 'Arbetstagarens arbetslöshetsförsäkring (0,89 %)',
+          fiHealthContribution: 'Sjukförsäkringsavgifter', fiStateTax: 'Statlig inkomstskatt (progressiv)',
+          fiMunicipalTax: 'Kommunalskatt (genomsnitt 7,57 %)',
+          fiEmployerContributions: 'Arbetsgivaravgifter (genomsnitt 19,89 %)', fiDeductions: 'Uppskattade avdrag',
+          settingFiMunicipalTax: 'Kommunalskatt (%)', settingFiEmployeePension: 'Arbetstagarens pensionsavgift (%)',
+          settingFiEmployeeUnemployment: 'Arbetstagarens arbetslöshetsförsäkring (%)',
+          settingFiEmployerContributions: 'Arbetsgivaravgifter (%)',
+          noSocialSecurity: 'Socialförsäkringsavgift (7,6 %)', noIncomeTax: 'Skatt på allmän inkomst (22 %)',
+          noBracketTax: 'Trinnskatt', noEmployerContributions: 'Arbetsgivaravgifter (14,1 %)',
+          noDeductions: 'Standardavdrag och personavdrag', settingNoIncomeTax: 'Skatt på allmän inkomst (%)',
+          settingNoSocialSecurity: 'Socialförsäkringsavgift (%)',
+          settingNoEmployerContributions: 'Arbetsgivaravgift, zon I (%)',
+          langOptionEn: 'English', langOptionLv: 'Latviešu', langOptionRu: 'Русский',
+          langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių',
+        },
+        no: {
+          title: 'Lønnskalkulator', inputModeSection: 'Lønnsinput', inputPeriod: 'Lønnsperiode',
+          grossTab: 'Brutto', netTab: 'Netto', employerTab: 'Arbeidsgiver', optionsSection: 'Justeringer',
+          summarySection: 'Sammendrag', period: 'Resultatperiode', periodDaily: 'Per dag',
+          periodMonthly: 'Per måned', periodYearly: 'Per år', periodHourly: 'Per time',
+          periodNote: 'Dagsbeløp beregnes med 260 hverdager per år; helligdager trekkes ikke fra.',
+          periodHourlyNote: 'Timelønn beregnes med 2 080 arbeidstimer per år (260 hverdager × 8 timer).',
+          gross: 'Bruttolønn NOK', net: 'Nettolønn NOK', employerCost: 'Arbeidsgivers kostnad NOK',
+          countryLv: 'Latvia', countryEe: 'Estland', countrySe: 'Sverige', countryLt: 'Litauen',
+          countryFi: 'Finland', countryNo: 'Norge', taxBook: 'Skattekort', applyNpd: 'Bruk NPD',
+          fiEstimateNote: 'Omtrentlig beregning for 2026 med gjennomsnittlig finsk kommune- og arbeidsgiveravgift. Personlige skattefradrag, kirkeskatt og individuelle skattekortopplysninger er ikke inkludert.',
+          noEstimateNote: 'Omtrentlig beregning for 2026 i arbeidsgiveravgiftssone I. Personlige fradrag, skattefradrag og regionale unntak er ikke inkludert.',
+          dependents: 'Forsørgede', dependentsOptionZero: '0 forsørgede',
+          dependentsOptionOne: '1 forsørget', dependentsOptionMany: 'forsørgede',
+          selectCountry: 'Velg land', selectSalaryRate: 'Velg lønnsperiode',
+          selectSalaryInputMode: 'Velg lønnsinput', selectLanguage: 'Velg språk',
+          summaryGross: 'Bruttolønn', inHand: 'Utbetalt (netto)',
+          totalEmployer: 'Arbeidsgivers totale kostnad', breakdown: 'Detaljert beregning',
+          empSocial: 'Arbeidstakers VSAOI (10,5 %)', iin: 'Inntektsskatt (25,5 %)',
+          employerSocial: 'Arbeidsgivers VSAOI (23,59 %)', riskDuty: 'Risikoavgift',
+          allowance: 'Skattefritt beløp + forsørgede',
+          empUnemployment: 'Arbeidstakers arbeidsledighetsforsikring (1,6 %)', incomeTax: 'Inntektsskatt (22 %)',
+          employerSocialTax: 'Arbeidsgivers sosialskatt (33 %)',
+          employerUnemployment: 'Arbeidsgivers arbeidsledighetsforsikring (0,8 %)',
+          nonTaxMin: 'Skattefritt minstebeløp', taxableBase: 'Skattepliktig inntekt',
+          grossLabel: 'Brutto', netLabel: 'Netto', taxes: 'Skatt', darkMode: 'Mørk', lightMode: 'Lys',
+          country: 'Land', lang: 'Språk', tabCalculator: 'Kalkulator', tabSettings: 'Innstillinger',
+          taxSettings: 'Skatteinnstillinger', settingLvEmployeeVsaoi: 'Arbeidstakers VSAOI (%)',
+          settingLvEmployerVsaoi: 'Arbeidsgivers VSAOI (%)', settingLvIin: 'Inntektsskatt (%)',
+          settingLvNonTaxMin: 'Skattefritt minstebeløp (€)', settingLvDepAllowance: 'Fradrag for forsørget (€)',
+          settingLvRiskDuty: 'Risikoavgift (€)', settingEeEmpUnemployment: 'Arbeidstakers arbeidsledighetsforsikring (%)',
+          settingEeEmployerUnemployment: 'Arbeidsgivers arbeidsledighetsforsikring (%)',
+          settingEeIncomeTax: 'Inntektsskatt (%)', settingEeEmployerSocialTax: 'Arbeidsgivers sosialskatt (%)',
+          settingEeNonTaxMinMax: 'Maksimalt skattefritt beløp (€)', settingEeNonTaxMinLow: 'Nedre grense for skattefritt beløp (€)',
+          settingEeNonTaxMinHigh: 'Øvre grense for skattefritt beløp (€)',
+          seKommunalskatt: 'Kommuneskatt (32 %)', sePensionFee: 'Pensjonsavgift (7 %)',
+          seStateTax: 'Statlig inntektsskatt (20 %)', seEmployerContributions: 'Arbeidsgiveravgift (31,42 %)',
+          seGrundavdrag: 'Grunnfradrag', settingSeKommunalskatt: 'Kommuneskatt (%)',
+          settingSeStateTaxRate: 'Statlig inntektsskatt (%)', settingSeStateTaxThreshold: 'Grense for statlig skatt (SEK/mnd.)',
+          settingSeGrundavdrag: 'Grunnfradrag (SEK/mnd.)', settingSePensionFeeRate: 'Pensjonsavgift (%)',
+          settingSePensionFeeGrossCap: 'Lønnsgrense for pensjonsavgift (SEK/mnd.)',
+          settingSeEmployerContributions: 'Arbeidsgiveravgift (%)',
+          ltEmployeeSocial: 'Arbeidstakers sosialforsikring (19,5 %)',
+          ltIncomeTax: 'Inntektsskatt (20 % / 25 % / 32 %)',
+          ltEmployerSocial: 'Arbeidsgivers sosialavgifter (1,77 %)', ltNonTaxMin: 'Skattefri inntekt (NPD)',
+          settingLtEmployeeVsd: 'Arbeidstakers VSD (%)', settingLtEmployeePsd: 'Arbeidstakers PSD (%)',
+          settingLtEmployerVsd: 'Arbeidsgivers VSD (%)', settingLtEmployerFunds: 'Arbeidsgiveravgifter (%)',
+          settingLtSocialCap: 'Grense for VSD-avgift (€/mnd.)', settingLtIncomeTaxLow: 'Laveste inntektsskattesats (%)',
+          settingLtIncomeTaxLowThreshold: 'Nedre inntektsgrense (€/mnd.)',
+          settingLtIncomeTaxMid: 'Mellomste inntektsskattesats (%)',
+          settingLtIncomeTaxHighThreshold: 'Mellomste inntektsgrense (€/mnd.)',
+          settingLtIncomeTaxHigh: 'Høyeste inntektsskattesats (%)', settingLtNpdMax: 'Maksimal NPD (€)',
+          settingLtNpdThreshold: 'Lønnsgrense for full NPD (€)', settingLtNpdReductionRate: 'Reduksjon av NPD (%)',
+          fiEmployeePension: 'Arbeidstakers pensjonsavgift (7,3 %)',
+          fiEmployeeUnemployment: 'Arbeidstakers arbeidsledighetsforsikring (0,89 %)',
+          fiHealthContribution: 'Sykeforsikringsavgifter', fiStateTax: 'Statlig inntektsskatt (progressiv)',
+          fiMunicipalTax: 'Kommuneskatt (gjennomsnitt 7,57 %)',
+          fiEmployerContributions: 'Arbeidsgiveravgifter (gjennomsnitt 19,89 %)', fiDeductions: 'Beregnede fradrag',
+          settingFiMunicipalTax: 'Kommuneskatt (%)', settingFiEmployeePension: 'Arbeidstakers pensjonsavgift (%)',
+          settingFiEmployeeUnemployment: 'Arbeidstakers arbeidsledighetsforsikring (%)',
+          settingFiEmployerContributions: 'Arbeidsgiveravgifter (%)',
+          noSocialSecurity: 'Trygdeavgift (7,6 %)', noIncomeTax: 'Skatt på alminnelig inntekt (22 %)',
+          noBracketTax: 'Trinnskatt', noEmployerContributions: 'Arbeidsgiveravgift (14,1 %)',
+          noDeductions: 'Minstefradrag og personfradrag', settingNoIncomeTax: 'Skatt på alminnelig inntekt (%)',
+          settingNoSocialSecurity: 'Trygdeavgift (%)', settingNoEmployerContributions: 'Arbeidsgiveravgift, sone I (%)',
+          langOptionEn: 'English', langOptionLv: 'Latviešu', langOptionRu: 'Русский',
+          langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių',
+        },
+        lt: {
+          title: 'Atlyginimo skaičiuoklė', inputModeSection: 'Atlyginimo įvestis', inputPeriod: 'Atlyginimo laikotarpis',
+          grossTab: 'Bruto', netTab: 'Neto', employerTab: 'Darbdavys', optionsSection: 'Koregavimai',
+          summarySection: 'Suvestinė', period: 'Rezultatų laikotarpis', periodDaily: 'Per dieną',
+          periodMonthly: 'Per mėnesį', periodYearly: 'Per metus', periodHourly: 'Per valandą',
+          periodNote: 'Dienos sumos apskaičiuotos pagal 260 darbo dienų per metus; šventinės dienos neatimamos.',
+          periodHourlyNote: 'Valandinis atlygis apskaičiuotas pagal 2 080 darbo valandų per metus (260 darbo dienų × 8 val.).',
+          gross: 'Bruto atlyginimas EUR', net: 'Neto atlyginimas EUR', employerCost: 'Darbdavio išlaidos EUR',
+          countryLv: 'Latvija', countryEe: 'Estija', countrySe: 'Švedija', countryLt: 'Lietuva',
+          countryFi: 'Suomija', countryNo: 'Norvegija', taxBook: 'Mokesčių knygelė', applyNpd: 'Taikyti NPD',
+          fiEstimateNote: 'Apytikslis 2026 m. įvertis pagal vidutinius Suomijos savivaldybių ir darbdavio tarifus. Asmeniniai kreditai, bažnyčios mokestis ir individualūs mokesčių kortelės duomenys neįtraukti.',
+          noEstimateNote: 'Apytikslis 2026 m. įvertis darbdavio įmokų I zonoje. Asmeninės atskaitos, kreditai ir regioninės išimtys neįtraukti.',
+          dependents: 'Išlaikomi asmenys', dependentsOptionZero: '0 išlaikomų asmenų',
+          dependentsOptionOne: '1 išlaikomas asmuo', dependentsOptionMany: 'išlaikomi asmenys',
+          selectCountry: 'Pasirinkite šalį', selectSalaryRate: 'Pasirinkite atlyginimo laikotarpį',
+          selectSalaryInputMode: 'Pasirinkite atlyginimo įvesties būdą', selectLanguage: 'Pasirinkite kalbą',
+          summaryGross: 'Bruto atlyginimas', inHand: 'Į rankas (neto)',
+          totalEmployer: 'Visos darbdavio išlaidos', breakdown: 'Išsamus skaičiavimas',
+          empSocial: 'Darbuotojo VSAOI (10,5 %)', iin: 'Pajamų mokestis (25,5 %)',
+          employerSocial: 'Darbdavio VSAOI (23,59 %)', riskDuty: 'Rizikos mokestis',
+          allowance: 'Neapmokestinama suma + išlaikomi asmenys',
+          empUnemployment: 'Darbuotojo nedarbo draudimas (1,6 %)', incomeTax: 'Pajamų mokestis (22 %)',
+          employerSocialTax: 'Darbdavio socialinis mokestis (33 %)',
+          employerUnemployment: 'Darbdavio nedarbo draudimas (0,8 %)',
+          nonTaxMin: 'Neapmokestinamasis minimumas', taxableBase: 'Apmokestinamosios pajamos',
+          grossLabel: 'Bruto', netLabel: 'Neto', taxes: 'Mokesčiai', darkMode: 'Tamsus', lightMode: 'Šviesus',
+          country: 'Šalis', lang: 'Kalba', tabCalculator: 'Skaičiuoklė', tabSettings: 'Nustatymai',
+          taxSettings: 'Mokesčių nustatymai', settingLvEmployeeVsaoi: 'Darbuotojo VSAOI (%)',
+          settingLvEmployerVsaoi: 'Darbdavio VSAOI (%)', settingLvIin: 'Pajamų mokestis (%)',
+          settingLvNonTaxMin: 'Neapmokestinamasis minimumas (€)', settingLvDepAllowance: 'Lengvata išlaikomam asmeniui (€)',
+          settingLvRiskDuty: 'Rizikos mokestis (€)', settingEeEmpUnemployment: 'Darbuotojo nedarbo draudimas (%)',
+          settingEeEmployerUnemployment: 'Darbdavio nedarbo draudimas (%)', settingEeIncomeTax: 'Pajamų mokestis (%)',
+          settingEeEmployerSocialTax: 'Darbdavio socialinis mokestis (%)',
+          settingEeNonTaxMinMax: 'Didžiausias neapmokestinamasis minimumas (€)',
+          settingEeNonTaxMinLow: 'Apatinė neapmokestinamojo minimumo riba (€)',
+          settingEeNonTaxMinHigh: 'Viršutinė neapmokestinamojo minimumo riba (€)',
+          seKommunalskatt: 'Savivaldybės mokestis (32 %)', sePensionFee: 'Pensijos įmoka (7 %)',
+          seStateTax: 'Valstybinis pajamų mokestis (20 %)', seEmployerContributions: 'Darbdavio įmokos (31,42 %)',
+          seGrundavdrag: 'Bazinė atskaita', settingSeKommunalskatt: 'Savivaldybės mokestis (%)',
+          settingSeStateTaxRate: 'Valstybinis pajamų mokestis (%)',
+          settingSeStateTaxThreshold: 'Valstybinio mokesčio riba (SEK/mėn.)',
+          settingSeGrundavdrag: 'Bazinė atskaita (SEK/mėn.)', settingSePensionFeeRate: 'Pensijos įmoka (%)',
+          settingSePensionFeeGrossCap: 'Pensijos įmokos atlyginimo riba (SEK/mėn.)',
+          settingSeEmployerContributions: 'Darbdavio įmokos (%)',
+          ltEmployeeSocial: 'Darbuotojo socialinis draudimas (19,5 %)',
+          ltIncomeTax: 'Pajamų mokestis (20 % / 25 % / 32 %)',
+          ltEmployerSocial: 'Darbdavio socialinės įmokos (1,77 %)', ltNonTaxMin: 'Neapmokestinamosios pajamos (NPD)',
+          settingLtEmployeeVsd: 'Darbuotojo VSD (%)', settingLtEmployeePsd: 'Darbuotojo PSD (%)',
+          settingLtEmployerVsd: 'Darbdavio VSD (%)', settingLtEmployerFunds: 'Darbdavio fondai (%)',
+          settingLtSocialCap: 'VSD įmokų riba (€/mėn.)', settingLtIncomeTaxLow: 'Mažesnis pajamų mokesčio tarifas (%)',
+          settingLtIncomeTaxLowThreshold: 'Žemesnė pajamų mokesčio riba (€/mėn.)',
+          settingLtIncomeTaxMid: 'Vidutinis pajamų mokesčio tarifas (%)',
+          settingLtIncomeTaxHighThreshold: 'Vidutinė pajamų mokesčio riba (€/mėn.)',
+          settingLtIncomeTaxHigh: 'Didesnis pajamų mokesčio tarifas (%)',
+          settingLtNpdMax: 'Didžiausias NPD (€)', settingLtNpdThreshold: 'Atlyginimo riba pilnam NPD (€)',
+          settingLtNpdReductionRate: 'NPD mažinimo tarifas (%)',
+          fiEmployeePension: 'Darbuotojo pensijų įmoka (7,3 %)',
+          fiEmployeeUnemployment: 'Darbuotojo nedarbo draudimas (0,89 %)',
+          fiHealthContribution: 'Sveikatos draudimo įmokos', fiStateTax: 'Valstybinis pajamų mokestis (progresinis)',
+          fiMunicipalTax: 'Savivaldybės mokestis (vidutiniškai 7,57 %)',
+          fiEmployerContributions: 'Darbdavio įmokos (vidutiniškai 19,89 %)', fiDeductions: 'Apskaičiuotos atskaitos',
+          settingFiMunicipalTax: 'Savivaldybės mokestis (%)', settingFiEmployeePension: 'Darbuotojo pensijų įmoka (%)',
+          settingFiEmployeeUnemployment: 'Darbuotojo nedarbo draudimas (%)',
+          settingFiEmployerContributions: 'Darbdavio įmokos (%)',
+          noSocialSecurity: 'Socialinio draudimo įmoka (7,6 %)', noIncomeTax: 'Paprastųjų pajamų mokestis (22 %)',
+          noBracketTax: 'Pakopinis mokestis', noEmployerContributions: 'Darbdavio įmokos (14,1 %)',
+          noDeductions: 'Standartinė ir asmeninė atskaita',
+          settingNoIncomeTax: 'Paprastųjų pajamų mokestis (%)', settingNoSocialSecurity: 'Socialinio draudimo įmoka (%)',
+          settingNoEmployerContributions: 'Darbdavio įmokos, I zona (%)',
+          langOptionEn: 'English', langOptionLv: 'Latviešu', langOptionRu: 'Русский',
+          langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių',
+        },
+      };
+      Object.assign(I18N, Object.fromEntries(Object.entries(localizedSettings).map(([lang, translations]) =>
+        [lang, { ...I18N.en, ...translations }])));
+      Object.assign(I18N.lv, { langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių' });
+      Object.assign(I18N.ru, { langOptionFi: 'Suomi', langOptionSv: 'Svenska', langOptionNo: 'Norsk', langOptionLt: 'Lietuvių' });
+      Object.assign(I18N.lv, {
+        dependentsOptionZero: '0 apgādājamie', dependentsOptionOne: '1 apgādājamais',
+        dependentsOptionMany: 'apgādājamie', selectCountry: 'Izvēlieties valsti',
+        selectSalaryRate: 'Izvēlieties algas periodu', selectSalaryInputMode: 'Izvēlieties algas ievades veidu',
+        selectLanguage: 'Izvēlieties valodu',
+      });
+      Object.assign(I18N.ru, {
+        dependentsOptionZero: '0 иждивенцев', dependentsOptionOne: '1 иждивенец',
+        dependentsOptionMany: 'иждивенцев', selectCountry: 'Выберите страну',
+        selectSalaryRate: 'Выберите период зарплаты', selectSalaryInputMode: 'Выберите способ ввода зарплаты',
+        selectLanguage: 'Выберите язык',
+      });
 
       // ── Latvia calculator ─────────────────────────────────────────────────────
       const LV_RATES = {
@@ -1283,6 +1749,125 @@
         return (lo + hi) / 2;
       }
 
+      const FI_RATES = {
+        municipalTax: 0.0757,
+        employeePension: 0.073,
+        employeeUnemployment: 0.0089,
+        medicalCare: 0.011,
+        dailyAllowance: 0.0088,
+        dailyAllowanceThreshold: 17255,
+        employerContributions: 0.1989,
+        employmentDeduction: 750,
+        municipalBasicDeduction: 4265,
+        stateTaxBrackets: [
+          { limit: 22000, baseTax: 0, rate: 0.1264 },
+          { limit: 32600, baseTax: 2780.8, rate: 0.19 },
+          { limit: 40100, baseTax: 4794.8, rate: 0.3025 },
+          { limit: 52100, baseTax: 7063.55, rate: 0.3325 },
+          { limit: Infinity, baseTax: 11053.55, rate: 0.375 },
+        ],
+      };
+
+      function fiStateTax(annualTaxableIncome) {
+        const bracket = FI_RATES.stateTaxBrackets.find(item => annualTaxableIncome <= item.limit);
+        const previousLimit = FI_RATES.stateTaxBrackets[FI_RATES.stateTaxBrackets.indexOf(bracket) - 1]?.limit || 0;
+        return bracket.baseTax + Math.max(0, annualTaxableIncome - previousLimit) * bracket.rate;
+      }
+
+      function fiBreakdownFromGross(gross) {
+        const annualGross = gross * 12;
+        const employeePension = gross * FI_RATES.employeePension;
+        const employeeUnemployment = gross * FI_RATES.employeeUnemployment;
+        const annualEmployeeContributions = (employeePension + employeeUnemployment) * 12;
+        const healthContribution = gross * FI_RATES.medicalCare
+          + (annualGross >= FI_RATES.dailyAllowanceThreshold ? gross * FI_RATES.dailyAllowance : 0);
+        const stateTaxBase = Math.max(0, annualGross - annualEmployeeContributions - FI_RATES.employmentDeduction);
+        const stateTax = fiStateTax(stateTaxBase) / 12;
+        const municipalTaxBase = Math.max(0, annualGross - annualEmployeeContributions - FI_RATES.municipalBasicDeduction);
+        const municipalTax = municipalTaxBase * FI_RATES.municipalTax / 12;
+        const employerContributions = gross * FI_RATES.employerContributions;
+        const totalEmployerCost = gross + employerContributions;
+        const deductions = (FI_RATES.employmentDeduction + FI_RATES.municipalBasicDeduction) / 12;
+        const net = gross - employeePension - employeeUnemployment - healthContribution - stateTax - municipalTax;
+        return {
+          gross, net, employeePension, employeeUnemployment, healthContribution, stateTax,
+          municipalTax, employerContributions, deductions, taxableBase: stateTaxBase / 12, totalEmployerCost,
+        };
+      }
+
+      function fiGrossFromNet(targetNet) {
+        if (targetNet <= 0) return 0;
+        let lo = 0, hi = targetNet * 4 + 10000;
+        for (let i = 0; i < 64; i++) {
+          const mid = (lo + hi) / 2;
+          if (fiBreakdownFromGross(mid).net < targetNet) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function fiGrossFromEmployerCost(employerCost) {
+        if (employerCost <= 0) return 0;
+        return employerCost / (1 + FI_RATES.employerContributions);
+      }
+
+      const NO_RATES = {
+        incomeTax: 0.22,
+        socialSecurity: 0.076,
+        employerContributions: 0.141,
+        minimumDeductionRate: 0.46,
+        minimumDeductionCap: 95700,
+        personalDeduction: 114540,
+        bracketTax: [
+          { threshold: 226100, rate: 0.017 },
+          { threshold: 318300, rate: 0.04 },
+          { threshold: 725050, rate: 0.137 },
+          { threshold: 980100, rate: 0.168 },
+          { threshold: 1467200, rate: 0.178 },
+        ],
+      };
+
+      function noBracketTax(annualIncome) {
+        return NO_RATES.bracketTax.reduce((tax, bracket, index) => {
+          const nextThreshold = NO_RATES.bracketTax[index + 1]?.threshold || Infinity;
+          const bracketIncome = Math.max(0, Math.min(annualIncome, nextThreshold) - bracket.threshold);
+          return tax + bracketIncome * bracket.rate;
+        }, 0);
+      }
+
+      function noBreakdownFromGross(gross) {
+        const annualGross = gross * 12;
+        const minimumDeduction = Math.min(annualGross * NO_RATES.minimumDeductionRate, NO_RATES.minimumDeductionCap);
+        const deductions = minimumDeduction + NO_RATES.personalDeduction;
+        const taxableBase = Math.max(0, annualGross - deductions);
+        const incomeTax = taxableBase * NO_RATES.incomeTax / 12;
+        const bracketTax = noBracketTax(annualGross) / 12;
+        const socialSecurity = gross * NO_RATES.socialSecurity;
+        const employerContributions = gross * NO_RATES.employerContributions;
+        const totalEmployerCost = gross + employerContributions;
+        const net = gross - incomeTax - bracketTax - socialSecurity;
+        return {
+          gross, net, incomeTax, bracketTax, socialSecurity, employerContributions,
+          deductions: deductions / 12, taxableBase: taxableBase / 12, totalEmployerCost,
+        };
+      }
+
+      function noGrossFromNet(targetNet) {
+        if (targetNet <= 0) return 0;
+        let lo = 0, hi = targetNet * 4 + 10000;
+        for (let i = 0; i < 64; i++) {
+          const mid = (lo + hi) / 2;
+          if (noBreakdownFromGross(mid).net < targetNet) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function noGrossFromEmployerCost(employerCost) {
+        if (employerCost <= 0) return 0;
+        return employerCost / (1 + NO_RATES.employerContributions);
+      }
+
       // ── Framework7 app ────────────────────────────────────────────────────────
       const app = new Framework7({
         el: '#app',
@@ -1345,6 +1930,13 @@
       const ltNpdMaxInput = $('lt-npd-max-input');
       const ltNpdThresholdInput = $('lt-npd-threshold-input');
       const ltNpdReductionRateInput = $('lt-npd-reduction-rate-input');
+      const fiMunicipalTaxInput = $('fi-municipal-tax-input');
+      const fiEmployeePensionInput = $('fi-employee-pension-input');
+      const fiEmployeeUnemploymentInput = $('fi-employee-unemployment-input');
+      const fiEmployerContributionsInput = $('fi-employer-contributions-input');
+      const noIncomeTaxInput = $('no-income-tax-input');
+      const noSocialSecurityInput = $('no-social-security-input');
+      const noEmployerContributionsInput = $('no-employer-contributions-input');
 
       const LABEL_MAP = {
         'lbl-country': 'country',
@@ -1429,6 +2021,25 @@
         'lbl-settingLtNpdMax': 'settingLtNpdMax',
         'lbl-settingLtNpdThreshold': 'settingLtNpdThreshold',
         'lbl-settingLtNpdReductionRate': 'settingLtNpdReductionRate',
+        'lbl-fiEmployeePension': 'fiEmployeePension',
+        'lbl-fiEmployeeUnemployment': 'fiEmployeeUnemployment',
+        'lbl-fiHealthContribution': 'fiHealthContribution',
+        'lbl-fiStateTax': 'fiStateTax',
+        'lbl-fiMunicipalTax': 'fiMunicipalTax',
+        'lbl-fiEmployerContributions': 'fiEmployerContributions',
+        'lbl-fiDeductions': 'fiDeductions',
+        'lbl-settingFiMunicipalTax': 'settingFiMunicipalTax',
+        'lbl-settingFiEmployeePension': 'settingFiEmployeePension',
+        'lbl-settingFiEmployeeUnemployment': 'settingFiEmployeeUnemployment',
+        'lbl-settingFiEmployerContributions': 'settingFiEmployerContributions',
+        'lbl-noSocialSecurity': 'noSocialSecurity',
+        'lbl-noIncomeTax': 'noIncomeTax',
+        'lbl-noBracketTax': 'noBracketTax',
+        'lbl-noEmployerContributions': 'noEmployerContributions',
+        'lbl-noDeductions': 'noDeductions',
+        'lbl-settingNoIncomeTax': 'settingNoIncomeTax',
+        'lbl-settingNoSocialSecurity': 'settingNoSocialSecurity',
+        'lbl-settingNoEmployerContributions': 'settingNoEmployerContributions',
       };
       const CALCULATOR_MAP = {
         lv: {
@@ -1451,11 +2062,21 @@
           grossFromNet: ltGrossFromNet,
           grossFromEmployerCost: ltGrossFromEmployerCost,
         },
+        fi: {
+          breakdownFromGross: fiBreakdownFromGross,
+          grossFromNet: fiGrossFromNet,
+          grossFromEmployerCost: fiGrossFromEmployerCost,
+        },
+        no: {
+          breakdownFromGross: noBreakdownFromGross,
+          grossFromNet: noGrossFromNet,
+          grossFromEmployerCost: noGrossFromEmployerCost,
+        },
       };
 
       // ── State ─────────────────────────────────────────────────────────────────
-      const VALID_COUNTRIES = ['lv', 'ee', 'se', 'lt'];
-      const VALID_LANGS = ['en', 'lv', 'ru'];
+      const VALID_COUNTRIES = ['lv', 'ee', 'se', 'lt', 'fi', 'no'];
+      const VALID_LANGS = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt'];
       const savedCountry = localStorage.getItem('country');
       let currentCountry = VALID_COUNTRIES.includes(savedCountry) ? savedCountry : 'lv';
       const savedLang = localStorage.getItem('lang');
@@ -1475,7 +2096,10 @@
 
       function round2(value) { return Math.round(value * 100) / 100; }
 
-      function getCurrencySymbol() { return currentCountry === 'se' ? 'kr' : '€'; }
+      function getCurrencySymbol() {
+        if (currentCountry === 'se' || currentCountry === 'no') return 'kr';
+        return '€';
+      }
 
       function periodFactor(period) {
         return [12 / 2080, 12 / 260, 1, 12][period];
@@ -1543,6 +2167,8 @@
         if (country === 'ee') return t.countryEe;
         if (country === 'se') return t.countrySe;
         if (country === 'lt') return t.countryLt;
+        if (country === 'fi') return t.countryFi;
+        if (country === 'no') return t.countryNo;
         return t.countryLv;
       }
 
@@ -1557,6 +2183,10 @@
         const t = I18N[currentLang];
         if (lang === 'lv') return t.langOptionLv;
         if (lang === 'ru') return t.langOptionRu;
+        if (lang === 'fi') return t.langOptionFi;
+        if (lang === 'sv') return t.langOptionSv;
+        if (lang === 'no') return t.langOptionNo;
+        if (lang === 'lt') return t.langOptionLt;
         return t.langOptionEn;
       }
 
@@ -1605,6 +2235,8 @@
         const isEstonia = country === 'ee';
         const isSweden = country === 'se';
         const isLithuania = country === 'lt';
+        const isFinland = country === 'fi';
+        const isNorway = country === 'no';
         countrySelect.value = country;
         document.querySelectorAll('.salary-option-row').forEach(el => {
           el.classList.toggle('display-none', !isLatvia && !isLithuania);
@@ -1633,7 +2265,20 @@
         document.querySelectorAll('.lt-tax-config').forEach(el => {
           el.classList.toggle('display-none', !isLithuania);
         });
+        document.querySelectorAll('.fi-row').forEach(el => {
+          el.classList.toggle('display-none', !isFinland);
+        });
+        document.querySelectorAll('.fi-tax-config').forEach(el => {
+          el.classList.toggle('display-none', !isFinland);
+        });
+        document.querySelectorAll('.no-row').forEach(el => {
+          el.classList.toggle('display-none', !isNorway);
+        });
+        document.querySelectorAll('.no-tax-config').forEach(el => {
+          el.classList.toggle('display-none', !isNorway);
+        });
         $('lbl-taxBook').textContent = isLithuania ? I18N[currentLang].applyNpd : I18N[currentLang].taxBook;
+        updateCountryEstimateNote();
         localStorage.setItem('country', country);
         updateCurrencyDependentLabels();
         syncSelectionLabels();
@@ -1652,6 +2297,8 @@
         countrySelect.querySelector('option[value="ee"]').textContent = t.countryEe;
         countrySelect.querySelector('option[value="se"]').textContent = t.countrySe;
         countrySelect.querySelector('option[value="lt"]').textContent = t.countryLt;
+        countrySelect.querySelector('option[value="fi"]').textContent = t.countryFi;
+        countrySelect.querySelector('option[value="no"]').textContent = t.countryNo;
         $('lbl-taxBook').textContent = currentCountry === 'lt' ? t.applyNpd : t.taxBook;
         updatePeriodNote();
         sourceModeSelect.querySelector('option[value="gross"]').textContent = t.grossTab;
@@ -1662,20 +2309,45 @@
         inputPeriodSelect.querySelector('option[value="monthly"]').textContent = t.periodMonthly;
         inputPeriodSelect.querySelector('option[value="yearly"]').textContent = t.periodYearly;
         inputPeriodSelect.value = ['hourly', 'daily', 'monthly', 'yearly'][inputPeriod];
+        [...dependentsSelect.options].forEach(option => {
+          const count = Number(option.value);
+          option.textContent = count === 0
+            ? t.dependentsOptionZero
+            : count === 1
+              ? t.dependentsOptionOne
+              : `${count} ${t.dependentsOptionMany}`;
+        });
+        countrySelect.closest('.smart-select').setAttribute('aria-label', t.selectCountry);
+        inputPeriodSelect.closest('.smart-select').setAttribute('aria-label', t.selectSalaryRate);
+        sourceModeSelect.closest('.smart-select').setAttribute('aria-label', t.selectSalaryInputMode);
+        langSelect.closest('.smart-select').setAttribute('aria-label', t.selectLanguage);
+        dependentsSelect.setAttribute('aria-label', t.dependents);
         langSelect.querySelector('option[value="en"]').textContent = t.langOptionEn;
         langSelect.querySelector('option[value="lv"]').textContent = t.langOptionLv;
         langSelect.querySelector('option[value="ru"]').textContent = t.langOptionRu;
+        langSelect.querySelector('option[value="fi"]').textContent = t.langOptionFi;
+        langSelect.querySelector('option[value="sv"]').textContent = t.langOptionSv;
+        langSelect.querySelector('option[value="no"]').textContent = t.langOptionNo;
+        langSelect.querySelector('option[value="lt"]').textContent = t.langOptionLt;
         langSelect.value = currentLang;
         updateCurrencyDependentLabels();
+        updateCountryEstimateNote();
         syncSelectionLabels();
       }
 
       function updateCurrencyDependentLabels() {
-        const currency = currentCountry === 'se' ? 'SEK' : 'EUR';
+        const currency = currentCountry === 'se' ? 'SEK' : currentCountry === 'no' ? 'NOK' : 'EUR';
         const t = I18N[currentLang];
         $('lbl-gross').textContent = t.gross.replace('EUR', currency);
         $('lbl-net').textContent = t.net.replace('EUR', currency);
         $('lbl-employerCost').textContent = t.employerCost.replace('EUR', currency);
+      }
+
+      function updateCountryEstimateNote() {
+        const note = $('country-estimate-note');
+        const translationKey = currentCountry === 'fi' ? 'fiEstimateNote' : currentCountry === 'no' ? 'noEstimateNote' : null;
+        note.classList.toggle('display-none', !translationKey);
+        if (translationKey) note.textContent = I18N[currentLang][translationKey];
       }
 
       function applyLanguage(lang) {
@@ -1720,6 +2392,13 @@
         setTaxInputValue(ltNpdMaxInput, LT_RATES.nonTaxMinMax);
         setTaxInputValue(ltNpdThresholdInput, LT_RATES.nonTaxMinGrossThreshold);
         setTaxInputValue(ltNpdReductionRateInput, LT_RATES.nonTaxMinReductionRate, true);
+        setTaxInputValue(fiMunicipalTaxInput, FI_RATES.municipalTax, true);
+        setTaxInputValue(fiEmployeePensionInput, FI_RATES.employeePension, true);
+        setTaxInputValue(fiEmployeeUnemploymentInput, FI_RATES.employeeUnemployment, true);
+        setTaxInputValue(fiEmployerContributionsInput, FI_RATES.employerContributions, true);
+        setTaxInputValue(noIncomeTaxInput, NO_RATES.incomeTax, true);
+        setTaxInputValue(noSocialSecurityInput, NO_RATES.socialSecurity, true);
+        setTaxInputValue(noEmployerContributionsInput, NO_RATES.employerContributions, true);
       }
 
       function bindTaxInput(input, onChange) {
@@ -1771,6 +2450,20 @@
           $('r-lt-income-tax').textContent = money(result.incomeTax);
           $('r-lt-employer-social').textContent = money(result.employerSocial);
           $('r-lt-non-tax-min').textContent = money(result.nonTaxMin);
+        } else if (currentCountry === 'fi') {
+          $('r-fi-employee-pension').textContent = money(result.employeePension);
+          $('r-fi-employee-unemployment').textContent = money(result.employeeUnemployment);
+          $('r-fi-health-contribution').textContent = money(result.healthContribution);
+          $('r-fi-state-tax').textContent = money(result.stateTax);
+          $('r-fi-municipal-tax').textContent = money(result.municipalTax);
+          $('r-fi-employer-contributions').textContent = money(result.employerContributions);
+          $('r-fi-deductions').textContent = money(result.deductions);
+        } else if (currentCountry === 'no') {
+          $('r-no-social-security').textContent = money(result.socialSecurity);
+          $('r-no-income-tax').textContent = money(result.incomeTax);
+          $('r-no-bracket-tax').textContent = money(result.bracketTax);
+          $('r-no-employer-contributions').textContent = money(result.employerContributions);
+          $('r-no-deductions').textContent = money(result.deductions);
         } else {
           $('r-emp-unemployment').textContent = money(result.empUnemployment);
           $('r-income-tax').textContent = money(result.incomeTax);
@@ -1937,6 +2630,13 @@
       bindTaxInput(ltNpdMaxInput, value => { LT_RATES.nonTaxMinMax = Math.max(0, value); });
       bindTaxInput(ltNpdThresholdInput, value => { LT_RATES.nonTaxMinGrossThreshold = Math.max(0, value); });
       bindTaxInput(ltNpdReductionRateInput, value => { LT_RATES.nonTaxMinReductionRate = Math.max(0, value / 100); });
+      bindTaxInput(fiMunicipalTaxInput, value => { FI_RATES.municipalTax = Math.max(0, value / 100); });
+      bindTaxInput(fiEmployeePensionInput, value => { FI_RATES.employeePension = Math.max(0, value / 100); });
+      bindTaxInput(fiEmployeeUnemploymentInput, value => { FI_RATES.employeeUnemployment = Math.max(0, value / 100); });
+      bindTaxInput(fiEmployerContributionsInput, value => { FI_RATES.employerContributions = Math.max(0, value / 100); });
+      bindTaxInput(noIncomeTaxInput, value => { NO_RATES.incomeTax = Math.max(0, value / 100); });
+      bindTaxInput(noSocialSecurityInput, value => { NO_RATES.socialSecurity = Math.max(0, value / 100); });
+      bindTaxInput(noEmployerContributionsInput, value => { NO_RATES.employerContributions = Math.max(0, value / 100); });
 
       // ── Init ──────────────────────────────────────────────────────────────────
       document.documentElement.lang = currentLang;
