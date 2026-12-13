@@ -61,6 +61,7 @@
                         <option value="lv">Latvia</option>
                         <option value="ee">Estonia</option>
                         <option value="se">Sweden</option>
+                        <option value="lt">Lithuania</option>
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
@@ -114,7 +115,7 @@
 
               <div class="list accordion-list list-strong list-inset" id="adjustments-section">
                 <ul>
-                  <li class="accordion-item lv-option-row">
+                  <li class="accordion-item salary-option-row">
                     <a href="#" class="item-content item-link">
                       <div class="item-inner">
                         <div class="item-title" id="lbl-optionsSection">Adjustments</div>
@@ -136,7 +137,7 @@
                               </div>
                             </label>
                           </li>
-                          <li>
+                          <li class="lv-dependent-row">
                             <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true">
                               <select id="dependents-select" aria-label="Dependents">
                                 <option value="0" selected>0 dependents</option>
@@ -322,6 +323,30 @@
                              <div class="item-inner">
                                <div class="item-title" id="lbl-seGrundavdrag">Basic Deduction</div>
                                <div id="r-se-grundavdrag" class="item-after">0.00 kr</div>
+                             </div>
+                            </li>
+                            <li class="item-content lt-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-ltEmployeeSocial">Employee Social Insurance (19.5%)</div>
+                               <div id="r-lt-employee-social" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content lt-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-ltIncomeTax">Income Tax (20% / 25% / 32%)</div>
+                               <div id="r-lt-income-tax" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content lt-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-ltEmployerSocial">Employer Social Contributions (1.77%)</div>
+                               <div id="r-lt-employer-social" class="item-after">0.00 €</div>
+                             </div>
+                            </li>
+                            <li class="item-content lt-row display-none">
+                             <div class="item-inner">
+                               <div class="item-title" id="lbl-ltNonTaxMin">Tax-exempt Income (NPD)</div>
+                               <div id="r-lt-non-tax-min" class="item-after">0.00 €</div>
                              </div>
                             </li>
                             <li class="item-content">
@@ -562,6 +587,110 @@
                       </div>
                     </div>
                   </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtEmployeeVsd">Employee VSD (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-employee-vsd-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtEmployeePsd">Employee PSD (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-employee-psd-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtEmployerVsd">Employer VSD (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-employer-vsd-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtEmployerFunds">Employer Funds (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-employer-funds-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtSocialCap">VSD Contribution Cap (€/month)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-social-cap-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtIncomeTaxLow">Income Tax Lower Rate (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-income-tax-low-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtIncomeTaxLowThreshold">Income Tax Lower Threshold (€/month)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-income-tax-low-threshold-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtIncomeTaxMid">Income Tax Middle Rate (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-income-tax-mid-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtIncomeTaxHighThreshold">Income Tax Middle Threshold (€/month)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-income-tax-high-threshold-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtIncomeTaxHigh">Income Tax Upper Rate (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-income-tax-high-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtNpdMax">Maximum NPD (€)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-npd-max-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtNpdThreshold">NPD Full Amount Salary Limit (€)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-npd-threshold-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
+                  <li class="item-content item-input item-input-outline lt-tax-config display-none">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-settingLtNpdReductionRate">NPD Reduction Rate (%)</div>
+                      <div class="item-input-wrap">
+                        <input id="lt-npd-reduction-rate-input" type="number" min="0" step="0.01" inputmode="decimal" />
+                      </div>
+                    </div>
+                  </li>
                 </ul>
                </div>
                <div class="block"></div>
@@ -606,7 +735,9 @@
           countryLv: 'Latvia',
           countryEe: 'Estonia',
           countrySe: 'Sweden',
+          countryLt: 'Lithuania',
           taxBook: 'Tax Book',
+          applyNpd: 'Apply NPD',
           dependents: 'Dependents',
           summaryGross: 'Gross Salary',
           inHand: 'In Hand (Net)',
@@ -658,6 +789,23 @@
           settingSePensionFeeRate: 'Pension Fee (%)',
           settingSePensionFeeGrossCap: 'Pension Fee Gross Cap (SEK/month)',
           settingSeEmployerContributions: 'Employer Contributions (%)',
+          ltEmployeeSocial: 'Employee Social Insurance (19.5%)',
+          ltIncomeTax: 'Income Tax (20% / 25% / 32%)',
+          ltEmployerSocial: 'Employer Social Contributions (1.77%)',
+          ltNonTaxMin: 'Tax-exempt Income (NPD)',
+          settingLtEmployeeVsd: 'Employee VSD (%)',
+          settingLtEmployeePsd: 'Employee PSD (%)',
+          settingLtEmployerVsd: 'Employer VSD (%)',
+          settingLtEmployerFunds: 'Employer Funds (%)',
+          settingLtSocialCap: 'VSD Contribution Cap (€/month)',
+          settingLtIncomeTaxLow: 'Income Tax Lower Rate (%)',
+          settingLtIncomeTaxLowThreshold: 'Income Tax Lower Threshold (€/month)',
+          settingLtIncomeTaxMid: 'Income Tax Middle Rate (%)',
+          settingLtIncomeTaxHighThreshold: 'Income Tax Middle Threshold (€/month)',
+          settingLtIncomeTaxHigh: 'Income Tax Upper Rate (%)',
+          settingLtNpdMax: 'Maximum NPD (€)',
+          settingLtNpdThreshold: 'NPD Full Amount Salary Limit (€)',
+          settingLtNpdReductionRate: 'NPD Reduction Rate (%)',
           langOptionEn: 'English',
           langOptionLv: 'Latviešu',
           langOptionRu: 'Русский',
@@ -681,7 +829,9 @@
           countryLv: 'Latvija',
           countryEe: 'Igaunija',
           countrySe: 'Zviedrija',
+          countryLt: 'Lietuva',
           taxBook: 'Algas nodokļa grāmatiņa',
+          applyNpd: 'Piemērot NPD',
           dependents: 'Apgādājamie',
           summaryGross: 'Bruto alga',
           inHand: 'Uz rokas (Netto)',
@@ -733,6 +883,23 @@
           settingSePensionFeeRate: 'Pensijas iemaksa (%)',
           settingSePensionFeeGrossCap: 'Pensijas iemaksas ienākumu robeža (SEK/mēn.)',
           settingSeEmployerContributions: 'Darba devēja iemaksas (%)',
+          ltEmployeeSocial: 'Darbinieka sociālās iemaksas (19.5%)',
+          ltIncomeTax: 'Ienākuma nodoklis (20% / 25% / 32%)',
+          ltEmployerSocial: 'Darba devēja sociālās iemaksas (1.77%)',
+          ltNonTaxMin: 'Ar nodokli neapliekamais ienākums (NPD)',
+          settingLtEmployeeVsd: 'Darbinieka VSD (%)',
+          settingLtEmployeePsd: 'Darbinieka PSD (%)',
+          settingLtEmployerVsd: 'Darba devēja VSD (%)',
+          settingLtEmployerFunds: 'Darba devēja fondi (%)',
+          settingLtSocialCap: 'VSD iemaksu griesti (€/mēn.)',
+          settingLtIncomeTaxLow: 'Ienākuma nodokļa zemākā likme (%)',
+          settingLtIncomeTaxLowThreshold: 'Ienākuma nodokļa zemākā robeža (€/mēn.)',
+          settingLtIncomeTaxMid: 'Ienākuma nodokļa vidējā likme (%)',
+          settingLtIncomeTaxHighThreshold: 'Ienākuma nodokļa vidējā robeža (€/mēn.)',
+          settingLtIncomeTaxHigh: 'Ienākuma nodokļa augstākā likme (%)',
+          settingLtNpdMax: 'Maksimālais NPD (€)',
+          settingLtNpdThreshold: 'Algas robeža pilnam NPD (€)',
+          settingLtNpdReductionRate: 'NPD samazinājuma likme (%)',
           langOptionEn: 'English',
           langOptionLv: 'Latviešu',
           langOptionRu: 'Русский',
@@ -756,7 +923,9 @@
           countryLv: 'Латвия',
           countryEe: 'Эстония',
           countrySe: 'Швеция',
+          countryLt: 'Литва',
           taxBook: 'Налоговая книжка',
+          applyNpd: 'Применять NPD',
           dependents: 'Иждивенцы',
           summaryGross: 'Зарплата брутто',
           inHand: 'На руки (Нетто)',
@@ -808,6 +977,23 @@
           settingSePensionFeeRate: 'Пенсионный взнос (%)',
           settingSePensionFeeGrossCap: 'Лимит дохода для пенс. взноса (SEK/мес.)',
           settingSeEmployerContributions: 'Взносы работодателя (%)',
+          ltEmployeeSocial: 'Социальные взносы работника (19.5%)',
+          ltIncomeTax: 'Подоходный налог (20% / 25% / 32%)',
+          ltEmployerSocial: 'Социальные взносы работодателя (1.77%)',
+          ltNonTaxMin: 'Необлагаемый доход (NPD)',
+          settingLtEmployeeVsd: 'VSD работника (%)',
+          settingLtEmployeePsd: 'PSD работника (%)',
+          settingLtEmployerVsd: 'VSD работодателя (%)',
+          settingLtEmployerFunds: 'Фонды работодателя (%)',
+          settingLtSocialCap: 'Предел взносов VSD (€/мес.)',
+          settingLtIncomeTaxLow: 'Нижняя ставка подоходного налога (%)',
+          settingLtIncomeTaxLowThreshold: 'Нижний порог подоходного налога (€/мес.)',
+          settingLtIncomeTaxMid: 'Средняя ставка подоходного налога (%)',
+          settingLtIncomeTaxHighThreshold: 'Средний порог подоходного налога (€/мес.)',
+          settingLtIncomeTaxHigh: 'Верхняя ставка подоходного налога (%)',
+          settingLtNpdMax: 'Максимальный NPD (€)',
+          settingLtNpdThreshold: 'Порог зарплаты для полного NPD (€)',
+          settingLtNpdReductionRate: 'Ставка уменьшения NPD (%)',
           langOptionEn: 'English',
           langOptionLv: 'Latviešu',
           langOptionRu: 'Русский',
@@ -966,6 +1152,72 @@
         return employerCost / (1 + EE_RATES.employerSocialTax + EE_RATES.employerUnemployment);
       }
 
+      // Lithuania's default payroll parameters for 2026.
+      const LT_RATES = {
+        employeeVsd: 0.1252,
+        employeePsd: 0.0698,
+        employerVsd: 0.0145,
+        employerFunds: 0.0032,
+        incomeTaxLow: 0.20,
+        incomeTaxLowThreshold: 83237.40 / 12,
+        incomeTaxMid: 0.25,
+        incomeTaxHighThreshold: 138729 / 12,
+        incomeTaxHigh: 0.32,
+        nonTaxMinMax: 747,
+        nonTaxMinGrossThreshold: 1153,
+        nonTaxMinReductionRate: 0.49,
+        socialContributionCap: 138729 / 12,
+      };
+
+      function ltNonTaxMin(gross) {
+        if (!taxBookToggle.checked) return 0;
+        if (gross <= LT_RATES.nonTaxMinGrossThreshold) return LT_RATES.nonTaxMinMax;
+        return Math.max(0, LT_RATES.nonTaxMinMax - LT_RATES.nonTaxMinReductionRate * (gross - LT_RATES.nonTaxMinGrossThreshold));
+      }
+
+      function ltIncomeTax(taxableBase) {
+        const lowThreshold = Math.max(0, LT_RATES.incomeTaxLowThreshold);
+        const highThreshold = Math.max(lowThreshold, LT_RATES.incomeTaxHighThreshold);
+        const lowBand = Math.min(taxableBase, lowThreshold) * LT_RATES.incomeTaxLow;
+        const middleBand = Math.max(0, Math.min(taxableBase, highThreshold) - lowThreshold) * LT_RATES.incomeTaxMid;
+        const highBand = Math.max(0, taxableBase - highThreshold) * LT_RATES.incomeTaxHigh;
+        return lowBand + middleBand + highBand;
+      }
+
+      function ltBreakdownFromGross(gross) {
+        const contributionBase = Math.min(gross, LT_RATES.socialContributionCap);
+        const employeeSocial = contributionBase * LT_RATES.employeeVsd + gross * LT_RATES.employeePsd;
+        const nonTaxMin = ltNonTaxMin(gross);
+        const taxableBase = Math.max(0, gross - nonTaxMin);
+        const incomeTax = ltIncomeTax(taxableBase);
+        const net = gross - employeeSocial - incomeTax;
+        const employerSocial = contributionBase * LT_RATES.employerVsd + gross * LT_RATES.employerFunds;
+        const totalEmployerCost = gross + employerSocial;
+        return { gross, net, employeeSocial, incomeTax, employerSocial, nonTaxMin, taxableBase, totalEmployerCost };
+      }
+
+      function ltGrossFromNet(targetNet) {
+        if (targetNet <= 0) return 0;
+        let lo = 0, hi = targetNet * 4 + 10000;
+        for (let i = 0; i < 64; i++) {
+          const mid = (lo + hi) / 2;
+          if (ltBreakdownFromGross(mid).net < targetNet) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function ltGrossFromEmployerCost(employerCost) {
+        if (employerCost <= 0) return 0;
+        let lo = 0, hi = employerCost;
+        for (let i = 0; i < 64; i++) {
+          const mid = (lo + hi) / 2;
+          if (ltBreakdownFromGross(mid).totalEmployerCost < employerCost) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
       // ── Framework7 app ────────────────────────────────────────────────────────
       const app = new Framework7({
         el: '#app',
@@ -1013,6 +1265,19 @@
       const sePensionFeeRateInput = $('se-pension-fee-rate-input');
       const sePensionFeeGrossCapInput = $('se-pension-fee-gross-cap-input');
       const seEmployerContributionsInput = $('se-employer-contributions-input');
+      const ltEmployeeVsdInput = $('lt-employee-vsd-input');
+      const ltEmployeePsdInput = $('lt-employee-psd-input');
+      const ltEmployerVsdInput = $('lt-employer-vsd-input');
+      const ltEmployerFundsInput = $('lt-employer-funds-input');
+      const ltSocialCapInput = $('lt-social-cap-input');
+      const ltIncomeTaxLowInput = $('lt-income-tax-low-input');
+      const ltIncomeTaxLowThresholdInput = $('lt-income-tax-low-threshold-input');
+      const ltIncomeTaxMidInput = $('lt-income-tax-mid-input');
+      const ltIncomeTaxHighThresholdInput = $('lt-income-tax-high-threshold-input');
+      const ltIncomeTaxHighInput = $('lt-income-tax-high-input');
+      const ltNpdMaxInput = $('lt-npd-max-input');
+      const ltNpdThresholdInput = $('lt-npd-threshold-input');
+      const ltNpdReductionRateInput = $('lt-npd-reduction-rate-input');
 
       const LABEL_MAP = {
         'lbl-country': 'country',
@@ -1078,6 +1343,23 @@
         'lbl-settingSePensionFeeRate': 'settingSePensionFeeRate',
         'lbl-settingSePensionFeeGrossCap': 'settingSePensionFeeGrossCap',
         'lbl-settingSeEmployerContributions': 'settingSeEmployerContributions',
+        'lbl-ltEmployeeSocial': 'ltEmployeeSocial',
+        'lbl-ltIncomeTax': 'ltIncomeTax',
+        'lbl-ltEmployerSocial': 'ltEmployerSocial',
+        'lbl-ltNonTaxMin': 'ltNonTaxMin',
+        'lbl-settingLtEmployeeVsd': 'settingLtEmployeeVsd',
+        'lbl-settingLtEmployeePsd': 'settingLtEmployeePsd',
+        'lbl-settingLtEmployerVsd': 'settingLtEmployerVsd',
+        'lbl-settingLtEmployerFunds': 'settingLtEmployerFunds',
+        'lbl-settingLtSocialCap': 'settingLtSocialCap',
+        'lbl-settingLtIncomeTaxLow': 'settingLtIncomeTaxLow',
+        'lbl-settingLtIncomeTaxLowThreshold': 'settingLtIncomeTaxLowThreshold',
+        'lbl-settingLtIncomeTaxMid': 'settingLtIncomeTaxMid',
+        'lbl-settingLtIncomeTaxHighThreshold': 'settingLtIncomeTaxHighThreshold',
+        'lbl-settingLtIncomeTaxHigh': 'settingLtIncomeTaxHigh',
+        'lbl-settingLtNpdMax': 'settingLtNpdMax',
+        'lbl-settingLtNpdThreshold': 'settingLtNpdThreshold',
+        'lbl-settingLtNpdReductionRate': 'settingLtNpdReductionRate',
       };
       const CALCULATOR_MAP = {
         lv: {
@@ -1095,10 +1377,15 @@
           grossFromNet: seGrossFromNet,
           grossFromEmployerCost: seGrossFromEmployerCost,
         },
+        lt: {
+          breakdownFromGross: ltBreakdownFromGross,
+          grossFromNet: ltGrossFromNet,
+          grossFromEmployerCost: ltGrossFromEmployerCost,
+        },
       };
 
       // ── State ─────────────────────────────────────────────────────────────────
-      const VALID_COUNTRIES = ['lv', 'ee', 'se'];
+      const VALID_COUNTRIES = ['lv', 'ee', 'se', 'lt'];
       const VALID_LANGS = ['en', 'lv', 'ru'];
       const savedCountry = localStorage.getItem('country');
       let currentCountry = VALID_COUNTRIES.includes(savedCountry) ? savedCountry : 'lv';
@@ -1174,6 +1461,7 @@
         const t = I18N[currentLang];
         if (country === 'ee') return t.countryEe;
         if (country === 'se') return t.countrySe;
+        if (country === 'lt') return t.countryLt;
         return t.countryLv;
       }
 
@@ -1234,8 +1522,12 @@
         const isLatvia = country === 'lv';
         const isEstonia = country === 'ee';
         const isSweden = country === 'se';
+        const isLithuania = country === 'lt';
         countrySelect.value = country;
-        document.querySelectorAll('.lv-option-row, .lv-row').forEach(el => {
+        document.querySelectorAll('.salary-option-row').forEach(el => {
+          el.classList.toggle('display-none', !isLatvia && !isLithuania);
+        });
+        document.querySelectorAll('.lv-dependent-row, .lv-row').forEach(el => {
           el.classList.toggle('display-none', !isLatvia);
         });
         document.querySelectorAll('.lv-tax-config').forEach(el => {
@@ -1253,6 +1545,13 @@
         document.querySelectorAll('.se-tax-config').forEach(el => {
           el.classList.toggle('display-none', !isSweden);
         });
+        document.querySelectorAll('.lt-row').forEach(el => {
+          el.classList.toggle('display-none', !isLithuania);
+        });
+        document.querySelectorAll('.lt-tax-config').forEach(el => {
+          el.classList.toggle('display-none', !isLithuania);
+        });
+        $('lbl-taxBook').textContent = isLithuania ? I18N[currentLang].applyNpd : I18N[currentLang].taxBook;
         localStorage.setItem('country', country);
         updateCurrencyDependentLabels();
         syncSelectionLabels();
@@ -1270,6 +1569,8 @@
         countrySelect.querySelector('option[value="lv"]').textContent = t.countryLv;
         countrySelect.querySelector('option[value="ee"]').textContent = t.countryEe;
         countrySelect.querySelector('option[value="se"]').textContent = t.countrySe;
+        countrySelect.querySelector('option[value="lt"]').textContent = t.countryLt;
+        $('lbl-taxBook').textContent = currentCountry === 'lt' ? t.applyNpd : t.taxBook;
         sourceModeSelect.querySelector('option[value="gross"]').textContent = t.grossTab;
         sourceModeSelect.querySelector('option[value="net"]').textContent = t.netTab;
         sourceModeSelect.querySelector('option[value="employer"]').textContent = t.employerTab;
@@ -1318,6 +1619,19 @@
         setTaxInputValue(sePensionFeeRateInput, SE_RATES.pensionFeeRate, true);
         setTaxInputValue(sePensionFeeGrossCapInput, SE_RATES.pensionFeeGrossCap);
         setTaxInputValue(seEmployerContributionsInput, SE_RATES.employerContributions, true);
+        setTaxInputValue(ltEmployeeVsdInput, LT_RATES.employeeVsd, true);
+        setTaxInputValue(ltEmployeePsdInput, LT_RATES.employeePsd, true);
+        setTaxInputValue(ltEmployerVsdInput, LT_RATES.employerVsd, true);
+        setTaxInputValue(ltEmployerFundsInput, LT_RATES.employerFunds, true);
+        setTaxInputValue(ltSocialCapInput, LT_RATES.socialContributionCap);
+        setTaxInputValue(ltIncomeTaxLowInput, LT_RATES.incomeTaxLow, true);
+        setTaxInputValue(ltIncomeTaxLowThresholdInput, LT_RATES.incomeTaxLowThreshold);
+        setTaxInputValue(ltIncomeTaxMidInput, LT_RATES.incomeTaxMid, true);
+        setTaxInputValue(ltIncomeTaxHighThresholdInput, LT_RATES.incomeTaxHighThreshold);
+        setTaxInputValue(ltIncomeTaxHighInput, LT_RATES.incomeTaxHigh, true);
+        setTaxInputValue(ltNpdMaxInput, LT_RATES.nonTaxMinMax);
+        setTaxInputValue(ltNpdThresholdInput, LT_RATES.nonTaxMinGrossThreshold);
+        setTaxInputValue(ltNpdReductionRateInput, LT_RATES.nonTaxMinReductionRate, true);
       }
 
       function bindTaxInput(input, onChange) {
@@ -1364,6 +1678,11 @@
           $('r-se-state-tax').textContent = money(result.stateTax);
           $('r-se-employer-contributions').textContent = money(result.employerContributions);
           $('r-se-grundavdrag').textContent = money(result.grundavdrag);
+        } else if (currentCountry === 'lt') {
+          $('r-lt-employee-social').textContent = money(result.employeeSocial);
+          $('r-lt-income-tax').textContent = money(result.incomeTax);
+          $('r-lt-employer-social').textContent = money(result.employerSocial);
+          $('r-lt-non-tax-min').textContent = money(result.nonTaxMin);
         } else {
           $('r-emp-unemployment').textContent = money(result.empUnemployment);
           $('r-income-tax').textContent = money(result.incomeTax);
@@ -1504,6 +1823,19 @@
       bindTaxInput(sePensionFeeRateInput, value => { SE_RATES.pensionFeeRate = Math.max(0, value / 100); });
       bindTaxInput(sePensionFeeGrossCapInput, value => { SE_RATES.pensionFeeGrossCap = Math.max(0, value); });
       bindTaxInput(seEmployerContributionsInput, value => { SE_RATES.employerContributions = Math.max(0, value / 100); });
+      bindTaxInput(ltEmployeeVsdInput, value => { LT_RATES.employeeVsd = Math.max(0, value / 100); });
+      bindTaxInput(ltEmployeePsdInput, value => { LT_RATES.employeePsd = Math.max(0, value / 100); });
+      bindTaxInput(ltEmployerVsdInput, value => { LT_RATES.employerVsd = Math.max(0, value / 100); });
+      bindTaxInput(ltEmployerFundsInput, value => { LT_RATES.employerFunds = Math.max(0, value / 100); });
+      bindTaxInput(ltSocialCapInput, value => { LT_RATES.socialContributionCap = Math.max(0, value); });
+      bindTaxInput(ltIncomeTaxLowInput, value => { LT_RATES.incomeTaxLow = Math.max(0, value / 100); });
+      bindTaxInput(ltIncomeTaxLowThresholdInput, value => { LT_RATES.incomeTaxLowThreshold = Math.max(0, value); });
+      bindTaxInput(ltIncomeTaxMidInput, value => { LT_RATES.incomeTaxMid = Math.max(0, value / 100); });
+      bindTaxInput(ltIncomeTaxHighThresholdInput, value => { LT_RATES.incomeTaxHighThreshold = Math.max(0, value); });
+      bindTaxInput(ltIncomeTaxHighInput, value => { LT_RATES.incomeTaxHigh = Math.max(0, value / 100); });
+      bindTaxInput(ltNpdMaxInput, value => { LT_RATES.nonTaxMinMax = Math.max(0, value); });
+      bindTaxInput(ltNpdThresholdInput, value => { LT_RATES.nonTaxMinGrossThreshold = Math.max(0, value); });
+      bindTaxInput(ltNpdReductionRateInput, value => { LT_RATES.nonTaxMinReductionRate = Math.max(0, value / 100); });
 
       // ── Init ──────────────────────────────────────────────────────────────────
       document.documentElement.lang = currentLang;
