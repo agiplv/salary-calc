@@ -1,9 +1,12 @@
 # salary-calc
 
 Salary inputs and tax calculations are monthly. The results tabs display daily,
-monthly (default), or yearly estimates; swipe across the results to change tabs.
+monthly (default), yearly, or hourly estimates; swipe across the results to
+change tabs.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
+Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
+times eight hours).
 
 Lithuania's defaults reflect 2026 payroll parameters: 19.5% employee social
 insurance, 1.77% employer contributions, 20%/25%/32% income-tax bands, and the
