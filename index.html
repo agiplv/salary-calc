@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Salary Calculator</title>
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css" />
+    <style>
+      .period-slider { width: 100%; }
+      .period-control { width: 100%; }
+      .period-labels { display: flex; justify-content: space-between; font-size: 0.85em; }
+      .period-note { font-size: 0.85em; opacity: 0.7; white-space: normal; }
+    </style>
   </head>
   <body>
     <div id="app">
@@ -156,6 +162,25 @@
 
               <div class="list list-strong list-inset">
                 <ul>
+                  <li class="item-content">
+                    <div class="item-inner">
+                      <div class="period-control">
+                        <label for="period-slider" id="lbl-period">Results period</label>
+                        <input class="period-slider" id="period-slider" type="range" min="0" max="2" step="1" value="1" aria-describedby="period-note" aria-valuetext="Monthly" />
+                        <div class="period-labels" aria-hidden="true">
+                          <span id="lbl-periodDaily">Daily</span>
+                          <span id="lbl-periodMonthly">Monthly</span>
+                          <span id="lbl-periodYearly">Yearly</span>
+                        </div>
+                        <div class="period-note" id="period-note">Salary input is monthly. Daily amounts use 365 calendar days per year.</div>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="list list-strong list-inset">
+                <ul>
                   <li>
                     <div class="item-content">
                       <div class="item-inner">
@@ -230,7 +255,7 @@
                             </li>
                             <li class="item-content lv-row">
                              <div class="item-inner">
-                               <div class="item-title" id="lbl-riskDuty">Risk Duty (€0.36)</div>
+                               <div class="item-title" id="lbl-riskDuty">Risk Duty</div>
                                <div id="r-risk-duty" class="item-after">0.36 €</div>
                              </div>
                             </li>
@@ -566,6 +591,11 @@
           employerTab: 'Employer',
           optionsSection: 'Adjustments',
           summarySection: 'Summary',
+          period: 'Results period',
+          periodDaily: 'Daily',
+          periodMonthly: 'Monthly',
+          periodYearly: 'Yearly',
+          periodNote: 'Salary input is monthly. Daily amounts use 365 calendar days per year.',
           gross: 'Salary (Gross) EUR',
           net: 'Salary (Net) EUR',
           employerCost: 'Employer Cost EUR',
@@ -581,7 +611,7 @@
           empSocial: 'Employee VSAOI (10.5%)',
           iin: 'PIT (25.5%)',
           employerSocial: 'Employer VSAOI (23.59%)',
-          riskDuty: 'Risk Duty (€0.36)',
+          riskDuty: 'Risk Duty',
           allowance: 'Non-taxable Min + Dependents',
           empUnemployment: 'Employee Unemployment Ins. (1.6%)',
           incomeTax: 'Income Tax (22%)',
@@ -636,6 +666,11 @@
           employerTab: 'Darba devējs',
           optionsSection: 'Pielāgojumi',
           summarySection: 'Kopsavilkums',
+          period: 'Rezultātu periods',
+          periodDaily: 'Dienā',
+          periodMonthly: 'Mēnesī',
+          periodYearly: 'Gadā',
+          periodNote: 'Algu ievada mēnesī. Dienas summas aprēķina, pieņemot 365 kalendārās dienas gadā.',
           gross: 'Alga (Brutto) EUR',
           net: 'Alga (Netto) EUR',
           employerCost: 'Darba devēja izmaksas EUR',
@@ -651,7 +686,7 @@
           empSocial: 'Darbinieka VSAOI (10.5%)',
           iin: 'IIN (25.5%)',
           employerSocial: 'Darba devēja VSAOI (23.59%)',
-          riskDuty: 'Riska nodeva (€0.36)',
+          riskDuty: 'Riska nodeva',
           allowance: 'Neapliekamais minimums + apgādājamie',
           empUnemployment: 'Darbinieka bezdarba apdrošināšana (1.6%)',
           incomeTax: 'Ienākuma nodoklis (22%)',
@@ -706,6 +741,11 @@
           employerTab: 'Работодатель',
           optionsSection: 'Настройки',
           summarySection: 'Сводка',
+          period: 'Период результатов',
+          periodDaily: 'В день',
+          periodMonthly: 'В месяц',
+          periodYearly: 'В год',
+          periodNote: 'Зарплата вводится за месяц. Дневные суммы рассчитаны исходя из 365 календарных дней в году.',
           gross: 'Зарплата (Брутто) EUR',
           net: 'Зарплата (Нетто) EUR',
           employerCost: 'Расходы работодателя EUR',
@@ -721,7 +761,7 @@
           empSocial: 'VSAOI Работника (10.5%)',
           iin: 'ПНН (25.5%)',
           employerSocial: 'VSAOI Работодателя (23.59%)',
-          riskDuty: 'Рисковый взнос (€0.36)',
+          riskDuty: 'Рисковый взнос',
           allowance: 'Необлаг. минимум + иждивенцы',
           empUnemployment: 'Страх. от безработицы Работника (1.6%)',
           incomeTax: 'Подоходный налог (22%)',
@@ -935,6 +975,7 @@
       const grossInput = $('gross-input');
       const netInput = $('net-input');
       const employerInput = $('employer-input');
+      const periodSlider = $('period-slider');
       const countrySelect = $('country-select');
       const countryCurrent = $('country-current');
       const taxBookToggle = $('tax-book-toggle');
@@ -971,6 +1012,11 @@
         'lbl-lang': 'lang',
         'lbl-inputModeSection': 'inputModeSection',
         'lbl-optionsSection': 'optionsSection',
+        'lbl-period': 'period',
+        'lbl-periodDaily': 'periodDaily',
+        'lbl-periodMonthly': 'periodMonthly',
+        'lbl-periodYearly': 'periodYearly',
+        'period-note': 'periodNote',
         'lbl-gross': 'gross',
         'lbl-net': 'net',
         'lbl-employerCost': 'employerCost',
@@ -1066,7 +1112,15 @@
 
       function getCurrencySymbol() { return currentCountry === 'se' ? 'kr' : '€'; }
 
-      function money(value) { return `${round2(value).toFixed(2)} ${getCurrencySymbol()}`; }
+      function money(value) {
+        const factor = [12 / 365, 1, 12][Number(periodSlider.value)];
+        return `${round2(value * factor).toFixed(2)} ${getCurrencySymbol()}`;
+      }
+
+      function updatePeriodLabel() {
+        const key = ['periodDaily', 'periodMonthly', 'periodYearly'][Number(periodSlider.value)];
+        periodSlider.setAttribute('aria-valuetext', I18N[currentLang][key]);
+      }
 
       function syncInputState(input) {
         const itemContent = input.closest('.item-content');
@@ -1204,6 +1258,7 @@
         langSelect.value = currentLang;
         updateCurrencyDependentLabels();
         syncSelectionLabels();
+        updatePeriodLabel();
       }
 
       function updateCurrencyDependentLabels() {
@@ -1358,6 +1413,10 @@
       wireSalaryInput(grossInput, 'gross');
       wireSalaryInput(netInput, 'net');
       wireSalaryInput(employerInput, 'employer');
+      periodSlider.addEventListener('input', () => {
+        updatePeriodLabel();
+        recalc();
+      });
 
       taxBookToggle.addEventListener('change', recalc);
 
