@@ -4,3 +4,15 @@ Salary inputs and tax calculations are monthly. The results tabs display daily,
 monthly (default), or yearly estimates; swipe across the results to change tabs.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
+
+Lithuania's defaults reflect 2026 payroll parameters: 19.5% employee social
+insurance, 1.77% employer contributions, 20%/25%/32% income-tax bands, and the
+monthly NPD formula. Annual income-tax and social-insurance limits are converted
+to monthly equivalents; the VSD portions are capped while PSD and employer-fund
+contributions are not. Actual annual tax settlement can differ. The employer
+rate assumes a permanent contract in the first occupational-accident risk group,
+and does not include optional second-pillar pension contributions.
+
+Sources: [VMI 2026 income-tax changes](https://www.vmi.lt/evmi/gyventoju-pajamu-mokescio-pakeitimai-nuo-2026-m.),
+[VMI NPD amounts](https://www.vmi.lt/evmi/documents/20142/391008/NPD%20dyd%C5%BEiai.pdf/8ddb3f8e-4628-1e17-9711-40d377742105),
+and [Sodra 2026 contribution rates](https://www.sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus).
