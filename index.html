@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Salary Calculator</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css" />
     <style>
       .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
@@ -14,6 +17,7 @@
       .toolbar.tabbar.toolbar-bottom {
         background: transparent;
         box-shadow: none;
+        bottom: calc(-8px + var(--f7-safe-area-bottom));
       }
       .toolbar.tabbar.toolbar-bottom .toolbar-inner {
         left: 16px;
