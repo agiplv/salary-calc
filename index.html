@@ -169,6 +169,7 @@
                       <a class="tab-link" id="lbl-periodDaily" href="#period-daily" role="tab" aria-selected="false" aria-controls="period-daily" tabindex="-1">Daily</a>
                       <a class="tab-link tab-link-active" id="lbl-periodMonthly" href="#period-monthly" role="tab" aria-selected="true" aria-controls="period-monthly">Monthly</a>
                       <a class="tab-link" id="lbl-periodYearly" href="#period-yearly" role="tab" aria-selected="false" aria-controls="period-yearly" tabindex="-1">Yearly</a>
+                      <a class="tab-link" id="lbl-periodHourly" href="#period-hourly" role="tab" aria-selected="false" aria-controls="period-hourly" tabindex="-1">Hourly</a>
                     </div>
                   </div>
                 </div>
@@ -382,6 +383,7 @@
               </div>
               </div>
               <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly"></div>
+              <div class="tab" id="period-hourly" role="tabpanel" aria-labelledby="lbl-periodHourly" aria-describedby="period-note"></div>
               </div>
               </div>
                 <div class="block"></div>
@@ -728,7 +730,9 @@
           periodDaily: 'Daily',
           periodMonthly: 'Monthly',
           periodYearly: 'Yearly',
+          periodHourly: 'Hourly',
           periodNote: 'Daily amounts use 260 weekdays per year; public holidays are not deducted.',
+          periodHourlyNote: 'Hourly amounts use 2,080 working hours per year (260 weekdays × 8 hours).',
           gross: 'Salary (Gross) EUR',
           net: 'Salary (Net) EUR',
           employerCost: 'Employer Cost EUR',
@@ -822,7 +826,9 @@
           periodDaily: 'Dienā',
           periodMonthly: 'Mēnesī',
           periodYearly: 'Gadā',
+          periodHourly: 'Stundā',
           periodNote: 'Dienas summas aprēķina, pieņemot 260 darba dienas gadā; svētku dienas netiek atskaitītas.',
+          periodHourlyNote: 'Stundas likme aprēķināta, pieņemot 2080 darba stundas gadā (260 darba dienas × 8 stundas).',
           gross: 'Alga (Brutto) EUR',
           net: 'Alga (Netto) EUR',
           employerCost: 'Darba devēja izmaksas EUR',
@@ -916,7 +922,9 @@
           periodDaily: 'В день',
           periodMonthly: 'В месяц',
           periodYearly: 'В год',
+          periodHourly: 'В час',
           periodNote: 'Дневные суммы рассчитаны исходя из 260 будних дней в году; праздничные дни не вычитаются.',
+          periodHourlyNote: 'Почасовая ставка рассчитана исходя из 2080 рабочих часов в год (260 будних дней × 8 часов).',
           gross: 'Зарплата (Брутто) EUR',
           net: 'Зарплата (Нетто) EUR',
           employerCost: 'Расходы работодателя EUR',
@@ -1233,7 +1241,7 @@
       const employerInput = $('employer-input');
       const periodTabs = Array.from(document.querySelectorAll('.period-toolbar .tab-link'));
       const periodResults = $('period-results');
-      const periodPanels = [$('period-daily'), $('period-monthly'), $('period-yearly')];
+      const periodPanels = [$('period-daily'), $('period-monthly'), $('period-yearly'), $('period-hourly')];
       const periodContent = $('period-content');
       const countrySelect = $('country-select');
       const countryCurrent = $('country-current');
@@ -1288,6 +1296,7 @@
         'lbl-periodDaily': 'periodDaily',
         'lbl-periodMonthly': 'periodMonthly',
         'lbl-periodYearly': 'periodYearly',
+        'lbl-periodHourly': 'periodHourly',
         'period-note': 'periodNote',
         'lbl-gross': 'gross',
         'lbl-net': 'net',
@@ -1408,7 +1417,7 @@
       function getCurrencySymbol() { return currentCountry === 'se' ? 'kr' : '€'; }
 
       function money(value) {
-        const factor = [12 / 260, 1, 12][currentPeriod];
+        const factor = [12 / 260, 1, 12, 12 / 2080][currentPeriod];
         return `${round2(value * factor).toFixed(2)} ${getCurrencySymbol()}`;
       }
 
@@ -1420,7 +1429,7 @@
 
       function updatePeriod(index) {
         currentPeriod = index;
-        $('period-note').hidden = index !== 0;
+        updatePeriodNote();
         periodPanels[index].appendChild(periodContent);
         periodTabs.forEach((tab, i) => {
           const selected = i === currentPeriod;
@@ -1428,6 +1437,14 @@
           tab.tabIndex = selected ? 0 : -1;
         });
         recalc();
+      }
+
+      function updatePeriodNote() {
+        const note = $('period-note');
+        note.hidden = currentPeriod !== 0 && currentPeriod !== 3;
+        note.textContent = currentPeriod === 3
+          ? I18N[currentLang].periodHourlyNote
+          : I18N[currentLang].periodNote;
       }
 
       function syncInputState(input) {
@@ -1571,6 +1588,7 @@
         countrySelect.querySelector('option[value="se"]').textContent = t.countrySe;
         countrySelect.querySelector('option[value="lt"]').textContent = t.countryLt;
         $('lbl-taxBook').textContent = currentCountry === 'lt' ? t.applyNpd : t.taxBook;
+        updatePeriodNote();
         sourceModeSelect.querySelector('option[value="gross"]').textContent = t.grossTab;
         sourceModeSelect.querySelector('option[value="net"]').textContent = t.netTab;
         sourceModeSelect.querySelector('option[value="employer"]').textContent = t.employerTab;
