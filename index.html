@@ -29,6 +29,13 @@
         bottom: calc(var(--f7-safe-area-bottom) + 8px);
         padding: 0;
       }
+      @supports (-webkit-touch-callout: none) {
+        @media (display-mode: standalone) {
+          .toolbar.tabbar.toolbar-bottom .toolbar-inner {
+            bottom: max(8px, min(var(--f7-safe-area-bottom), 18px));
+          }
+        }
+      }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
         width: 100%;
       }
