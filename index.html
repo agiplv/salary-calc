@@ -97,6 +97,22 @@
                     </a>
                   </li>
                   <li>
+                    <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select salary rate">
+                      <select id="input-period-select" aria-labelledby="lbl-inputPeriod">
+                        <option value="hourly">Hourly</option>
+                        <option value="daily">Daily</option>
+                        <option value="monthly" selected>Monthly</option>
+                        <option value="yearly">Yearly</option>
+                      </select>
+                      <div class="item-content">
+                        <div class="item-inner">
+                          <div class="item-title" id="lbl-inputPeriod">Salary rate</div>
+                          <div id="input-period-current" class="item-after">Monthly</div>
+                        </div>
+                      </div>
+                    </a>
+                  </li>
+                  <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select salary input mode">
                       <select id="source-mode-select" aria-labelledby="lbl-inputModeSection">
                         <option value="gross">Gross</option>
@@ -105,7 +121,7 @@
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
-                          <div class="item-title" id="lbl-inputModeSection">Salary Input (monthly)</div>
+                          <div class="item-title" id="lbl-inputModeSection">Salary Input</div>
                           <div id="source-mode-current" class="item-after">Gross</div>
                         </div>
                       </div>
@@ -191,10 +207,10 @@
                 <div class="toolbar tabbar period-toolbar">
                   <div class="toolbar-inner">
                     <div class="toolbar-pane" role="tablist" aria-labelledby="lbl-period">
+                      <a class="tab-link" id="lbl-periodHourly" href="#period-hourly" role="tab" aria-selected="false" aria-controls="period-hourly" tabindex="-1">Hourly</a>
                       <a class="tab-link" id="lbl-periodDaily" href="#period-daily" role="tab" aria-selected="false" aria-controls="period-daily" tabindex="-1">Daily</a>
                       <a class="tab-link tab-link-active" id="lbl-periodMonthly" href="#period-monthly" role="tab" aria-selected="true" aria-controls="period-monthly">Monthly</a>
                       <a class="tab-link" id="lbl-periodYearly" href="#period-yearly" role="tab" aria-selected="false" aria-controls="period-yearly" tabindex="-1">Yearly</a>
-                      <a class="tab-link" id="lbl-periodHourly" href="#period-hourly" role="tab" aria-selected="false" aria-controls="period-hourly" tabindex="-1">Hourly</a>
                     </div>
                   </div>
                 </div>
@@ -202,6 +218,7 @@
                 <div class="period-note" id="period-note" hidden>Daily amounts use 260 weekdays per year; public holidays are not deducted.</div>
 
               <div class="tabs">
+              <div class="tab" id="period-hourly" role="tabpanel" aria-labelledby="lbl-periodHourly" aria-describedby="period-note"></div>
               <div class="tab" id="period-daily" role="tabpanel" aria-labelledby="lbl-periodDaily" aria-describedby="period-note"></div>
               <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly">
               <div id="period-content">
@@ -408,7 +425,6 @@
               </div>
               </div>
               <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly"></div>
-              <div class="tab" id="period-hourly" role="tabpanel" aria-labelledby="lbl-periodHourly" aria-describedby="period-note"></div>
               </div>
               </div>
                 <div class="block"></div>
@@ -745,7 +761,8 @@
       const I18N = {
         en: {
           title: 'Salary Calculator',
-          inputModeSection: 'Salary Input (monthly)',
+          inputModeSection: 'Salary Input',
+          inputPeriod: 'Salary rate',
           grossTab: 'Gross',
           netTab: 'Net',
           employerTab: 'Employer',
@@ -841,7 +858,8 @@
         },
         lv: {
           title: 'Algas kalkulators',
-          inputModeSection: 'Ievade (mēnesī)',
+          inputModeSection: 'Ievade',
+          inputPeriod: 'Algas periods',
           grossTab: 'Bruto',
           netTab: 'Neto',
           employerTab: 'Darba devējs',
@@ -937,7 +955,8 @@
         },
         ru: {
           title: 'Калькулятор зарплаты',
-          inputModeSection: 'Ввод (в месяц)',
+          inputModeSection: 'Ввод',
+          inputPeriod: 'Период зарплаты',
           grossTab: 'Брутто',
           netTab: 'Нетто',
           employerTab: 'Работодатель',
@@ -1266,7 +1285,9 @@
       const employerInput = $('employer-input');
       const periodTabs = Array.from(document.querySelectorAll('.period-toolbar .tab-link'));
       const periodResults = $('period-results');
-      const periodPanels = [$('period-daily'), $('period-monthly'), $('period-yearly'), $('period-hourly')];
+      const periodPanels = [$('period-hourly'), $('period-daily'), $('period-monthly'), $('period-yearly')];
+      const inputPeriodSelect = $('input-period-select');
+      const inputPeriodCurrent = $('input-period-current');
       const periodContent = $('period-content');
       const countrySelect = $('country-select');
       const countryCurrent = $('country-current');
@@ -1316,6 +1337,7 @@
         'lbl-country': 'country',
         'lbl-lang': 'lang',
         'lbl-inputModeSection': 'inputModeSection',
+        'lbl-inputPeriod': 'inputPeriod',
         'lbl-optionsSection': 'optionsSection',
         'lbl-period': 'period',
         'lbl-periodDaily': 'periodDaily',
@@ -1428,7 +1450,8 @@
       const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
       let lastEdited = 'gross';
       let isInternalUpdate = false;
-      let currentPeriod = 1;
+      let currentPeriod = 2;
+      let inputPeriod = 2;
 
       // ── Helpers ───────────────────────────────────────────────────────────────
       function parseAmount(value) {
@@ -1441,9 +1464,12 @@
 
       function getCurrencySymbol() { return currentCountry === 'se' ? 'kr' : '€'; }
 
+      function periodFactor(period) {
+        return [12 / 2080, 12 / 260, 1, 12][period];
+      }
+
       function money(value) {
-        const factor = [12 / 260, 1, 12, 12 / 2080][currentPeriod];
-        return `${round2(value * factor).toFixed(2)} ${getCurrencySymbol()}`;
+        return `${round2(value * periodFactor(currentPeriod)).toFixed(2)} ${getCurrencySymbol()}`;
       }
 
       function selectPeriod(index, focus = false) {
@@ -1466,8 +1492,8 @@
 
       function updatePeriodNote() {
         const note = $('period-note');
-        note.hidden = currentPeriod !== 0 && currentPeriod !== 3;
-        note.textContent = currentPeriod === 3
+        note.hidden = currentPeriod !== 0 && currentPeriod !== 1;
+        note.textContent = currentPeriod === 0
           ? I18N[currentLang].periodHourlyNote
           : I18N[currentLang].periodNote;
       }
@@ -1524,6 +1550,7 @@
       function syncSelectionLabels() {
         countryCurrent.textContent = getCountryLabel(currentCountry);
         sourceModeCurrent.textContent = getModeLabel(lastEdited);
+        inputPeriodCurrent.textContent = I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][inputPeriod]];
         langCurrent.textContent = getLanguageLabel(currentLang);
       }
 
@@ -1617,6 +1644,11 @@
         sourceModeSelect.querySelector('option[value="gross"]').textContent = t.grossTab;
         sourceModeSelect.querySelector('option[value="net"]').textContent = t.netTab;
         sourceModeSelect.querySelector('option[value="employer"]').textContent = t.employerTab;
+        inputPeriodSelect.querySelector('option[value="hourly"]').textContent = t.periodHourly;
+        inputPeriodSelect.querySelector('option[value="daily"]').textContent = t.periodDaily;
+        inputPeriodSelect.querySelector('option[value="monthly"]').textContent = t.periodMonthly;
+        inputPeriodSelect.querySelector('option[value="yearly"]').textContent = t.periodYearly;
+        inputPeriodSelect.value = ['hourly', 'daily', 'monthly', 'yearly'][inputPeriod];
         langSelect.querySelector('option[value="en"]').textContent = t.langOptionEn;
         langSelect.querySelector('option[value="lv"]').textContent = t.langOptionLv;
         langSelect.querySelector('option[value="ru"]').textContent = t.langOptionRu;
@@ -1749,9 +1781,10 @@
 
       // ── Recalc ────────────────────────────────────────────────────────────────
       function recalc() {
-        const currentGross = parseAmount(grossInput.value);
-        const currentNet = parseAmount(netInput.value);
-        const currentEmployer = parseAmount(employerInput.value);
+        const inputFactor = periodFactor(inputPeriod);
+        const currentGross = parseAmount(grossInput.value) / inputFactor;
+        const currentNet = parseAmount(netInput.value) / inputFactor;
+        const currentEmployer = parseAmount(employerInput.value) / inputFactor;
         const calculator = CALCULATOR_MAP[currentCountry] || CALCULATOR_MAP.lv;
 
         let grossToCalc;
@@ -1767,14 +1800,14 @@
 
         isInternalUpdate = true;
         if (lastEdited === 'gross') {
-          setInputValue(netInput, result.net > 0 ? round2(result.net).toFixed(2) : '');
-          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost).toFixed(2) : '');
+          setInputValue(netInput, result.net > 0 ? round2(result.net * inputFactor).toFixed(2) : '');
+          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost * inputFactor).toFixed(2) : '');
         } else if (lastEdited === 'net') {
-          setInputValue(grossInput, result.gross > 0 ? round2(result.gross).toFixed(2) : '');
-          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost).toFixed(2) : '');
+          setInputValue(grossInput, result.gross > 0 ? round2(result.gross * inputFactor).toFixed(2) : '');
+          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost * inputFactor).toFixed(2) : '');
         } else if (lastEdited === 'employer') {
-          setInputValue(grossInput, result.gross > 0 ? round2(result.gross).toFixed(2) : '');
-          setInputValue(netInput, result.net > 0 ? round2(result.net).toFixed(2) : '');
+          setInputValue(grossInput, result.gross > 0 ? round2(result.gross * inputFactor).toFixed(2) : '');
+          setInputValue(netInput, result.net > 0 ? round2(result.net * inputFactor).toFixed(2) : '');
         }
         isInternalUpdate = false;
 
@@ -1842,6 +1875,18 @@
 
       countrySelect.addEventListener('change', () => applyCountry(countrySelect.value));
       langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
+      inputPeriodSelect.addEventListener('change', () => {
+        const nextInputPeriod = ['hourly', 'daily', 'monthly', 'yearly'].indexOf(inputPeriodSelect.value);
+        const previousFactor = periodFactor(inputPeriod);
+        const nextFactor = periodFactor(nextInputPeriod);
+        [grossInput, netInput, employerInput].forEach(input => {
+          const value = parseAmount(input.value);
+          setInputValue(input, value > 0 ? round2(value / previousFactor * nextFactor).toFixed(2) : '');
+        });
+        inputPeriod = nextInputPeriod;
+        syncSelectionLabels();
+        recalc();
+      });
       sourceModeSelect.addEventListener('change', () => {
         activateSalaryInput(sourceModeSelect.value, { focus: true, sync: true });
       });
