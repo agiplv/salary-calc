@@ -7,9 +7,6 @@
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css" />
     <style>
       .period-toolbar { margin: 0 16px; width: auto; }
-      .period-toolbar .toolbar-inner { display: flex; padding: 0; }
-      .period-tab { flex: 1; height: 100%; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--f7-theme-color); font: inherit; cursor: pointer; }
-      .period-tab[aria-selected="true"] { border-bottom-color: var(--f7-theme-color); font-weight: 600; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results { touch-action: pan-y; }
     </style>
@@ -164,16 +161,21 @@
 
               <div class="period-results" id="period-results">
                 <div class="toolbar tabbar period-toolbar">
-                  <div class="toolbar-inner" role="tablist" aria-labelledby="lbl-period">
-                    <button class="period-tab" id="lbl-periodDaily" type="button" role="tab" aria-selected="false" aria-controls="period-panel" tabindex="-1">Daily</button>
-                    <button class="period-tab" id="lbl-periodMonthly" type="button" role="tab" aria-selected="true" aria-controls="period-panel">Monthly</button>
-                    <button class="period-tab" id="lbl-periodYearly" type="button" role="tab" aria-selected="false" aria-controls="period-panel" tabindex="-1">Yearly</button>
+                  <div class="toolbar-inner">
+                    <div class="toolbar-pane" role="tablist" aria-labelledby="lbl-period">
+                      <a class="tab-link" id="lbl-periodDaily" href="#period-daily" role="tab" aria-selected="false" aria-controls="period-daily" tabindex="-1">Daily</a>
+                      <a class="tab-link tab-link-active" id="lbl-periodMonthly" href="#period-monthly" role="tab" aria-selected="true" aria-controls="period-monthly">Monthly</a>
+                      <a class="tab-link" id="lbl-periodYearly" href="#period-yearly" role="tab" aria-selected="false" aria-controls="period-yearly" tabindex="-1">Yearly</a>
+                    </div>
                   </div>
                 </div>
                 <div class="period-note" id="lbl-period">Results period</div>
                 <div class="period-note" id="period-note">Salary input is monthly. Daily amounts use 260 weekdays per year; public holidays are not deducted.</div>
 
-              <div id="period-panel" role="tabpanel" aria-labelledby="lbl-periodMonthly" aria-describedby="period-note">
+              <div class="tabs">
+              <div class="tab" id="period-daily" role="tabpanel" aria-labelledby="lbl-periodDaily" aria-describedby="period-note"></div>
+              <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly" aria-describedby="period-note">
+              <div id="period-content">
               <div class="list list-strong list-inset">
                 <ul>
                   <li>
@@ -350,6 +352,9 @@
                     </li>
                   </ul>
                 </div>
+              </div>
+              </div>
+              <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly" aria-describedby="period-note"></div>
               </div>
               </div>
                 <div class="block"></div>
@@ -972,9 +977,10 @@
       const grossInput = $('gross-input');
       const netInput = $('net-input');
       const employerInput = $('employer-input');
-      const periodTabs = Array.from(document.querySelectorAll('.period-tab'));
+      const periodTabs = Array.from(document.querySelectorAll('.period-toolbar .tab-link'));
       const periodResults = $('period-results');
-      const periodPanel = $('period-panel');
+      const periodPanels = [$('period-daily'), $('period-monthly'), $('period-yearly')];
+      const periodContent = $('period-content');
       const countrySelect = $('country-select');
       const countryCurrent = $('country-current');
       const taxBookToggle = $('tax-book-toggle');
@@ -1118,14 +1124,19 @@
       }
 
       function selectPeriod(index, focus = false) {
-        currentPeriod = Math.max(0, Math.min(periodTabs.length - 1, index));
+        const next = Math.max(0, Math.min(periodTabs.length - 1, index));
+        app.tab.show(periodPanels[next]);
+        if (focus) periodTabs[next].focus();
+      }
+
+      function updatePeriod(index) {
+        currentPeriod = index;
+        periodPanels[index].appendChild(periodContent);
         periodTabs.forEach((tab, i) => {
           const selected = i === currentPeriod;
           tab.setAttribute('aria-selected', String(selected));
           tab.tabIndex = selected ? 0 : -1;
         });
-        periodPanel.setAttribute('aria-labelledby', periodTabs[currentPeriod].id);
-        if (focus) periodTabs[currentPeriod].focus();
         recalc();
       }
 
@@ -1419,8 +1430,12 @@
       wireSalaryInput(grossInput, 'gross');
       wireSalaryInput(netInput, 'net');
       wireSalaryInput(employerInput, 'employer');
-      periodTabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => selectPeriod(index));
+      periodPanels.forEach((panel, index) => {
+        panel.addEventListener('tab:show', event => {
+          if (event.target === panel) updatePeriod(index);
+        });
+      });
+      periodTabs.forEach(tab => {
         tab.addEventListener('keydown', event => {
           let next;
           if (event.key === 'ArrowLeft') next = (currentPeriod + periodTabs.length - 1) % periodTabs.length;
@@ -1435,7 +1450,7 @@
 
       let touchStart = null;
       periodResults.addEventListener('touchstart', event => {
-        touchStart = event.touches.length === 1
+        touchStart = event.touches.length === 1 && !event.target.closest('.period-toolbar')
           ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
           : null;
       }, { passive: true });
