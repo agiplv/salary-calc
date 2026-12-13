@@ -17,7 +17,7 @@
       .toolbar.tabbar.toolbar-bottom {
         background: transparent;
         box-shadow: none;
-        bottom: calc(-8px + var(--f7-safe-area-bottom));
+        bottom: 0;
       }
       .toolbar.tabbar.toolbar-bottom .toolbar-inner {
         left: 16px;
@@ -25,6 +25,8 @@
         width: auto;
         height: 64px;
         min-height: 64px;
+        top: auto;
+        bottom: calc(var(--f7-safe-area-bottom) + 8px);
         padding: 0;
       }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
