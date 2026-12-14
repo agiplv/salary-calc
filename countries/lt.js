@@ -1,0 +1,15 @@
+const LT_RATES = {
+  employeeVsd: 0.1252,
+  employeePsd: 0.0698,
+  employerVsd: 0.0145,
+  employerFunds: 0.0032,
+  incomeTaxLow: 0.20,
+  incomeTaxLowThreshold: 83237.40 / 12,
+  incomeTaxMid: 0.25,
+  incomeTaxHighThreshold: 138729 / 12,
+  incomeTaxHigh: 0.32,
+  nonTaxMinMax: 747,
+  nonTaxMinGrossThreshold: 1153,
+  nonTaxMinReductionRate: 0.49,
+  socialContributionCap: 138729 / 12,
+};
