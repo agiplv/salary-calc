@@ -1,5 +1,10 @@
 # salary-calc
 
+Translations are in `translations/<language>.js`; each language must provide
+all keys from `translations/en.js`. Country-specific calculation rates and
+thresholds are in `countries/<country>.js`. The page loads these files directly,
+so no build step is required.
+
 Salary inputs can be entered as hourly, daily, monthly (default), or yearly
 rates. Tax calculations are normalized to monthly amounts. The results tabs
 display hourly, daily, monthly (default), or yearly estimates; swipe across the
