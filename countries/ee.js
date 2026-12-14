@@ -7,3 +7,42 @@ const EE_RATES = {
   nonTaxMinLow: 1200,
   nonTaxMinHigh: 2100,
 };
+
+function eeNonTaxMin(gross) {
+  const low = Math.min(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
+  const high = Math.max(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
+  if (gross <= low) return EE_RATES.nonTaxMinMax;
+  if (gross >= high) return 0;
+  const range = high - low;
+  if (range <= 0) return 0;
+  return EE_RATES.nonTaxMinMax * (high - gross) / range;
+}
+
+function eeBreakdownFromGross(gross) {
+  const empUnemployment = gross * EE_RATES.empUnemployment;
+  const nonTaxMin = eeNonTaxMin(gross);
+  const taxableBase = Math.max(0, gross - empUnemployment - nonTaxMin);
+  const incomeTax = taxableBase * EE_RATES.incomeTax;
+  const net = gross - empUnemployment - incomeTax;
+  const employerSocialTax = gross * EE_RATES.employerSocialTax;
+  const employerUnemployment = gross * EE_RATES.employerUnemployment;
+  const totalEmployerCost = gross + employerSocialTax + employerUnemployment;
+
+  return { gross, net, empUnemployment, incomeTax, employerSocialTax, employerUnemployment, nonTaxMin, taxableBase, totalEmployerCost };
+}
+
+function eeGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (eeBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function eeGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + EE_RATES.employerSocialTax + EE_RATES.employerUnemployment);
+}

@@ -13,3 +13,52 @@ const LT_RATES = {
   nonTaxMinReductionRate: 0.49,
   socialContributionCap: 138729 / 12,
 };
+
+function ltNonTaxMin(gross) {
+  if (!taxBookToggle.checked) return 0;
+  if (gross <= LT_RATES.nonTaxMinGrossThreshold) return LT_RATES.nonTaxMinMax;
+  return Math.max(0, LT_RATES.nonTaxMinMax - LT_RATES.nonTaxMinReductionRate * (gross - LT_RATES.nonTaxMinGrossThreshold));
+}
+
+function ltIncomeTax(taxableBase) {
+  const lowThreshold = Math.max(0, LT_RATES.incomeTaxLowThreshold);
+  const highThreshold = Math.max(lowThreshold, LT_RATES.incomeTaxHighThreshold);
+  const lowBand = Math.min(taxableBase, lowThreshold) * LT_RATES.incomeTaxLow;
+  const middleBand = Math.max(0, Math.min(taxableBase, highThreshold) - lowThreshold) * LT_RATES.incomeTaxMid;
+  const highBand = Math.max(0, taxableBase - highThreshold) * LT_RATES.incomeTaxHigh;
+  return lowBand + middleBand + highBand;
+}
+
+function ltBreakdownFromGross(gross) {
+  const contributionBase = Math.min(gross, LT_RATES.socialContributionCap);
+  const employeeSocial = contributionBase * LT_RATES.employeeVsd + gross * LT_RATES.employeePsd;
+  const nonTaxMin = ltNonTaxMin(gross);
+  const taxableBase = Math.max(0, gross - nonTaxMin);
+  const incomeTax = ltIncomeTax(taxableBase);
+  const net = gross - employeeSocial - incomeTax;
+  const employerSocial = contributionBase * LT_RATES.employerVsd + gross * LT_RATES.employerFunds;
+  const totalEmployerCost = gross + employerSocial;
+  return { gross, net, employeeSocial, incomeTax, employerSocial, nonTaxMin, taxableBase, totalEmployerCost };
+}
+
+function ltGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (ltBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function ltGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  let lo = 0, hi = employerCost;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (ltBreakdownFromGross(mid).totalEmployerCost < employerCost) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}

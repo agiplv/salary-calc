@@ -16,3 +16,46 @@ const FI_RATES = {
     { limit: Infinity, baseTax: 11053.55, rate: 0.375 },
   ],
 };
+
+function fiStateTax(annualTaxableIncome) {
+  const bracket = FI_RATES.stateTaxBrackets.find(item => annualTaxableIncome <= item.limit);
+  const previousLimit = FI_RATES.stateTaxBrackets[FI_RATES.stateTaxBrackets.indexOf(bracket) - 1]?.limit || 0;
+  return bracket.baseTax + Math.max(0, annualTaxableIncome - previousLimit) * bracket.rate;
+}
+
+function fiBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const employeePension = gross * FI_RATES.employeePension;
+  const employeeUnemployment = gross * FI_RATES.employeeUnemployment;
+  const annualEmployeeContributions = (employeePension + employeeUnemployment) * 12;
+  const healthContribution = gross * FI_RATES.medicalCare
+    + (annualGross >= FI_RATES.dailyAllowanceThreshold ? gross * FI_RATES.dailyAllowance : 0);
+  const stateTaxBase = Math.max(0, annualGross - annualEmployeeContributions - FI_RATES.employmentDeduction);
+  const stateTax = fiStateTax(stateTaxBase) / 12;
+  const municipalTaxBase = Math.max(0, annualGross - annualEmployeeContributions - FI_RATES.municipalBasicDeduction);
+  const municipalTax = municipalTaxBase * FI_RATES.municipalTax / 12;
+  const employerContributions = gross * FI_RATES.employerContributions;
+  const totalEmployerCost = gross + employerContributions;
+  const deductions = (FI_RATES.employmentDeduction + FI_RATES.municipalBasicDeduction) / 12;
+  const net = gross - employeePension - employeeUnemployment - healthContribution - stateTax - municipalTax;
+  return {
+    gross, net, employeePension, employeeUnemployment, healthContribution, stateTax,
+    municipalTax, employerContributions, deductions, taxableBase: stateTaxBase / 12, totalEmployerCost,
+  };
+}
+
+function fiGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (fiBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function fiGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + FI_RATES.employerContributions);
+}

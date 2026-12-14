@@ -13,3 +13,44 @@ const NO_RATES = {
     { threshold: 1467200, rate: 0.178 },
   ],
 };
+
+function noBracketTax(annualIncome) {
+  return NO_RATES.bracketTax.reduce((tax, bracket, index) => {
+    const nextThreshold = NO_RATES.bracketTax[index + 1]?.threshold || Infinity;
+    const bracketIncome = Math.max(0, Math.min(annualIncome, nextThreshold) - bracket.threshold);
+    return tax + bracketIncome * bracket.rate;
+  }, 0);
+}
+
+function noBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const minimumDeduction = Math.min(annualGross * NO_RATES.minimumDeductionRate, NO_RATES.minimumDeductionCap);
+  const deductions = minimumDeduction + NO_RATES.personalDeduction;
+  const taxableBase = Math.max(0, annualGross - deductions);
+  const incomeTax = taxableBase * NO_RATES.incomeTax / 12;
+  const bracketTax = noBracketTax(annualGross) / 12;
+  const socialSecurity = gross * NO_RATES.socialSecurity;
+  const employerContributions = gross * NO_RATES.employerContributions;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - incomeTax - bracketTax - socialSecurity;
+  return {
+    gross, net, incomeTax, bracketTax, socialSecurity, employerContributions,
+    deductions: deductions / 12, taxableBase: taxableBase / 12, totalEmployerCost,
+  };
+}
+
+function noGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (noBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function noGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + NO_RATES.employerContributions);
+}
