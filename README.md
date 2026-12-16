@@ -58,7 +58,8 @@ factors; they are not official payroll calculations. Germany's tax bands,
 France's tax scale, and Italy's IRPEF bands are based on published 2026
 parameters; Spain, Portugal, and Greece use representative national estimates.
 The interface is available in German, French, Spanish, Portuguese, Italian, and
-Greek in addition to the existing languages.
+Greek in addition to the existing languages. Netherlands and Belgium provide
+simplified 2026 estimates, and the interface includes a Dutch translation.
 
 Sources: [VMI 2026 income-tax changes](https://www.vmi.lt/evmi/gyventoju-pajamu-mokescio-pakeitimai-nuo-2026-m.),
 [VMI NPD amounts](https://www.vmi.lt/evmi/documents/20142/391008/NPD%20dyd%C5%BEiai.pdf/8ddb3f8e-4628-1e17-9711-40d377742105),
