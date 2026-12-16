@@ -12,6 +12,8 @@ for (const language of languages) {
   vm.runInContext(source, context);
 }
 const translations = vm.runInContext('I18N', context);
+vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
+const countries = vm.runInContext('COUNTRIES', context);
 
 test('every language provides all translation keys', () => {
   const keys = Object.keys(translations.en);
@@ -19,6 +21,19 @@ test('every language provides all translation keys', () => {
     for (const key of keys) {
       assert.equal(typeof translations[language][key], 'string', `${language}.${key}`);
       assert.notEqual(translations[language][key].trim(), '', `${language}.${key}`);
+    }
+  }
+});
+
+test('each country configuration references translated labels', () => {
+  for (const [code, country] of Object.entries(countries)) {
+    const keys = [country.nameKey, country.estimateNote, country.taxBookLabel,
+      ...country.breakdown.map(item => item.label),
+      ...country.settings.map(item => item.label)].filter(Boolean);
+    for (const language of languages) {
+      for (const key of keys) {
+        assert.ok(translations[language][key], `${code}: ${language}.${key}`);
+      }
     }
   }
 });

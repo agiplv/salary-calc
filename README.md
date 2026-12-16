@@ -2,8 +2,25 @@
 
 Translations are in `translations/<language>.js`; each language must provide
 all keys from `translations/en.js`. Country-specific calculation rates,
-thresholds, and calculation functions are in `countries/<country>.js`. The
-page loads these files directly, so no build step is required.
+thresholds, calculation functions, and display configuration are in
+`countries/<country>.js`. The site runs as static files, including from
+`file://`; Node.js is only needed when changing country files.
+
+To add a country, create `countries/<code>.js` and call `registerCountry`
+as shown in the existing files. Define a unique code, name translation key,
+currency and symbol, rates, the three calculator functions, breakdown fields
+(translation key and result property), and editable settings (translation key,
+rate property, and optional `percent: true`). The calculation result must also
+include `gross`, `net`, `taxableBase`, and `totalEmployerCost`. Optional
+`taxBook`, `dependents`, `taxBookLabel`, and `estimateNote` control the
+existing adjustment controls and estimate note. Add any new translation keys
+to every language file.
+
+Run `node scripts/build-countries.js` after adding or editing a country, and
+include the regenerated `countries.generated.js` in the change. The page
+discovers all registered countries from this bundle; `index.html` does not
+need country-specific edits. Run `node --test` to check the bundle and
+calculations.
 
 Salary inputs can be entered as hourly, daily, monthly (default), or yearly
 rates. Tax calculations are normalized to monthly amounts. The results tabs

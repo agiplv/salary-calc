@@ -46,3 +46,32 @@ function eeGrossFromEmployerCost(employerCost) {
   if (employerCost <= 0) return 0;
   return employerCost / (1 + EE_RATES.employerSocialTax + EE_RATES.employerUnemployment);
 }
+
+registerCountry({
+  code: 'ee',
+  order: 1,
+  nameKey: 'countryEe',
+  currency: 'EUR',
+  symbol: '€',
+  rates: EE_RATES,
+  calculator: { breakdownFromGross: eeBreakdownFromGross, grossFromNet: eeGrossFromNet, grossFromEmployerCost: eeGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  breakdown: [
+    { label: 'empUnemployment', value: 'empUnemployment' },
+    { label: 'incomeTax', value: 'incomeTax' },
+    { label: 'employerSocialTax', value: 'employerSocialTax' },
+    { label: 'employerUnemployment', value: 'employerUnemployment' },
+    { label: 'nonTaxMin', value: 'nonTaxMin' },
+  ],
+  settings: [
+    { label: 'settingEeEmpUnemployment', rate: 'empUnemployment', percent: true },
+    { label: 'settingEeEmployerUnemployment', rate: 'employerUnemployment', percent: true },
+    { label: 'settingEeIncomeTax', rate: 'incomeTax', percent: true },
+    { label: 'settingEeEmployerSocialTax', rate: 'employerSocialTax', percent: true },
+    { label: 'settingEeNonTaxMinMax', rate: 'nonTaxMinMax' },
+    { label: 'settingEeNonTaxMinLow', rate: 'nonTaxMinLow' },
+    { label: 'settingEeNonTaxMinHigh', rate: 'nonTaxMinHigh' },
+  ],
+});

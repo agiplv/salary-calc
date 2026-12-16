@@ -54,3 +54,31 @@ function lvGrossFromEmployerCost(employerCost) {
   const gross = (employerCost - LV_RATES.riskDuty) / (1 + LV_RATES.employerVsaoi);
   return gross > 0 ? gross : 0;
 }
+
+registerCountry({
+  code: 'lv',
+  order: 0,
+  nameKey: 'countryLv',
+  currency: 'EUR',
+  symbol: '€',
+  rates: LV_RATES,
+  calculator: { breakdownFromGross: lvBreakdownFromGross, grossFromNet: lvGrossFromNet, grossFromEmployerCost: lvGrossFromEmployerCost },
+  taxBook: true,
+  dependents: true,
+  taxBookLabel: 'taxBook',
+  breakdown: [
+    { label: 'empSocial', value: 'employeeSocial' },
+    { label: 'iin', value: 'iin' },
+    { label: 'employerSocial', value: 'employerSocial' },
+    { label: 'riskDuty', value: 'riskDuty' },
+    { label: 'allowance', value: 'allowance' },
+  ],
+  settings: [
+    { label: 'settingLvEmployeeVsaoi', rate: 'employeeVsaoi', percent: true },
+    { label: 'settingLvEmployerVsaoi', rate: 'employerVsaoi', percent: true },
+    { label: 'settingLvIin', rate: 'iin', percent: true },
+    { label: 'settingLvNonTaxMin', rate: 'nonTaxMin' },
+    { label: 'settingLvDepAllowance', rate: 'depAllowance' },
+    { label: 'settingLvRiskDuty', rate: 'riskDuty' },
+  ],
+});
