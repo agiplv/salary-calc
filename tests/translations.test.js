@@ -5,12 +5,13 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const languages = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt'];
+const languages = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt', 'de', 'fr', 'es', 'pt', 'it', 'el'];
 const context = vm.createContext({});
 for (const language of languages) {
   const source = fs.readFileSync(path.join(root, 'translations', `${language}.js`), 'utf8');
   vm.runInContext(source, context);
 }
+vm.runInContext(fs.readFileSync(path.join(root, 'translations', 'countries.js'), 'utf8'), context);
 const translations = vm.runInContext('I18N', context);
 vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
 const countries = vm.runInContext('COUNTRIES', context);
@@ -35,6 +36,19 @@ test('each country configuration references translated labels', () => {
         assert.ok(translations[language][key], `${code}: ${language}.${key}`);
       }
     }
+  }
+});
+
+test('new country and language options are registered', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const country of ['de', 'fr', 'es', 'pt', 'it', 'gr']) {
+    assert.ok(countries[country], country);
+  }
+  for (const language of ['de', 'fr', 'es', 'pt', 'it', 'el']) {
+    assert.ok(translations[language], language);
+    assert.ok(translations.en[`langOption${language[0].toUpperCase()}${language.slice(1)}`]);
+    assert.ok(html.includes(`<option value="${language}">`), `${language} language option`);
+    assert.ok(html.includes(`translations/${language}.js`), `${language} translation script`);
   }
 });
 

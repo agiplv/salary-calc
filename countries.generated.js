@@ -5,6 +5,100 @@ function registerCountry(config) {
   COUNTRIES[config.code] = config;
 }
 
+// de.js
+const DE_RATES = {
+  incomeTaxAllowance: 12348,
+  pensionRate: 0.093,
+  pensionCap: 8450,
+  unemploymentRate: 0.013,
+  unemploymentCap: 8450,
+  healthRate: 0.0875,
+  healthCap: 5812.5,
+  careRate: 0.018,
+  careCap: 5812.5,
+  employerRate: 0.2115,
+};
+
+function deIncomeTax(annualTaxableIncome) {
+  const taxable = Math.max(0, annualTaxableIncome - DE_RATES.incomeTaxAllowance);
+  const bands = [
+    { limit: 5448, rate: 0.14 },
+    { limit: 57530, rate: 0.24 },
+    { limit: 265477, rate: 0.42 },
+    { limit: Infinity, rate: 0.45 },
+  ];
+  let tax = 0;
+  let previous = 0;
+  for (const band of bands) {
+    const taxableInBand = Math.max(0, Math.min(taxable, band.limit) - previous);
+    tax += taxableInBand * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
+
+function deBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const pension = Math.min(gross, DE_RATES.pensionCap) * DE_RATES.pensionRate;
+  const unemployment = Math.min(gross, DE_RATES.unemploymentCap) * DE_RATES.unemploymentRate;
+  const health = Math.min(gross, DE_RATES.healthCap) * DE_RATES.healthRate;
+  const care = Math.min(gross, DE_RATES.careCap) * DE_RATES.careRate;
+  const taxableBase = Math.max(0, annualGross - DE_RATES.incomeTaxAllowance) / 12;
+  const incomeTax = deIncomeTax(annualGross) / 12;
+  const employerContributions = gross * DE_RATES.employerRate;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - pension - unemployment - health - care - incomeTax;
+  return {
+    gross, net, pension, unemployment, health, care, incomeTax, employerContributions,
+    taxableBase, totalEmployerCost,
+  };
+}
+
+function deGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (deBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function deGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + DE_RATES.employerRate);
+}
+
+registerCountry({
+  code: 'de',
+  order: 6,
+  nameKey: 'countryDe',
+  currency: 'EUR',
+  symbol: '€',
+  rates: DE_RATES,
+  calculator: { breakdownFromGross: deBreakdownFromGross, grossFromNet: deGrossFromNet, grossFromEmployerCost: deGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'deEstimateNote',
+  breakdown: [
+    { label: 'dePension', value: 'pension' },
+    { label: 'deUnemployment', value: 'unemployment' },
+    { label: 'deHealth', value: 'health' },
+    { label: 'deCare', value: 'care' },
+    { label: 'deIncomeTax', value: 'incomeTax' },
+    { label: 'deEmployerContributions', value: 'employerContributions' },
+  ],
+  settings: [
+    { label: 'settingDeIncomeTaxAllowance', rate: 'incomeTaxAllowance' },
+    { label: 'settingDePensionRate', rate: 'pensionRate', percent: true },
+    { label: 'settingDeHealthRate', rate: 'healthRate', percent: true },
+    { label: 'settingDeCareRate', rate: 'careRate', percent: true },
+    { label: 'settingDeEmployerRate', rate: 'employerRate', percent: true },
+  ],
+});
+
 // ee.js
 const EE_RATES = {
   empUnemployment: 0.016,
@@ -81,6 +175,92 @@ registerCountry({
     { label: 'settingEeNonTaxMinMax', rate: 'nonTaxMinMax' },
     { label: 'settingEeNonTaxMinLow', rate: 'nonTaxMinLow' },
     { label: 'settingEeNonTaxMinHigh', rate: 'nonTaxMinHigh' },
+  ],
+});
+
+// es.js
+const ES_RATES = {
+  employeeSocial: 0.0648,
+  employerSocial: 0.3065,
+  contributionCap: 5101.2,
+  personalAllowance: 5550,
+  incomeTaxBrackets: [
+    { limit: 12450, rate: 0.19 },
+    { limit: 20200, rate: 0.24 },
+    { limit: 35200, rate: 0.30 },
+    { limit: 60000, rate: 0.37 },
+    { limit: 300000, rate: 0.45 },
+    { limit: Infinity, rate: 0.47 },
+  ],
+};
+
+function esIncomeTax(annualTaxableIncome) {
+  let tax = 0;
+  let previous = 0;
+  for (const band of ES_RATES.incomeTaxBrackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
+
+function esBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const contributionBase = Math.min(gross, ES_RATES.contributionCap);
+  const employeeSocial = contributionBase * ES_RATES.employeeSocial;
+  const taxableBase = Math.max(0, annualGross - ES_RATES.personalAllowance);
+  const incomeTax = esIncomeTax(taxableBase) / 12;
+  const employerContributions = contributionBase * ES_RATES.employerSocial;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - employeeSocial - incomeTax;
+  return { gross, net, employeeSocial, incomeTax, employerContributions, deductions: ES_RATES.personalAllowance / 12, taxableBase: taxableBase / 12, totalEmployerCost };
+}
+
+function esGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (esBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function esGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  let lo = 0, hi = employerCost;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (esBreakdownFromGross(mid).totalEmployerCost < employerCost) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+registerCountry({
+  code: 'es',
+  order: 8,
+  nameKey: 'countryEs',
+  currency: 'EUR',
+  symbol: '€',
+  rates: ES_RATES,
+  calculator: { breakdownFromGross: esBreakdownFromGross, grossFromNet: esGrossFromNet, grossFromEmployerCost: esGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'esEstimateNote',
+  breakdown: [
+    { label: 'esEmployeeSocial', value: 'employeeSocial' },
+    { label: 'esIncomeTax', value: 'incomeTax' },
+    { label: 'esEmployerSocial', value: 'employerContributions' },
+    { label: 'esDeductions', value: 'deductions' },
+  ],
+  settings: [
+    { label: 'settingEsEmployeeSocial', rate: 'employeeSocial', percent: true },
+    { label: 'settingEsEmployerSocial', rate: 'employerSocial', percent: true },
+    { label: 'settingEsContributionCap', rate: 'contributionCap' },
+    { label: 'settingEsPersonalAllowance', rate: 'personalAllowance' },
   ],
 });
 
@@ -173,6 +353,250 @@ registerCountry({
     { label: 'settingFiEmployeePension', rate: 'employeePension', percent: true },
     { label: 'settingFiEmployeeUnemployment', rate: 'employeeUnemployment', percent: true },
     { label: 'settingFiEmployerContributions', rate: 'employerContributions', percent: true },
+  ],
+});
+
+// fr.js
+const FR_RATES = {
+  employeeSocial: 0.22,
+  employerSocial: 0.45,
+  taxableAllowanceRate: 0.10,
+  taxableAllowanceCap: 14171,
+  taxBrackets: [
+    { limit: 11600, rate: 0 },
+    { limit: 29579, rate: 0.11 },
+    { limit: 84577, rate: 0.30 },
+    { limit: 181917, rate: 0.41 },
+    { limit: Infinity, rate: 0.45 },
+  ],
+};
+
+function frIncomeTax(annualTaxableIncome) {
+  let tax = 0;
+  let previous = 0;
+  for (const band of FR_RATES.taxBrackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
+
+function frBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const employeeSocial = gross * FR_RATES.employeeSocial;
+  const taxableSalary = Math.max(0, annualGross - employeeSocial * 12);
+  const deductions = Math.min(taxableSalary * FR_RATES.taxableAllowanceRate, FR_RATES.taxableAllowanceCap);
+  const taxableBase = Math.max(0, taxableSalary - deductions);
+  const incomeTax = frIncomeTax(taxableBase) / 12;
+  const employerContributions = gross * FR_RATES.employerSocial;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - employeeSocial - incomeTax;
+  return { gross, net, employeeSocial, incomeTax, employerContributions, deductions: deductions / 12, taxableBase: taxableBase / 12, totalEmployerCost };
+}
+
+function frGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (frBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function frGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + FR_RATES.employerSocial);
+}
+
+registerCountry({
+  code: 'fr',
+  order: 7,
+  nameKey: 'countryFr',
+  currency: 'EUR',
+  symbol: '€',
+  rates: FR_RATES,
+  calculator: { breakdownFromGross: frBreakdownFromGross, grossFromNet: frGrossFromNet, grossFromEmployerCost: frGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'frEstimateNote',
+  breakdown: [
+    { label: 'frEmployeeSocial', value: 'employeeSocial' },
+    { label: 'frIncomeTax', value: 'incomeTax' },
+    { label: 'frEmployerSocial', value: 'employerContributions' },
+    { label: 'frDeductions', value: 'deductions' },
+  ],
+  settings: [
+    { label: 'settingFrEmployeeSocial', rate: 'employeeSocial', percent: true },
+    { label: 'settingFrEmployerSocial', rate: 'employerSocial', percent: true },
+    { label: 'settingFrAllowanceRate', rate: 'taxableAllowanceRate', percent: true },
+    { label: 'settingFrAllowanceCap', rate: 'taxableAllowanceCap' },
+  ],
+});
+
+// gr.js
+const GR_RATES = {
+  employeeSocial: 0.1337,
+  employerSocial: 0.2229,
+  contributionCap: 7373.53,
+  taxCredit: 777,
+  taxCreditThreshold: 12000,
+  taxCreditReduction: 0.02,
+  incomeTaxBrackets: [
+    { limit: 10000, rate: 0.09 },
+    { limit: 20000, rate: 0.22 },
+    { limit: 30000, rate: 0.28 },
+    { limit: 40000, rate: 0.36 },
+    { limit: 60000, rate: 0.39 },
+    { limit: Infinity, rate: 0.44 },
+  ],
+};
+
+function grIncomeTax(annualTaxableIncome) {
+  let tax = 0;
+  let previous = 0;
+  for (const band of GR_RATES.incomeTaxBrackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  const credit = Math.max(0, GR_RATES.taxCredit - Math.max(0, annualTaxableIncome - GR_RATES.taxCreditThreshold) * GR_RATES.taxCreditReduction);
+  return Math.max(0, tax - credit);
+}
+
+function grBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const contributionBase = Math.min(gross, GR_RATES.contributionCap);
+  const employeeSocial = contributionBase * GR_RATES.employeeSocial;
+  const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
+  const incomeTax = grIncomeTax(taxableBase) / 12;
+  const employerContributions = contributionBase * GR_RATES.employerSocial;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - employeeSocial - incomeTax;
+  return { gross, net, employeeSocial, incomeTax, employerContributions, deductions: Math.max(0, annualGross - taxableBase) / 12, taxableBase: taxableBase / 12, totalEmployerCost };
+}
+
+function grGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (grBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function grGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  let lo = 0, hi = employerCost;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (grBreakdownFromGross(mid).totalEmployerCost < employerCost) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+registerCountry({
+  code: 'gr',
+  order: 11,
+  nameKey: 'countryGr',
+  currency: 'EUR',
+  symbol: '€',
+  rates: GR_RATES,
+  calculator: { breakdownFromGross: grBreakdownFromGross, grossFromNet: grGrossFromNet, grossFromEmployerCost: grGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'grEstimateNote',
+  breakdown: [
+    { label: 'grEmployeeSocial', value: 'employeeSocial' },
+    { label: 'grIncomeTax', value: 'incomeTax' },
+    { label: 'grEmployerSocial', value: 'employerContributions' },
+    { label: 'grDeductions', value: 'deductions' },
+  ],
+  settings: [
+    { label: 'settingGrEmployeeSocial', rate: 'employeeSocial', percent: true },
+    { label: 'settingGrEmployerSocial', rate: 'employerSocial', percent: true },
+    { label: 'settingGrContributionCap', rate: 'contributionCap' },
+    { label: 'settingGrTaxCredit', rate: 'taxCredit' },
+  ],
+});
+
+// it.js
+const IT_RATES = {
+  employeeSocial: 0.0919,
+  employerSocial: 0.30,
+  localTax: 0.015,
+  incomeTaxBrackets: [
+    { limit: 28000, rate: 0.23 },
+    { limit: 50000, rate: 0.33 },
+    { limit: Infinity, rate: 0.43 },
+  ],
+};
+
+function itIncomeTax(annualTaxableIncome) {
+  let tax = 0;
+  let previous = 0;
+  for (const band of IT_RATES.incomeTaxBrackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
+
+function itBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const employeeSocial = gross * IT_RATES.employeeSocial;
+  const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
+  const incomeTax = itIncomeTax(taxableBase) / 12;
+  const localTax = taxableBase * IT_RATES.localTax / 12;
+  const employerContributions = gross * IT_RATES.employerSocial;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - employeeSocial - incomeTax - localTax;
+  return { gross, net, employeeSocial, incomeTax, localTax, employerContributions, taxableBase: taxableBase / 12, totalEmployerCost };
+}
+
+function itGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (itBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function itGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + IT_RATES.employerSocial);
+}
+
+registerCountry({
+  code: 'it',
+  order: 10,
+  nameKey: 'countryIt',
+  currency: 'EUR',
+  symbol: '€',
+  rates: IT_RATES,
+  calculator: { breakdownFromGross: itBreakdownFromGross, grossFromNet: itGrossFromNet, grossFromEmployerCost: itGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'itEstimateNote',
+  breakdown: [
+    { label: 'itEmployeeSocial', value: 'employeeSocial' },
+    { label: 'itIncomeTax', value: 'incomeTax' },
+    { label: 'itLocalTax', value: 'localTax' },
+    { label: 'itEmployerSocial', value: 'employerContributions' },
+  ],
+  settings: [
+    { label: 'settingItEmployeeSocial', rate: 'employeeSocial', percent: true },
+    { label: 'settingItEmployerSocial', rate: 'employerSocial', percent: true },
+    { label: 'settingItLocalTax', rate: 'localTax', percent: true },
   ],
 });
 
@@ -443,6 +867,84 @@ registerCountry({
     { label: 'settingNoIncomeTax', rate: 'incomeTax', percent: true },
     { label: 'settingNoSocialSecurity', rate: 'socialSecurity', percent: true },
     { label: 'settingNoEmployerContributions', rate: 'employerContributions', percent: true },
+  ],
+});
+
+// pt.js
+const PT_RATES = {
+  employeeSocial: 0.11,
+  employerSocial: 0.2375,
+  taxBrackets: [
+    { limit: 8342, rate: 0.125 },
+    { limit: 12587, rate: 0.16 },
+    { limit: 17838, rate: 0.215 },
+    { limit: 23089, rate: 0.244 },
+    { limit: 29397, rate: 0.314 },
+    { limit: 43146, rate: 0.349 },
+    { limit: 46566, rate: 0.431 },
+    { limit: 81199, rate: 0.446 },
+    { limit: 86634, rate: 0.48 },
+    { limit: Infinity, rate: 0.48 },
+  ],
+};
+
+function ptIncomeTax(annualTaxableIncome) {
+  let tax = 0;
+  let previous = 0;
+  for (const band of PT_RATES.taxBrackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
+
+function ptBreakdownFromGross(gross) {
+  const annualGross = gross * 12;
+  const employeeSocial = gross * PT_RATES.employeeSocial;
+  const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
+  const incomeTax = ptIncomeTax(taxableBase) / 12;
+  const employerContributions = gross * PT_RATES.employerSocial;
+  const totalEmployerCost = gross + employerContributions;
+  const net = gross - employeeSocial - incomeTax;
+  return { gross, net, employeeSocial, incomeTax, employerContributions, taxableBase: taxableBase / 12, totalEmployerCost };
+}
+
+function ptGrossFromNet(targetNet) {
+  if (targetNet <= 0) return 0;
+  let lo = 0, hi = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptBreakdownFromGross(mid).net < targetNet) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function ptGrossFromEmployerCost(employerCost) {
+  if (employerCost <= 0) return 0;
+  return employerCost / (1 + PT_RATES.employerSocial);
+}
+
+registerCountry({
+  code: 'pt',
+  order: 9,
+  nameKey: 'countryPt',
+  currency: 'EUR',
+  symbol: '€',
+  rates: PT_RATES,
+  calculator: { breakdownFromGross: ptBreakdownFromGross, grossFromNet: ptGrossFromNet, grossFromEmployerCost: ptGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'ptEstimateNote',
+  breakdown: [
+    { label: 'ptEmployeeSocial', value: 'employeeSocial' },
+    { label: 'ptIncomeTax', value: 'incomeTax' },
+    { label: 'ptEmployerSocial', value: 'employerContributions' },
+  ],
+  settings: [
+    { label: 'settingPtEmployeeSocial', rate: 'employeeSocial', percent: true },
+    { label: 'settingPtEmployerSocial', rate: 'employerSocial', percent: true },
   ],
 });
 
