@@ -11,7 +11,12 @@
     <style>
       .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
       .salary-inputs-list .salary-field .item-inner::after { display: none; }
-      .period-toolbar { margin: 0 16px; width: auto; }
+      .period-toolbar {
+        margin: 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-right)) 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-left));
+        width: auto;
+      }
+      .period-toolbar .toolbar-inner { padding-left: 0; padding-right: 0; }
+      .period-toolbar .toolbar-pane { width: 100%; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results { touch-action: pan-y; }
       #period-content > .list:first-child { margin-top: 16px; }
@@ -225,7 +230,7 @@
                 </ul>
               </div>
 
-              <div class="block country-estimate-note display-none" id="country-estimate-note"></div>
+              <div class="block block-strong inset country-estimate-note display-none" id="country-estimate-note"></div>
               <div class="period-results" id="period-results">
                 <div class="toolbar tabbar period-toolbar">
                   <div class="toolbar-inner">
