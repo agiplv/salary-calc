@@ -40,3 +40,32 @@ function seGrossFromEmployerCost(employerCost) {
   if (employerCost <= 0) return 0;
   return employerCost / (1 + SE_RATES.employerContributions);
 }
+
+registerCountry({
+  code: 'se',
+  order: 2,
+  nameKey: 'countrySe',
+  currency: 'SEK',
+  symbol: 'kr',
+  rates: SE_RATES,
+  calculator: { breakdownFromGross: seBreakdownFromGross, grossFromNet: seGrossFromNet, grossFromEmployerCost: seGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  breakdown: [
+    { label: 'sePensionFee', value: 'pensionFee' },
+    { label: 'seKommunalskatt', value: 'kommunalskatt' },
+    { label: 'seStateTax', value: 'stateTax' },
+    { label: 'seEmployerContributions', value: 'employerContributions' },
+    { label: 'seGrundavdrag', value: 'grundavdrag' },
+  ],
+  settings: [
+    { label: 'settingSeKommunalskatt', rate: 'kommunalskatt', percent: true },
+    { label: 'settingSeStateTaxRate', rate: 'stateTaxRate', percent: true },
+    { label: 'settingSeStateTaxThreshold', rate: 'stateTaxThreshold' },
+    { label: 'settingSeGrundavdrag', rate: 'grundavdrag' },
+    { label: 'settingSePensionFeeRate', rate: 'pensionFeeRate', percent: true },
+    { label: 'settingSePensionFeeGrossCap', rate: 'pensionFeeGrossCap' },
+    { label: 'settingSeEmployerContributions', rate: 'employerContributions', percent: true },
+  ],
+});

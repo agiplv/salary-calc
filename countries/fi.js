@@ -59,3 +59,32 @@ function fiGrossFromEmployerCost(employerCost) {
   if (employerCost <= 0) return 0;
   return employerCost / (1 + FI_RATES.employerContributions);
 }
+
+registerCountry({
+  code: 'fi',
+  order: 4,
+  nameKey: 'countryFi',
+  currency: 'EUR',
+  symbol: '€',
+  rates: FI_RATES,
+  calculator: { breakdownFromGross: fiBreakdownFromGross, grossFromNet: fiGrossFromNet, grossFromEmployerCost: fiGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'fiEstimateNote',
+  breakdown: [
+    { label: 'fiEmployeePension', value: 'employeePension' },
+    { label: 'fiEmployeeUnemployment', value: 'employeeUnemployment' },
+    { label: 'fiHealthContribution', value: 'healthContribution' },
+    { label: 'fiStateTax', value: 'stateTax' },
+    { label: 'fiMunicipalTax', value: 'municipalTax' },
+    { label: 'fiEmployerContributions', value: 'employerContributions' },
+    { label: 'fiDeductions', value: 'deductions' },
+  ],
+  settings: [
+    { label: 'settingFiMunicipalTax', rate: 'municipalTax', percent: true },
+    { label: 'settingFiEmployeePension', rate: 'employeePension', percent: true },
+    { label: 'settingFiEmployeeUnemployment', rate: 'employeeUnemployment', percent: true },
+    { label: 'settingFiEmployerContributions', rate: 'employerContributions', percent: true },
+  ],
+});

@@ -54,3 +54,29 @@ function noGrossFromEmployerCost(employerCost) {
   if (employerCost <= 0) return 0;
   return employerCost / (1 + NO_RATES.employerContributions);
 }
+
+registerCountry({
+  code: 'no',
+  order: 5,
+  nameKey: 'countryNo',
+  currency: 'NOK',
+  symbol: 'kr',
+  rates: NO_RATES,
+  calculator: { breakdownFromGross: noBreakdownFromGross, grossFromNet: noGrossFromNet, grossFromEmployerCost: noGrossFromEmployerCost },
+  taxBook: false,
+  dependents: false,
+  taxBookLabel: 'taxBook',
+  estimateNote: 'noEstimateNote',
+  breakdown: [
+    { label: 'noSocialSecurity', value: 'socialSecurity' },
+    { label: 'noIncomeTax', value: 'incomeTax' },
+    { label: 'noBracketTax', value: 'bracketTax' },
+    { label: 'noEmployerContributions', value: 'employerContributions' },
+    { label: 'noDeductions', value: 'deductions' },
+  ],
+  settings: [
+    { label: 'settingNoIncomeTax', rate: 'incomeTax', percent: true },
+    { label: 'settingNoSocialSecurity', rate: 'socialSecurity', percent: true },
+    { label: 'settingNoEmployerContributions', rate: 'employerContributions', percent: true },
+  ],
+});

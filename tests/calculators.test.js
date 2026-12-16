@@ -3,36 +3,38 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const context = vm.createContext({
   taxBookToggle: { checked: true },
   getDependents: () => 1,
 });
-const countries = {
-  lv: ['lvBreakdownFromGross', 'lvGrossFromNet', 'lvGrossFromEmployerCost'],
-  ee: ['eeBreakdownFromGross', 'eeGrossFromNet', 'eeGrossFromEmployerCost'],
-  se: ['seBreakdownFromGross', 'seGrossFromNet', 'seGrossFromEmployerCost'],
-  lt: ['ltBreakdownFromGross', 'ltGrossFromNet', 'ltGrossFromEmployerCost'],
-  fi: ['fiBreakdownFromGross', 'fiGrossFromNet', 'fiGrossFromEmployerCost'],
-  no: ['noBreakdownFromGross', 'noGrossFromNet', 'noGrossFromEmployerCost'],
-};
+vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
+const countries = vm.runInContext('COUNTRIES', context);
 
-for (const country of Object.keys(countries)) {
-  const source = fs.readFileSync(path.join(root, 'countries', `${country}.js`), 'utf8');
-  vm.runInContext(source, context);
-}
+test('country bundle includes every country file and is up to date', () => {
+  execFileSync(process.execPath, [path.join(root, 'scripts', 'build-countries.js'), '--check']);
+  const files = fs.readdirSync(path.join(root, 'countries')).filter(file => file.endsWith('.js'));
+  assert.deepEqual(Object.keys(countries).sort(), files.map(file => path.basename(file, '.js')).sort());
+});
 
-for (const [country, [breakdownName, grossFromNetName, grossFromEmployerName]] of Object.entries(countries)) {
+for (const [country, config] of Object.entries(countries)) {
   test(`${country} calculator converts gross, net, and employer cost consistently`, () => {
     const gross = 5000;
-    const breakdown = vm.runInContext(`${breakdownName}(${gross})`, context);
-    const grossFromNet = vm.runInContext(`${grossFromNetName}(${breakdown.net})`, context);
-    const grossFromEmployerCost = vm.runInContext(`${grossFromEmployerName}(${breakdown.totalEmployerCost})`, context);
+    const breakdown = config.calculator.breakdownFromGross(gross);
+    const grossFromNet = config.calculator.grossFromNet(breakdown.net);
+    const grossFromEmployerCost = config.calculator.grossFromEmployerCost(breakdown.totalEmployerCost);
 
     assert.ok(Number.isFinite(breakdown.net));
     assert.ok(Number.isFinite(breakdown.totalEmployerCost));
     assert.ok(Math.abs(grossFromNet - gross) < 1e-8);
     assert.ok(Math.abs(grossFromEmployerCost - gross) < 1e-8);
+    for (const item of config.breakdown) assert.ok(Number.isFinite(breakdown[item.value]), item.value);
+    for (const setting of config.settings) assert.equal(typeof config.rates[setting.rate], 'number', setting.rate);
   });
 }
+
+test('duplicate country registrations are rejected', () => {
+  assert.throws(() => vm.runInContext("registerCountry({ code: 'lv' })", context), /Duplicate country: lv/);
+});
