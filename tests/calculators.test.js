@@ -21,17 +21,18 @@ test('country bundle includes every country file and is up to date', () => {
 
 for (const [country, config] of Object.entries(countries)) {
   test(`${country} calculator converts gross, net, and employer cost consistently`, () => {
-    const gross = 5000;
-    const breakdown = config.calculator.breakdownFromGross(gross);
-    const grossFromNet = config.calculator.grossFromNet(breakdown.net);
-    const grossFromEmployerCost = config.calculator.grossFromEmployerCost(breakdown.totalEmployerCost);
+    for (const gross of [500, 5000, 100000]) {
+      const breakdown = config.calculator.breakdownFromGross(gross);
+      const grossFromNet = config.calculator.grossFromNet(breakdown.net);
+      const grossFromEmployerCost = config.calculator.grossFromEmployerCost(breakdown.totalEmployerCost);
 
-    assert.ok(Number.isFinite(breakdown.net));
-    assert.ok(Number.isFinite(breakdown.totalEmployerCost));
-    assert.ok(Math.abs(grossFromNet - gross) < 1e-8);
-    assert.ok(Math.abs(grossFromEmployerCost - gross) < 1e-8);
-    for (const item of config.breakdown) assert.ok(Number.isFinite(breakdown[item.value]), item.value);
-    for (const setting of config.settings) assert.equal(typeof config.rates[setting.rate], 'number', setting.rate);
+      assert.ok(Number.isFinite(breakdown.net));
+      assert.ok(Number.isFinite(breakdown.totalEmployerCost));
+      assert.ok(Math.abs(grossFromNet - gross) < 1e-8);
+      assert.ok(Math.abs(grossFromEmployerCost - gross) < 1e-8);
+      for (const item of config.breakdown) assert.ok(Number.isFinite(breakdown[item.value]), item.value);
+      for (const setting of config.settings) assert.equal(typeof config.rates[setting.rate], 'number', setting.rate);
+    }
   });
 }
 

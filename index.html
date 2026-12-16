@@ -339,6 +339,12 @@
                         <option value="sv">Svenska</option>
                         <option value="no">Norsk</option>
                         <option value="lt">Lietuvių</option>
+                        <option value="de">Deutsch</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="pt">Português</option>
+                        <option value="it">Italiano</option>
+                        <option value="el">Ελληνικά</option>
                       </select>
                       <div class="item-content">
                         <div class="item-inner">
@@ -389,6 +395,13 @@
     <script src="translations/sv.js"></script>
     <script src="translations/no.js"></script>
     <script src="translations/lt.js"></script>
+    <script src="translations/de.js"></script>
+    <script src="translations/fr.js"></script>
+    <script src="translations/es.js"></script>
+    <script src="translations/pt.js"></script>
+    <script src="translations/it.js"></script>
+    <script src="translations/el.js"></script>
+    <script src="translations/countries.js"></script>
     <script src="countries.generated.js"></script>
     <script>
       if (typeof window.Framework7 !== 'function') {
@@ -501,7 +514,7 @@
 
       // ── State ─────────────────────────────────────────────────────────────────
       const VALID_COUNTRIES = Object.keys(COUNTRIES);
-      const VALID_LANGS = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt'];
+      const VALID_LANGS = Object.keys(I18N);
       const savedCountry = localStorage.getItem('country');
       let currentCountry = VALID_COUNTRIES.includes(savedCountry) ? savedCountry : 'lv';
       const savedLang = localStorage.getItem('lang');
@@ -599,13 +612,8 @@
 
       function getLanguageLabel(lang) {
         const t = I18N[currentLang];
-        if (lang === 'lv') return t.langOptionLv;
-        if (lang === 'ru') return t.langOptionRu;
-        if (lang === 'fi') return t.langOptionFi;
-        if (lang === 'sv') return t.langOptionSv;
-        if (lang === 'no') return t.langOptionNo;
-        if (lang === 'lt') return t.langOptionLt;
-        return t.langOptionEn;
+        const key = `langOption${lang[0].toUpperCase()}${lang.slice(1)}`;
+        return t[key];
       }
 
       function syncSelectionLabels() {
@@ -701,13 +709,10 @@
         sourceModeSelect.closest('.smart-select').setAttribute('aria-label', t.selectSalaryInputMode);
         langSelect.closest('.smart-select').setAttribute('aria-label', t.selectLanguage);
         dependentsSelect.setAttribute('aria-label', t.dependents);
-        langSelect.querySelector('option[value="en"]').textContent = t.langOptionEn;
-        langSelect.querySelector('option[value="lv"]').textContent = t.langOptionLv;
-        langSelect.querySelector('option[value="ru"]').textContent = t.langOptionRu;
-        langSelect.querySelector('option[value="fi"]').textContent = t.langOptionFi;
-        langSelect.querySelector('option[value="sv"]').textContent = t.langOptionSv;
-        langSelect.querySelector('option[value="no"]').textContent = t.langOptionNo;
-        langSelect.querySelector('option[value="lt"]').textContent = t.langOptionLt;
+        for (const language of VALID_LANGS) {
+          const key = `langOption${language[0].toUpperCase()}${language.slice(1)}`;
+          langSelect.querySelector(`option[value="${language}"]`).textContent = t[key];
+        }
         langSelect.value = currentLang;
         updateCurrencyDependentLabels();
         updateCountryEstimateNote();
