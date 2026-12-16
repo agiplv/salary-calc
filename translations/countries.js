@@ -6,52 +6,64 @@ const countryTranslationOverrides = {
     esEstimateNote: 'Aptuvens 2026. gada aprēķins, izmantojot valsts nodokļu likmes. Reģionālās atšķirības, ģimenes apstākļi un papildu maksājumi nav iekļauti.',
     ptEstimateNote: 'Aptuvens 2026. gada aprēķins Portugāles kontinentālajai daļai vispārējā sociālās apdrošināšanas režīmā. Personīgie atvieglojumi nav iekļauti.',
     itEstimateNote: 'Aptuvens 2026. gada aprēķins privātā sektora darbiniekam. Vietējie nodokļi ir vidējie; personīgie atvieglojumi nav iekļauti.',
-    grEstimateNote: 'Aptuvens 2026. gada aprēķins vispārējā apdrošināšanas režīmā. Personīgie un ģimenes nodokļu atvieglojumi nav iekļauti.'
+    grEstimateNote: 'Aptuvens 2026. gada aprēķins vispārējā apdrošināšanas režīmā. Personīgie un ģimenes nodokļu atvieglojumi nav iekļauti.',
+    nlEstimateNote: 'Aptuvens 2026. gada aprēķins standarta Nīderlandes darbiniekam. Personīgie atvieglojumi, pabalsti un līguma specifiskās iemaksas nav iekļauti.',
+    beEstimateNote: 'Aptuvens 2026. gada Beļģijas aprēķins, izmantojot valsts sociālās apdrošināšanas likmes un ienākuma nodokli. Pašvaldības nodoklis, pabalsti un personīgie atskaitījumi nav iekļauti.'
   },
   ru: {
-    countryDe: 'Германия', countryFr: 'Франция', countryEs: 'Испания', countryPt: 'Португалия', countryIt: 'Италия', countryGr: 'Греция',
+    countryDe: 'Германия', countryFr: 'Франция', countryEs: 'Испания', countryPt: 'Португалия', countryIt: 'Италия', countryGr: 'Греция', countryNl: 'Нидерланды', countryBe: 'Бельгия',
     deEstimateNote: 'Примерная оценка на 2026 год для одинокого работника с государственным страхованием. Церковный налог и личные вычеты не учитываются.',
     frEstimateNote: 'Примерная оценка на 2026 год для материковой Франции. Семейные доли, налоговые льготы и индивидуальные различия взносов не учитываются.',
     esEstimateNote: 'Примерная оценка на 2026 год по национальным налоговым ставкам. Региональные различия, семейные обстоятельства и дополнительные выплаты не учитываются.',
     ptEstimateNote: 'Примерная оценка на 2026 год для материковой Португалии по общей системе соцстрахования. Личные вычеты не учитываются.',
     itEstimateNote: 'Примерная оценка на 2026 год для работника частного сектора. Местные налоги усреднены; личные вычеты не учитываются.',
-    grEstimateNote: 'Примерная оценка на 2026 год по общей системе страхования. Личные и семейные налоговые льготы не учитываются.'
+    grEstimateNote: 'Примерная оценка на 2026 год по общей системе страхования. Личные и семейные налоговые льготы не учитываются.',
+    nlEstimateNote: 'Примерная оценка на 2026 год для стандартного работника в Нидерландах. Личные налоговые льготы, пособия и индивидуальные взносы не учитываются.',
+    beEstimateNote: 'Примерная оценка на 2026 год для Бельгии по общим ставкам социального страхования и подоходного налога. Муниципальный налог и индивидуальные вычеты не учитываются.'
   },
   fi: {
-    countryDe: 'Saksa', countryFr: 'Ranska', countryEs: 'Espanja', countryPt: 'Portugali', countryIt: 'Italia', countryGr: 'Kreikka',
+    countryDe: 'Saksa', countryFr: 'Ranska', countryEs: 'Espanja', countryPt: 'Portugali', countryIt: 'Italia', countryGr: 'Kreikka', countryNl: 'Alankomaat', countryBe: 'Belgia',
     deEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yksin asuvalle lakisääteisesti vakuutetulle. Kirkollisveroa ja henkilökohtaisia vähennyksiä ei huomioida.',
     frEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Manner-Ranskalle. Kotitalouden verotus, hyvitykset ja yksilölliset maksuerot eivät sisälly.',
     esEstimateNote: 'Suuntaa-antava vuoden 2026 arvio kansallisilla verotaulukoilla. Alueelliset erot, perhetilanne ja lisämaksut eivät sisälly.',
     ptEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Manner-Portugalille yleisessä sosiaaliturvajärjestelmässä. Henkilökohtaiset vähennykset eivät sisälly.',
     itEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yksityisen sektorin työntekijälle. Paikallisverot ovat keskiarvoja; henkilökohtaiset vähennykset eivät sisälly.',
-    grEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yleisessä vakuutusjärjestelmässä. Henkilökohtaiset ja perhekohtaiset veroedut eivät sisälly.'
+    grEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yleisessä vakuutusjärjestelmässä. Henkilökohtaiset ja perhekohtaiset veroedut eivät sisälly.',
+    nlEstimateNote: 'Suuntaa-antava vuoden 2026 arvio tavalliselle Alankomaiden työntekijälle. Henkilökohtaisia veroetuja, tukia ja sopimuskohtaisia maksuja ei huomioida.',
+    beEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Belgian kansallisilla sosiaalivakuutus- ja tuloveroasteilla. Kunnallisveroja ja henkilökohtaisia vähennyksiä ei huomioida.'
   },
   sv: {
-    countryDe: 'Tyskland', countryFr: 'Frankrike', countryEs: 'Spanien', countryPt: 'Portugal', countryIt: 'Italien', countryGr: 'Grekland',
+    countryDe: 'Tyskland', countryFr: 'Frankrike', countryEs: 'Spanien', countryPt: 'Portugal', countryIt: 'Italien', countryGr: 'Grekland', countryNl: 'Nederländerna', countryBe: 'Belgien',
     deEstimateNote: 'Ungefärlig uppskattning för 2026 för en ensamstående med offentlig försäkring. Kyrkoskatt och personliga avdrag ingår inte.',
     frEstimateNote: 'Ungefärlig uppskattning för 2026 för fastlandsfrankrike. Hushållsandelar, skattereduktioner och individuella avgiftsskillnader ingår inte.',
     esEstimateNote: 'Ungefärlig uppskattning för 2026 med nationella skattetabeller. Regionala skillnader, familjeförhållanden och extra utbetalningar ingår inte.',
     ptEstimateNote: 'Ungefärlig uppskattning för 2026 för Portugals fastland enligt det allmänna socialförsäkringssystemet. Personliga avdrag ingår inte.',
     itEstimateNote: 'Ungefärlig uppskattning för 2026 för en privatanställd. Lokala skatter är genomsnitt; personliga avdrag ingår inte.',
-    grEstimateNote: 'Ungefärlig uppskattning för 2026 enligt det allmänna försäkringssystemet. Personliga skatteförmåner och familjeförmåner ingår inte.'
+    grEstimateNote: 'Ungefärlig uppskattning för 2026 enligt det allmänna försäkringssystemet. Personliga skatteförmåner och familjeförmåner ingår inte.',
+    nlEstimateNote: 'Ungefärlig uppskattning för 2026 för en vanlig nederländsk anställd. Individuella skatteavdrag, förmåner och avtalsbaserade avgifter ingår inte.',
+    beEstimateNote: 'Ungefärlig uppskattning för 2026 med Belgiens nationella socialförsäkrings- och inkomstskattesatser. Kommunalskatt, förmåner och personliga avdrag ingår inte.'
   },
   no: {
-    countryDe: 'Tyskland', countryFr: 'Frankrike', countryEs: 'Spania', countryPt: 'Portugal', countryIt: 'Italia', countryGr: 'Hellas',
+    countryDe: 'Tyskland', countryFr: 'Frankrike', countryEs: 'Spania', countryPt: 'Portugal', countryIt: 'Italia', countryGr: 'Hellas', countryNl: 'Nederland', countryBe: 'Belgia',
     deEstimateNote: 'Omtrentlig 2026-beregning for en enslig med offentlig forsikring. Kirkeskatt og personlige fradrag er ikke inkludert.',
     frEstimateNote: 'Omtrentlig 2026-beregning for fastlands-Frankrike. Husholdningsandeler, skattefradrag og individuelle avgiftsforskjeller er ikke inkludert.',
     esEstimateNote: 'Omtrentlig 2026-beregning med nasjonale skattesatser. Regionale forskjeller, familiesituasjon og ekstra utbetalinger er ikke inkludert.',
     ptEstimateNote: 'Omtrentlig 2026-beregning for det portugisiske fastlandet i den generelle trygdeordningen. Personlige fradrag er ikke inkludert.',
     itEstimateNote: 'Omtrentlig 2026-beregning for en privatansatt. Lokale skatter er gjennomsnitt; personlige fradrag er ikke inkludert.',
-    grEstimateNote: 'Omtrentlig 2026-beregning etter den generelle forsikringsordningen. Personlige skattefordeler og familiefradrag er ikke inkludert.'
+    grEstimateNote: 'Omtrentlig 2026-beregning etter den generelle forsikringsordningen. Personlige skattefordeler og familiefradrag er ikke inkludert.',
+    nlEstimateNote: 'Omtrentlig 2026-beregning for en vanlig nederlandsk arbeidstaker. Individuelle skattefradrag, ytelser og kontraktspesifikke bidrag er ikke inkludert.',
+    beEstimateNote: 'Omtrentlig 2026-beregning med belgiske nasjonale satser for trygd og inntektsskatt. Kommuneskatt, ytelser og personlige fradrag er ikke inkludert.'
   },
   lt: {
-    countryDe: 'Vokietija', countryFr: 'Prancūzija', countryEs: 'Ispanija', countryPt: 'Portugalija', countryIt: 'Italija', countryGr: 'Graikija',
+    countryDe: 'Vokietija', countryFr: 'Prancūzija', countryEs: 'Ispanija', countryPt: 'Portugalija', countryIt: 'Italija', countryGr: 'Graikija', countryNl: 'Nyderlandai', countryBe: 'Belgija',
     deEstimateNote: 'Apytikslis 2026 m. įvertis vienišam darbuotojui, apdraustam valstybinėje sistemoje. Bažnyčios mokestis ir individualios lengvatos neįtrauktos.',
     frEstimateNote: 'Apytikslis 2026 m. įvertis žemyninei Prancūzijai. Šeimos mokesčių dalys, kreditai ir individualūs įmokų skirtumai neįtraukti.',
     esEstimateNote: 'Apytikslis 2026 m. įvertis pagal nacionalinius mokesčių tarifus. Regioniniai skirtumai, šeimos aplinkybės ir papildomi mokėjimai neįtraukti.',
     ptEstimateNote: 'Apytikslis 2026 m. įvertis žemyninei Portugalijai pagal bendrąjį socialinio draudimo režimą. Asmeninės lengvatos neįtrauktos.',
     itEstimateNote: 'Apytikslis 2026 m. įvertis privataus sektoriaus darbuotojui. Vietiniai mokesčiai vidutiniai; asmeninės lengvatos neįtrauktos.',
-    grEstimateNote: 'Apytikslis 2026 m. įvertis pagal bendrąjį draudimo režimą. Asmeninės ir šeimos mokesčių lengvatos neįtrauktos.'
+    grEstimateNote: 'Apytikslis 2026 m. įvertis pagal bendrąjį draudimo režimą. Asmeninės ir šeimos mokesčių lengvatos neįtrauktos.',
+    nlEstimateNote: 'Apytikslis 2026 m. įvertis standartiniam Nyderlandų darbuotojui. Asmeniniai mokesčių kreditai, išmokos ir sutartiniai įmokų tarifai neįtraukti.',
+    beEstimateNote: 'Apytikslis 2026 m. Belgijos įvertis pagal nacionalinius socialinio draudimo ir pajamų mokesčio tarifus. Savivaldybės mokestis, išmokos ir individualios lengvatos neįtraukti.'
   }
 };
 

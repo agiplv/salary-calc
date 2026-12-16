@@ -26,6 +26,21 @@ test('every language provides all translation keys', () => {
   }
 });
 
+test('locale files inherit the full English key registry', () => {
+  for (const language of languages) {
+    const localeContext = vm.createContext({});
+    vm.runInContext(fs.readFileSync(path.join(root, 'translations', 'en.js'), 'utf8'), localeContext);
+    if (language !== 'en') {
+      vm.runInContext(fs.readFileSync(path.join(root, 'translations', `${language}.js`), 'utf8'), localeContext);
+    }
+    const locale = vm.runInContext(`I18N.${language}`, localeContext);
+    for (const key of Object.keys(translations.en)) {
+      assert.equal(typeof locale[key], 'string', `${language}.${key}`);
+      assert.notEqual(locale[key].trim(), '', `${language}.${key}`);
+    }
+  }
+});
+
 test('each country configuration references translated labels', () => {
   for (const [code, country] of Object.entries(countries)) {
     const keys = [country.nameKey, country.estimateNote, country.taxBookLabel,

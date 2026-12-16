@@ -1,4 +1,5 @@
 I18N.no = {
+  ...I18N.en,
   "title": "Lønnskalkulator",
   "inputModeSection": "Lønnsinput",
   "inputPeriod": "Lønnsperiode",
