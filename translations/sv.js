@@ -1,4 +1,5 @@
 I18N.sv = {
+  ...I18N.en,
   "title": "Lönekalkylator",
   "inputModeSection": "Löneinmatning",
   "inputPeriod": "Löneperiod",

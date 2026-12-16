@@ -1,4 +1,5 @@
 I18N.fi = {
+  ...I18N.en,
   "title": "Palkkalaskuri",
   "inputModeSection": "Palkan syöttö",
   "inputPeriod": "Palkkajakso",

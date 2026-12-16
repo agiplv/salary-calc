@@ -1,4 +1,5 @@
 I18N.lv = {
+  ...I18N.en,
   "title": "Algas kalkulators",
   "inputModeSection": "Ievade",
   "inputPeriod": "Algas periods",

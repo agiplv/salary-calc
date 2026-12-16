@@ -1,4 +1,5 @@
 I18N.lt = {
+  ...I18N.en,
   "title": "Atlyginimo skaičiuoklė",
   "inputModeSection": "Atlyginimo įvestis",
   "inputPeriod": "Atlyginimo laikotarpis",

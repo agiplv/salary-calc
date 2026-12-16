@@ -1,4 +1,5 @@
 I18N.ru = {
+  ...I18N.en,
   "title": "Калькулятор зарплаты",
   "inputModeSection": "Ввод",
   "inputPeriod": "Период зарплаты",
