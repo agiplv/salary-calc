@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css" />
     <style>
       .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
+      .salary-inputs-list .salary-field .item-inner::after { display: none; }
       .period-toolbar { margin: 0 16px; width: auto; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results { touch-action: pan-y; }
@@ -91,13 +92,16 @@
           <div class="tabs-animated-wrap">
             <div class="tabs">
               <div class="page-content tab tab-active" id="tab-calculator">
-                <div class="list list-strong list-inset salary-inputs-list">
+                <div class="list list-strong list-dividers inset salary-inputs-list">
                 <ul>
                   <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select country">
                       <select id="country-select" aria-labelledby="lbl-country">
                       </select>
                       <div class="item-content">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg>
+                        </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-country">Country</div>
                           <div id="country-current" class="item-after">Latvia</div>
@@ -114,6 +118,9 @@
                         <option value="yearly">Yearly</option>
                       </select>
                       <div class="item-content">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                        </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-inputPeriod">Salary rate</div>
                           <div id="input-period-current" class="item-after">Monthly</div>
@@ -129,6 +136,9 @@
                         <option value="employer">Employer</option>
                       </select>
                       <div class="item-content">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"></path></svg>
+                        </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-inputModeSection">Salary Input</div>
                           <div id="source-mode-current" class="item-after">Gross</div>
@@ -163,16 +173,19 @@
                 </ul>
               </div>
 
-              <div class="list accordion-list list-strong list-inset" id="adjustments-section">
+              <div class="list accordion-list list-strong list-dividers inset" id="adjustments-section">
                 <ul>
                   <li class="accordion-item salary-option-row">
                     <a href="#" class="item-content item-link">
+                      <div class="item-media text-color-blue" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"></path><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="17" r="2"></circle></svg>
+                      </div>
                       <div class="item-inner">
                         <div class="item-title" id="lbl-optionsSection">Adjustments</div>
                       </div>
                     </a>
                     <div class="accordion-item-content">
-                      <div class="list list-strong list-inset">
+                      <div class="list list-strong list-dividers inset">
                         <ul>
                           <li>
                             <label class="item-content">
@@ -232,7 +245,7 @@
               <div class="tab" id="period-daily" role="tabpanel" aria-labelledby="lbl-periodDaily" aria-describedby="period-note"></div>
               <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly">
               <div id="period-content">
-              <div class="list list-strong list-inset">
+              <div class="list list-strong list-dividers inset">
                 <ul>
                   <li>
                     <div class="item-content">
@@ -277,16 +290,19 @@
                 </ul>
               </div>
 
-              <div class="list accordion-list list-strong list-inset" id="breakdown-section">
+              <div class="list accordion-list list-strong list-dividers inset" id="breakdown-section">
                   <ul>
                     <li class="accordion-item">
                       <a href="#" class="item-content item-link">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+                        </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-breakdown">Detailed Breakdown</div>
                         </div>
                       </a>
                       <div class="accordion-item-content">
-                        <div class="list list-strong list-inset">
+                        <div class="list list-strong list-dividers inset">
                           <ul>
 
                             <li class="item-content">
@@ -327,7 +343,7 @@
                 <div class="block"></div>
               </div>
               <div class="page-content tab" id="tab-settings">
-                <div class="list list-strong list-inset">
+                <div class="list list-strong list-dividers inset">
                   <ul>
                   <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select language">
@@ -347,6 +363,9 @@
                         <option value="el">Ελληνικά</option>
                       </select>
                       <div class="item-content">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M10 3v3c0 5-2 8-6 10m2-7c1 3 4 5 7 6M14 20l3-8 3 8m-5-2h4"></path></svg>
+                        </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-lang">Language</div>
                           <div id="lang-current" class="item-after">English</div>
@@ -356,6 +375,9 @@
                   </li>
                   <li>
                     <label class="item-content">
+                      <div class="item-media text-color-blue" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z"></path></svg>
+                      </div>
                       <div class="item-inner">
                         <div class="item-title" id="lbl-darkMode">Dark Mode</div>
                         <div class="item-after">
@@ -370,7 +392,7 @@
                 </ul>
               </div>
 
-              <div class="list list-strong list-inset" id="tax-settings-section">
+              <div class="list list-strong list-dividers inset" id="tax-settings-section">
                 <ul>
                   <li class="item-content">
                     <div class="item-inner">
