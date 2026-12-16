@@ -1,6 +1,6 @@
 const countryTranslationOverrides = {
   lv: {
-    countryDe: 'Vācija', countryFr: 'Francija', countryEs: 'Spānija', countryPt: 'Portugāle', countryIt: 'Itālija', countryGr: 'Grieķija',
+    countryDe: 'Vācija', countryFr: 'Francija', countryEs: 'Spānija', countryPt: 'Portugāle', countryIt: 'Itālija', countryGr: 'Grieķija', countryNl: 'Nīderlande', countryBe: 'Beļģija',
     deEstimateNote: 'Aptuvens 2026. gada aprēķins vientuļai personai ar valsts apdrošināšanu. Baznīcas nodoklis un individuālie atvieglojumi nav iekļauti.',
     frEstimateNote: 'Aptuvens 2026. gada aprēķins Francijas kontinentālajai daļai. Ģimenes nodokļu daļas, atlaides un individuālās iemaksu atšķirības nav iekļautas.',
     esEstimateNote: 'Aptuvens 2026. gada aprēķins, izmantojot valsts nodokļu likmes. Reģionālās atšķirības, ģimenes apstākļi un papildu maksājumi nav iekļauti.',
@@ -90,6 +90,14 @@ const existingLanguagePayrollAliases = {
   grIncomeTax: 'incomeTax',
   grEmployerSocial: 'employerSocial',
   grDeductions: 'allowance',
+  nlEmployeeSocial: 'empSocial',
+  nlIncomeTax: 'incomeTax',
+  nlEmployerSocial: 'employerSocial',
+  nlDeductions: 'allowance',
+  beEmployeeSocial: 'empSocial',
+  beIncomeTax: 'incomeTax',
+  beEmployerSocial: 'employerSocial',
+  beDeductions: 'nonTaxMin',
   settingDeIncomeTaxAllowance: 'settingEeNonTaxMinMax',
   settingDePensionRate: 'settingEeEmpUnemployment',
   settingDeHealthRate: 'settingEeEmpUnemployment',
@@ -111,7 +119,14 @@ const existingLanguagePayrollAliases = {
   settingGrEmployeeSocial: 'settingEeEmpUnemployment',
   settingGrEmployerSocial: 'settingEeEmployerSocialTax',
   settingGrContributionCap: 'settingEeNonTaxMinMax',
-  settingGrTaxCredit: 'settingEeNonTaxMinMax'
+  settingGrTaxCredit: 'settingEeNonTaxMinMax',
+  settingNlEmployeeSocial: 'settingEeEmpUnemployment',
+  settingNlEmployerSocial: 'settingEeEmployerSocialTax',
+  settingNlIncomeTaxAllowance: 'settingEeNonTaxMinMax',
+  settingNlTaxCredit: 'settingEeNonTaxMinMax',
+  settingBeEmployeeSocial: 'settingEeEmpUnemployment',
+  settingBeEmployerSocial: 'settingEeEmployerSocialTax',
+  settingBePersonalAllowance: 'settingEeNonTaxMinMax'
 };
 
 for (const language of ['lv', 'ru', 'fi', 'sv', 'no', 'lt']) {
