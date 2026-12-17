@@ -78,9 +78,9 @@ registerCountry({
       default: 'average',
       options: [
         { value: 'average', labelKey: 'quickAverageMunicipality', changes: { municipalTax: 0.0757 } },
-        { value: 'helsinki', labelKey: 'quickHelsinki', changes: { municipalTax: 0.0795 } },
-        { value: 'espoo', labelKey: 'quickEspoo', changes: { municipalTax: 0.0648 } },
-        { value: 'tampere', labelKey: 'quickTampere', changes: { municipalTax: 0.0926 } },
+        { value: 'helsinki', labelKey: 'quickHelsinki', changes: { municipalTax: 0.053 } },
+        { value: 'espoo', labelKey: 'quickEspoo', changes: { municipalTax: 0.053 } },
+        { value: 'tampere', labelKey: 'quickTampere', changes: { municipalTax: 0.076 } },
       ],
     },
   ],

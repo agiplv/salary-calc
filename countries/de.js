@@ -7,9 +7,10 @@ const DE_RATES = {
   healthRate: 0.0875,
   healthCap: 5812.5,
   careRate: 0.018,
+  careSurcharge: 0,
   careCap: 5812.5,
   employerRate: 0.2115,
-  incomeTaxFactor: 1,
+  churchTaxRate: 0,
 };
 
 function deIncomeTax(annualTaxableIncome) {
@@ -35,14 +36,15 @@ function deBreakdownFromGross(gross) {
   const pension = Math.min(gross, DE_RATES.pensionCap) * DE_RATES.pensionRate;
   const unemployment = Math.min(gross, DE_RATES.unemploymentCap) * DE_RATES.unemploymentRate;
   const health = Math.min(gross, DE_RATES.healthCap) * DE_RATES.healthRate;
-  const care = Math.min(gross, DE_RATES.careCap) * DE_RATES.careRate;
+  const care = Math.min(gross, DE_RATES.careCap) * (DE_RATES.careRate + DE_RATES.careSurcharge);
   const taxableBase = Math.max(0, annualGross - DE_RATES.incomeTaxAllowance) / 12;
-  const incomeTax = deIncomeTax(annualGross) * DE_RATES.incomeTaxFactor / 12;
+  const incomeTax = deIncomeTax(annualGross) / 12;
+  const churchTax = incomeTax * DE_RATES.churchTaxRate;
   const employerContributions = gross * DE_RATES.employerRate;
   const totalEmployerCost = gross + employerContributions;
-  const net = gross - pension - unemployment - health - care - incomeTax;
+  const net = gross - pension - unemployment - health - care - incomeTax - churchTax;
   return {
-    gross, net, pension, unemployment, health, care, incomeTax, employerContributions,
+    gross, net, pension, unemployment, health, care, incomeTax, churchTax, employerContributions,
     taxableBase, totalEmployerCost,
   };
 }
@@ -76,16 +78,26 @@ registerCountry({
   taxBookLabel: 'taxBook',
   quickAdjustments: [
     {
-      key: 'taxClass',
-      label: 'settingDeIncomeTaxAllowance',
-      default: 'class1',
+      key: 'churchTax',
+      label: 'quickDeChurchTax',
+      default: 'none',
       options: [
-        { value: 'class1', labelKey: 'quickTaxClass1', changes: { incomeTaxFactor: 1 } },
-        { value: 'class2', labelKey: 'quickTaxClass2', changes: { incomeTaxFactor: 0.92 } },
-        { value: 'class3', labelKey: 'quickTaxClass3', changes: { incomeTaxFactor: 0.55 } },
-        { value: 'class4', labelKey: 'quickTaxClass4', changes: { incomeTaxFactor: 0.85 } },
-        { value: 'class5', labelKey: 'quickTaxClass5', changes: { incomeTaxFactor: 1.25 } },
-        { value: 'class6', labelKey: 'quickTaxClass6', changes: { incomeTaxFactor: 1.35 } },
+        { value: 'none', labelKey: 'quickNoChurchTax', changes: { churchTaxRate: 0 } },
+        { value: 'eightPercent', labelKey: 'quickChurchTax8', changes: { churchTaxRate: 0.08 } },
+        { value: 'ninePercent', labelKey: 'quickChurchTax9', changes: { churchTaxRate: 0.09 } },
+      ],
+    },
+    {
+      key: 'careInsurance',
+      label: 'quickDeCareInsurance',
+      default: 'oneChild',
+      options: [
+        { value: 'oneChild', labelKey: 'quickCareOneChild', changes: { careSurcharge: 0 } },
+        { value: 'twoChildren', labelKey: 'quickCareTwoChildren', changes: { careSurcharge: -0.0025 } },
+        { value: 'threeChildren', labelKey: 'quickCareThreeChildren', changes: { careSurcharge: -0.005 } },
+        { value: 'fourChildren', labelKey: 'quickCareFourChildren', changes: { careSurcharge: -0.0075 } },
+        { value: 'fiveChildren', labelKey: 'quickCareFivePlusChildren', changes: { careSurcharge: -0.01 } },
+        { value: 'childless', labelKey: 'quickChildlessOver23', changes: { careSurcharge: 0.006 } },
       ],
     },
   ],
@@ -96,6 +108,7 @@ registerCountry({
     { label: 'deHealth', value: 'health' },
     { label: 'deCare', value: 'care' },
     { label: 'deIncomeTax', value: 'incomeTax' },
+    { label: 'deChurchTax', value: 'churchTax' },
     { label: 'deEmployerContributions', value: 'employerContributions' },
   ],
   settings: [

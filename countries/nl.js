@@ -3,12 +3,15 @@ const NL_RATES = {
   employerSocial: 0.2500,
   incomeTaxAllowance: 11700,
   generalTaxCredit: 3070,
+  rulingEligible: 0,
+  rulingRate: 0.30,
+  rulingExemptionCap: 78600,
+  rulingMinimumTaxableSalary: 48013,
   incomeTaxBrackets: [
     { limit: 38441, rate: 0.3582 },
     { limit: 76817, rate: 0.3748 },
     { limit: Infinity, rate: 0.4950 },
   ],
-  rulingExemptRate: 0,
 };
 
 function nlIncomeTax(annualTaxableIncome) {
@@ -24,7 +27,14 @@ function nlIncomeTax(annualTaxableIncome) {
 function nlBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * NL_RATES.employeeSocial;
-  const taxableAnnualGross = annualGross * (1 - NL_RATES.rulingExemptRate);
+  const rulingExemption = NL_RATES.rulingEligible
+    ? Math.min(
+      annualGross * NL_RATES.rulingRate,
+      NL_RATES.rulingExemptionCap,
+      Math.max(0, annualGross - NL_RATES.rulingMinimumTaxableSalary),
+    )
+    : 0;
+  const taxableAnnualGross = annualGross - rulingExemption;
   const taxableBase = Math.max(0, taxableAnnualGross - NL_RATES.incomeTaxAllowance);
   const incomeTax = nlIncomeTax(taxableBase) / 12;
   const employerContributions = gross * NL_RATES.employerSocial;
@@ -83,11 +93,12 @@ registerCountry({
   quickAdjustments: [
     {
       key: 'taxProfile',
-      label: 'settingNlIncomeTaxAllowance',
-      default: 'standard',
+      label: 'quickNlExpatRegime',
+      default: 'notEligible',
       options: [
-        { value: 'standard', labelKey: 'quickStandardEmployee', changes: { rulingExemptRate: 0 } },
-        { value: 'ruling30', labelKey: 'quick30PercentRuling', changes: { rulingExemptRate: 0.30 } },
+        { value: 'notEligible', labelKey: 'quickNotEligibleRuling', changes: { rulingEligible: 0, rulingMinimumTaxableSalary: 48013 } },
+        { value: 'ruling30', labelKey: 'quick30PercentRuling', changes: { rulingEligible: 1, rulingMinimumTaxableSalary: 48013 } },
+        { value: 'ruling30Under30', labelKey: 'quick30PercentRulingUnder30', changes: { rulingEligible: 1, rulingMinimumTaxableSalary: 36497 } },
       ],
     },
   ],

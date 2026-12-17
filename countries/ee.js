@@ -4,20 +4,12 @@ const EE_RATES = {
   incomeTax: 0.22,
   employerSocialTax: 0.33,
   nonTaxMinMax: 700,
-  nonTaxMinLow: 1200,
-  nonTaxMinHigh: 2100,
   nonTaxMinEnabled: 1,
 };
 
 function eeNonTaxMin(gross) {
   if (!EE_RATES.nonTaxMinEnabled) return 0;
-  const low = Math.min(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
-  const high = Math.max(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
-  if (gross <= low) return EE_RATES.nonTaxMinMax;
-  if (gross >= high) return 0;
-  const range = high - low;
-  if (range <= 0) return 0;
-  return EE_RATES.nonTaxMinMax * (high - gross) / range;
+  return Math.min(gross, EE_RATES.nonTaxMinMax);
 }
 
 function eeBreakdownFromGross(gross) {
@@ -63,11 +55,12 @@ registerCountry({
   quickAdjustments: [
     {
       key: 'nonTaxMinProfile',
-      label: 'settingEeNonTaxMinMax',
+      label: 'quickEeBasicExemption',
       default: 'standard',
       options: [
-        { value: 'standard', labelKey: 'quickEstonianMinimum', changes: { nonTaxMinEnabled: 1 } },
-        { value: 'disabled', labelKey: 'quickEstonianMinimumDisabled', changes: { nonTaxMinEnabled: 0 } },
+        { value: 'standard', labelKey: 'quickEstonianMinimum', changes: { nonTaxMinEnabled: 1, nonTaxMinMax: 700 } },
+        { value: 'pensionAge', labelKey: 'quickEstonianPensionAgeMinimum', changes: { nonTaxMinEnabled: 1, nonTaxMinMax: 776 } },
+        { value: 'disabled', labelKey: 'quickEstonianMinimumDisabled', changes: { nonTaxMinEnabled: 0, nonTaxMinMax: 700 } },
       ],
     },
   ],
@@ -84,7 +77,5 @@ registerCountry({
     { label: 'settingEeIncomeTax', rate: 'incomeTax', percent: true },
     { label: 'settingEeEmployerSocialTax', rate: 'employerSocialTax', percent: true },
     { label: 'settingEeNonTaxMinMax', rate: 'nonTaxMinMax' },
-    { label: 'settingEeNonTaxMinLow', rate: 'nonTaxMinLow' },
-    { label: 'settingEeNonTaxMinHigh', rate: 'nonTaxMinHigh' },
   ],
 });
