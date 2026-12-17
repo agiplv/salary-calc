@@ -12,12 +12,15 @@ currency and symbol, rates, the three calculator functions, breakdown fields
 (translation key and result property), and editable settings (translation key,
 rate property, and optional `percent: true`). The calculation result must also
 include `gross`, `net`, `taxableBase`, and `totalEmployerCost`. Optional
-`taxBook`, `dependents`, `taxBookLabel`, and `estimateNote` control the
-existing adjustment controls and estimate note. Add any new translation keys
-to every language file.
-Country-specific profiles such as municipality, tax class, region, family
-status, employer zone, and tax residence are shown as quick controls in the
-Adjustments accordion. Advanced editable rates remain available in Tax Settings.
+`taxBook`, `dependents`, `taxBookLabel`, and `estimateNote` control
+country-specific adjustment controls and the estimate note. Tax-book controls
+are shown only for countries whose calculators use them. Country-specific
+quick profiles use relevant modeled payroll inputs, such as tax-free income,
+municipal or regional rates, dependent-child allowances, church tax, pension
+contributions, and employer contribution zones. Advanced editable rates remain
+available in Tax Settings. These quick profiles are simplified estimates, not
+official payroll determinations; check each country's estimate note.
+Add any new translation keys to every language file.
 
 Run `node scripts/build-countries.js` after adding or editing a country, and
 include the regenerated `countries.generated.js` in the change. The page
@@ -76,3 +79,12 @@ Additional references: [German 2026 tax changes](https://www.bundesfinanzministe
 [Portuguese 2026 tax and contribution rates](https://www.hvrbusinessconsulting.com/en/resources/portugal-tax-figures),
 [Italian IRPEF rates](https://www.agenziaentrate.gov.it/portale/web/english/personal-income-tax-rates-and-calculation),
 and [Greek income-tax guidance](https://minfin.gov.gr/en/tax-policy/tax-guide/income-taxation/).
+Quick-profile references: [Estonian 2026 basic exemption](https://emta.static.live.vportal.ee/en/private-client/taxes-and-payment/tax-incentives/calculation-basic-exemption),
+[Lithuanian second-pillar contribution](https://www.sodra.lt/wp-content/uploads/2026/01/EN_Informacija_apie_galimybe_dalyvauti_antroje_pensiju_pakopoje_01-16.pdf),
+[Swedish 2026 municipal rates](https://www.scb.se/en/finding-statistics/statistics-by-subject-area/public-finances/local-government-finances/local-taxes/pong/statistical-news/local-taxes-2026/),
+[Swedish church fees](https://www.skatteverket.se/privat/skatter/arbeteochinkomst/askattsedelochskattetabeller/avgifttillandratrossamfund/avgifterochstorlekpasamfunden.4.233f91f71260075abe8800071843.html),
+[Norwegian employer contribution zones](https://www.skatteetaten.no/satser/arbeidsgiveravgift/),
+[Dutch 2026 expat-facility limits](https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-12-other-amounts-2026),
+[French family-quotient cap](https://bofip.impots.gouv.fr/bofip/2494-PGP.html/identifiant=BOI-IR-LIQ-20-20-20-20260407),
+[Spanish dependent-child minimums](https://sede.agenciatributaria.gob.es/Sede/en_gb/ciudadanos-familias-personas-discapacidad/minimo-personal-familiar/cuantias-minimos.html),
+and [Greek tax-credit amounts by dependent children](https://minfin.gov.gr/en/tax-policy/tax-guide/income-taxation/).

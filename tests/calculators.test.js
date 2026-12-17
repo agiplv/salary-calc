@@ -75,3 +75,51 @@ test('country quick adjustments affect salary calculations', () => {
     }
   }
 });
+
+test('tax-book control is enabled only for calculators that use it', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /id="tax-book-row"/);
+  assert.match(html, /getElementById\('tax-book-row'\)\.classList\.toggle\('display-none', !config\.taxBook\)/);
+  for (const [country, config] of Object.entries(countries)) {
+    assert.equal(config.taxBook, ['lv', 'lt'].includes(country), country);
+  }
+});
+
+test('Estonian 2026 basic exemption is a flat monthly amount', () => {
+  const estonia = countries.ee;
+  assert.equal(estonia.calculator.breakdownFromGross(1000).nonTaxMin, 700);
+  assert.equal(estonia.calculator.breakdownFromGross(5000).nonTaxMin, 700);
+  estonia.rates.nonTaxMinEnabled = 0;
+  assert.equal(estonia.calculator.breakdownFromGross(5000).nonTaxMin, 0);
+  estonia.rates.nonTaxMinEnabled = 1;
+});
+
+test('Lithuanian second-pillar option deducts the elected contribution', () => {
+  const lithuania = countries.lt;
+  const gross = 3000;
+  const withoutContribution = lithuania.calculator.breakdownFromGross(gross);
+  lithuania.rates.pensionPillarRate = 0.03;
+  const withContribution = lithuania.calculator.breakdownFromGross(gross);
+  assert.equal(withContribution.pensionPillar, 90);
+  assert.equal(withoutContribution.net - withContribution.net, 90);
+  lithuania.rates.pensionPillarRate = 0;
+});
+
+test('French family quotient is capped and Dutch ruling observes its annual cap', () => {
+  const france = countries.fr;
+  const gross = 20000;
+  const couple = france.quickAdjustments[0].options.find(option => option.value === 'couple');
+  const coupleWithChild = france.quickAdjustments[0].options.find(option => option.value === 'coupleOneChild');
+  Object.assign(france.rates, couple.changes);
+  const coupleTax = france.calculator.breakdownFromGross(gross).incomeTax;
+  Object.assign(france.rates, coupleWithChild.changes);
+  const familyTax = france.calculator.breakdownFromGross(gross).incomeTax;
+  assert.ok(Math.abs((coupleTax - familyTax) * 12 - 1807) < 1e-8);
+
+  const netherlands = countries.nl;
+  netherlands.rates.rulingEligible = 1;
+  const ruling = netherlands.calculator.breakdownFromGross(30000);
+  netherlands.rates.rulingEligible = 0;
+  const standard = netherlands.calculator.breakdownFromGross(30000);
+  assert.equal((standard.taxableBase - ruling.taxableBase) * 12, 78600);
+});

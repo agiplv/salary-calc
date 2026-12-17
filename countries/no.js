@@ -73,9 +73,10 @@ registerCountry({
       default: 'zone1',
       options: [
         { value: 'zone1', labelKey: 'quickZone1', changes: { employerContributions: 0.141 } },
-        { value: 'zone2', labelKey: 'quickZone2', changes: { employerContributions: 0.101 } },
+        { value: 'zone2', labelKey: 'quickZone2', changes: { employerContributions: 0.106 } },
         { value: 'zone3', labelKey: 'quickZone3', changes: { employerContributions: 0.064 } },
         { value: 'zone4', labelKey: 'quickZone4', changes: { employerContributions: 0.051 } },
+        { value: 'zone4a', labelKey: 'quickZone4a', changes: { employerContributions: 0.079 } },
         { value: 'zone5', labelKey: 'quickZone5', changes: { employerContributions: 0 } },
       ],
     },

@@ -2,13 +2,13 @@ const BE_RATES = {
   employeeSocial: 0.1307,
   employerSocial: 0.2500,
   personalAllowance: 10670,
+  dependentChildrenAllowance: 0,
   incomeTaxBrackets: [
     { limit: 15200, rate: 0.25 },
     { limit: 26830, rate: 0.40 },
     { limit: 46440, rate: 0.45 },
     { limit: Infinity, rate: 0.50 },
   ],
-  familyAllowanceFactor: 1,
 };
 
 function beIncomeTax(annualTaxableIncome) {
@@ -24,7 +24,7 @@ function beIncomeTax(annualTaxableIncome) {
 function beBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * BE_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance * BE_RATES.familyAllowanceFactor);
+  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance - BE_RATES.dependentChildrenAllowance);
   const incomeTax = beIncomeTax(taxableBase) / 12;
   const employerContributions = gross * BE_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
@@ -36,6 +36,7 @@ function beBreakdownFromGross(gross) {
     incomeTax,
     employerContributions,
     deductions: BE_RATES.personalAllowance / 12,
+    dependentChildrenAllowance: BE_RATES.dependentChildrenAllowance / 12,
     taxableBase: taxableBase / 12,
     totalEmployerCost,
   };
@@ -80,14 +81,15 @@ registerCountry({
   taxBookLabel: 'taxBook',
   quickAdjustments: [
     {
-      key: 'familyProfile',
-      label: 'settingBePersonalAllowance',
-      default: 'single',
+      key: 'dependentChildrenAllowance',
+      label: 'quickBeDependentChildren',
+      default: '0',
       options: [
-        { value: 'single', labelKey: 'quickSingle', changes: { familyAllowanceFactor: 1 } },
-        { value: 'married', labelKey: 'quickMarried', changes: { familyAllowanceFactor: 1.20 } },
-        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyAllowanceFactor: 1.35 } },
-        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyAllowanceFactor: 1.55 } },
+        { value: '0', labelKey: 'quickNoDependentChildren', changes: { dependentChildrenAllowance: 0 } },
+        { value: '1', labelKey: 'quickOneDependentChild', changes: { dependentChildrenAllowance: 2030 } },
+        { value: '2', labelKey: 'quickTwoDependentChildren', changes: { dependentChildrenAllowance: 5230 } },
+        { value: '3', labelKey: 'quickThreeDependentChildren', changes: { dependentChildrenAllowance: 11720 } },
+        { value: '4plus', labelKey: 'quickFourPlusDependentChildren', changes: { dependentChildrenAllowance: 18970 } },
       ],
     },
   ],
@@ -97,6 +99,7 @@ registerCountry({
     { label: 'beIncomeTax', value: 'incomeTax' },
     { label: 'beEmployerSocial', value: 'employerContributions' },
     { label: 'beDeductions', value: 'deductions' },
+    { label: 'beDependentChildrenAllowance', value: 'dependentChildrenAllowance' },
   ],
   settings: [
     { label: 'settingBeEmployeeSocial', rate: 'employeeSocial', percent: true },

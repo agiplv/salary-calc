@@ -192,7 +192,7 @@
                     <div class="accordion-item-content">
                       <div class="list list-strong list-dividers inset">
                         <ul>
-                          <li>
+                          <li id="tax-book-row">
                             <label class="item-content">
                               <div class="item-inner">
                                 <div class="item-title" id="lbl-taxBook">Tax Book</div>
@@ -715,11 +715,12 @@
         document.querySelectorAll('[data-country]').forEach(el => {
           el.classList.toggle('display-none', el.dataset.country !== country);
         });
+        document.getElementById('tax-book-row').classList.toggle('display-none', !config.taxBook);
+        document.querySelector('.lv-dependent-row').classList.toggle('display-none', !config.dependents);
         document.querySelector('.salary-option-row').classList.toggle(
           'display-none',
-          !config.taxBook && !config.dependents && !config.settings.length,
+          !config.taxBook && !config.dependents && !(config.quickAdjustments || []).length,
         );
-        document.querySelector('.lv-dependent-row').classList.toggle('display-none', !config.dependents);
         $('lbl-taxBook').textContent = I18N[currentLang][config.taxBookLabel || 'taxBook'];
         updateCountryEstimateNote();
         localStorage.setItem('country', country);
@@ -744,6 +745,10 @@
         });
         document.querySelectorAll('select [data-translation]').forEach(el => {
           el.textContent = t[el.dataset.translation] || I18N.en[el.dataset.translation] || el.dataset.translation;
+        });
+        document.querySelectorAll('[data-quick-adjustment]').forEach(select => {
+          const label = select.closest('li').querySelector('.item-title');
+          select.setAttribute('aria-label', label.textContent);
         });
         $('lbl-taxBook').textContent = t[COUNTRIES[currentCountry].taxBookLabel || 'taxBook'];
         updatePeriodNote();

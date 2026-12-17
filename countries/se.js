@@ -6,6 +6,7 @@ const SE_RATES = {
   pensionFeeGrossCap: 47625, // monthly gross cap for pension fee (SEK) = 7.5 × IBB / 12 (2025)
   grundavdrag: 2917,         // monthly basic deduction (SEK), simplified annual ~35,000 / 12
   employerContributions: 0.3142, // arbetsgivaravgift
+  churchFeeRate: 0,
 };
 
 function seBreakdownFromGross(gross) {
@@ -13,14 +14,15 @@ function seBreakdownFromGross(gross) {
   const grundavdrag = Math.min(SE_RATES.grundavdrag, gross);
   const taxableBase = Math.max(0, gross - grundavdrag);
   const kommunalskatt = taxableBase * SE_RATES.kommunalskatt;
+  const churchFee = taxableBase * SE_RATES.churchFeeRate;
   const stateTaxBase = Math.max(0, gross - SE_RATES.stateTaxThreshold);
   const stateTax = stateTaxBase * SE_RATES.stateTaxRate;
   // Pension fee is fully credited against income tax
-  const incomeTax = Math.max(0, kommunalskatt + stateTax - pensionFee);
+  const incomeTax = Math.max(0, kommunalskatt + stateTax - pensionFee) + churchFee;
   const net = gross - pensionFee - incomeTax;
   const employerContributions = gross * SE_RATES.employerContributions;
   const totalEmployerCost = gross + employerContributions;
-  return { gross, net, pensionFee, kommunalskatt, stateTax, grundavdrag, taxableBase, employerContributions, totalEmployerCost };
+  return { gross, net, pensionFee, kommunalskatt, stateTax, churchFee, grundavdrag, taxableBase, employerContributions, totalEmployerCost };
 }
 
 function seGrossFromNet(targetNet) {
@@ -58,10 +60,19 @@ registerCountry({
       label: 'settingSeKommunalskatt',
       default: 'average',
       options: [
-        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { kommunalskatt: 0.32 } },
-        { value: 'stockholm', labelKey: 'quickStockholm', changes: { kommunalskatt: 0.2979 } },
-        { value: 'gothenburg', labelKey: 'quickGothenburg', changes: { kommunalskatt: 0.2295 } },
-        { value: 'malmo', labelKey: 'quickMalmo', changes: { kommunalskatt: 0.3142 } },
+        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { kommunalskatt: 0.3238 } },
+        { value: 'stockholm', labelKey: 'quickStockholm', changes: { kommunalskatt: 0.3055 } },
+        { value: 'gothenburg', labelKey: 'quickGothenburg', changes: { kommunalskatt: 0.3260 } },
+        { value: 'malmo', labelKey: 'quickMalmo', changes: { kommunalskatt: 0.3242 } },
+      ],
+    },
+    {
+      key: 'churchMembership',
+      label: 'quickSeChurchMembership',
+      default: 'notMember',
+      options: [
+        { value: 'notMember', labelKey: 'quickNotChurchMember', changes: { churchFeeRate: 0 } },
+        { value: 'member', labelKey: 'quickChurchMemberAverage', changes: { churchFeeRate: 0.0105 } },
       ],
     },
   ],
@@ -69,6 +80,7 @@ registerCountry({
     { label: 'sePensionFee', value: 'pensionFee' },
     { label: 'seKommunalskatt', value: 'kommunalskatt' },
     { label: 'seStateTax', value: 'stateTax' },
+    { label: 'seChurchFee', value: 'churchFee' },
     { label: 'seEmployerContributions', value: 'employerContributions' },
     { label: 'seGrundavdrag', value: 'grundavdrag' },
   ],

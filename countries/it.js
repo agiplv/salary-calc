@@ -1,13 +1,35 @@
 const IT_RATES = {
   employeeSocial: 0.0919,
   employerSocial: 0.30,
-  localTax: 0.015,
+  localTax: 0.008,
+  regionalTaxProfile: 'national',
   incomeTaxBrackets: [
     { limit: 28000, rate: 0.23 },
     { limit: 50000, rate: 0.33 },
     { limit: Infinity, rate: 0.43 },
   ],
 };
+
+function itRegionalTax(annualTaxableIncome) {
+  const profile = IT_RATES.regionalTaxProfile;
+  if (profile === 'lazio') {
+    if (annualTaxableIncome <= 28000) return annualTaxableIncome * 0.0173;
+    if (annualTaxableIncome <= 30000) return Math.max(0, annualTaxableIncome * 0.0173 - 60);
+    return annualTaxableIncome * 0.0333;
+  }
+  const brackets = profile === 'lombardy'
+    ? [{ limit: 15000, rate: 0.0123 }, { limit: 28000, rate: 0.0158 }, { limit: 50000, rate: 0.0172 }, { limit: Infinity, rate: 0.0172 }]
+    : profile === 'campania'
+      ? [{ limit: 28000, rate: 0.0203 }, { limit: 50000, rate: 0.0223 }, { limit: Infinity, rate: 0.0363 }]
+      : [{ limit: Infinity, rate: 0.0123 }];
+  let tax = 0;
+  let previous = 0;
+  for (const band of brackets) {
+    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
+    previous = band.limit;
+  }
+  return tax;
+}
 
 function itIncomeTax(annualTaxableIncome) {
   let tax = 0;
@@ -24,11 +46,13 @@ function itBreakdownFromGross(gross) {
   const employeeSocial = gross * IT_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
   const incomeTax = itIncomeTax(taxableBase) / 12;
-  const localTax = taxableBase * IT_RATES.localTax / 12;
+  const regionalTax = itRegionalTax(taxableBase);
+  const municipalTax = taxableBase * IT_RATES.localTax;
+  const localTax = (regionalTax + municipalTax) / 12;
   const employerContributions = gross * IT_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax - localTax;
-  return { gross, net, employeeSocial, incomeTax, localTax, employerContributions, taxableBase: taxableBase / 12, totalEmployerCost };
+  return { gross, net, employeeSocial, incomeTax, regionalTax: regionalTax / 12, municipalTax: municipalTax / 12, localTax, employerContributions, taxableBase: taxableBase / 12, totalEmployerCost };
 }
 
 function itGrossFromNet(targetNet) {
@@ -60,14 +84,14 @@ registerCountry({
   taxBookLabel: 'taxBook',
   quickAdjustments: [
     {
-      key: 'region',
-      label: 'settingItLocalTax',
-      default: 'average',
+      key: 'regionalTaxProfile',
+      label: 'quickItRegion',
+      default: 'national',
       options: [
-        { value: 'average', labelKey: 'quickAverageRegional', changes: { localTax: 0.015 } },
-        { value: 'lombardy', labelKey: 'quickLombardy', changes: { localTax: 0.012 } },
-        { value: 'lazio', labelKey: 'quickLazio', changes: { localTax: 0.018 } },
-        { value: 'campania', labelKey: 'quickCampania', changes: { localTax: 0.010 } },
+        { value: 'national', labelKey: 'quickNationalRate', changes: { regionalTaxProfile: 'national' } },
+        { value: 'lombardy', labelKey: 'quickLombardy', changes: { regionalTaxProfile: 'lombardy' } },
+        { value: 'lazio', labelKey: 'quickLazio', changes: { regionalTaxProfile: 'lazio' } },
+        { value: 'campania', labelKey: 'quickCampania', changes: { regionalTaxProfile: 'campania' } },
       ],
     },
   ],
@@ -76,6 +100,7 @@ registerCountry({
     { label: 'itEmployeeSocial', value: 'employeeSocial' },
     { label: 'itIncomeTax', value: 'incomeTax' },
     { label: 'itLocalTax', value: 'localTax' },
+    { label: 'itRegionalTax', value: 'regionalTax' },
     { label: 'itEmployerSocial', value: 'employerContributions' },
   ],
   settings: [

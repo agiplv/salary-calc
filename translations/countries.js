@@ -1,14 +1,62 @@
 const countryTranslationOverrides = {
   lv: {
     countryDe: 'Vācija', countryFr: 'Francija', countryEs: 'Spānija', countryPt: 'Portugāle', countryIt: 'Itālija', countryGr: 'Grieķija', countryNl: 'Nīderlande', countryBe: 'Beļģija',
-    deEstimateNote: 'Aptuvens 2026. gada aprēķins vientuļai personai ar valsts apdrošināšanu. Baznīcas nodoklis un individuālie atvieglojumi nav iekļauti.',
-    frEstimateNote: 'Aptuvens 2026. gada aprēķins Francijas kontinentālajai daļai. Ģimenes nodokļu daļas, atlaides un individuālās iemaksu atšķirības nav iekļautas.',
+    deEstimateNote: 'Aptuvens 2026. gada aprēķins vientuļai personai ar valsts apdrošināšanu. Baznīcas nodokļa un aprūpes apdrošināšanas ģimenes statusa opcijas ir vienkāršotas; pilna nodokļu klases un individuālie atvieglojumi nav modelēti.',
+    frEstimateNote: 'Aptuvens 2026. gada aprēķins Francijas kontinentālajai daļai. Ģimenes profils pieņem, ka norādītā alga ir vienīgie mājsaimniecības ienākumi; laulātā atsevišķie ienākumi un individuālās nodokļu atlaides netiek modelētas.',
     esEstimateNote: 'Aptuvens 2026. gada aprēķins, izmantojot valsts nodokļu likmes. Reģionālās atšķirības, ģimenes apstākļi un papildu maksājumi nav iekļauti.',
-    ptEstimateNote: 'Aptuvens 2026. gada aprēķins Portugāles kontinentālajai daļai vispārējā sociālās apdrošināšanas režīmā. Personīgie atvieglojumi nav iekļauti.',
+    ptEstimateNote: 'Aptuvens 2026. gada aprēķins darbiniekam vispārējā sociālās apdrošināšanas režīmā. Nerezidenta opcija piemēro vienkāršotu 25% ienākuma nodokļa likmi; personīgie atvieglojumi un reģionālās atšķirības nav modelētas.',
     itEstimateNote: 'Aptuvens 2026. gada aprēķins privātā sektora darbiniekam. Vietējie nodokļi ir vidējie; personīgie atvieglojumi nav iekļauti.',
     grEstimateNote: 'Aptuvens 2026. gada aprēķins vispārējā apdrošināšanas režīmā. Personīgie un ģimenes nodokļu atvieglojumi nav iekļauti.',
-    nlEstimateNote: 'Aptuvens 2026. gada aprēķins standarta Nīderlandes darbiniekam. Personīgie atvieglojumi, pabalsti un līguma specifiskās iemaksas nav iekļauti.',
-    beEstimateNote: 'Aptuvens 2026. gada Beļģijas aprēķins, izmantojot valsts sociālās apdrošināšanas likmes un ienākuma nodokli. Pašvaldības nodoklis, pabalsti un personīgie atskaitījumi nav iekļauti.'
+    nlEstimateNote: 'Aptuvens 2026. gada Nīderlandes aprēķins. 30% režīma opcija ir paredzēta tikai atbilstošiem darbiniekiem un ietver algas minimumu un gada ierobežojumu; individuālie atvieglojumi nav modelēti.',
+    beEstimateNote: 'Aptuvens 2026. gada Beļģijas aprēķins, izmantojot valsts sociālās apdrošināšanas likmes un ienākuma nodokli. Pašvaldības nodoklis, pabalsti un personīgie atskaitījumi nav iekļauti.',
+    quickEeBasicExemption: 'Piemērot ikmēneša pamata neapliekamo minimumu',
+    quickLtPensionPillar: 'Lietuvas otrā pensiju līmeņa uzkrājums',
+    quickPensionPillarOff: 'Neveikt iemaksas',
+    quickPensionPillarOn: 'Iemaksāt 3% no bruto algas',
+    quickSeChurchMembership: 'Dalība Zviedrijas baznīcā',
+    quickNotChurchMember: 'Nav dalībnieks',
+    quickChurchMemberAverage: 'Dalībnieks (2026. gada vidējā likme)',
+    quickDeChurchTax: 'Baznīcas nodoklis (darba vietas pavalsts)',
+    quickNoChurchTax: 'Bez baznīcas nodokļa',
+    quickChurchTax8: '8% no ienākuma nodokļa',
+    quickChurchTax9: '9% no ienākuma nodokļa',
+    quickDeCareInsurance: 'Ilgtermiņa aprūpes apdrošināšana',
+    quickHasChild: 'Ir bērns',
+    quickChildlessOver23: 'Bez bērniem, no 23 gadu vecuma',
+    quickFrTaxHousehold: 'Francijas nodokļu mājsaimniecība (vienas algas aplēse)',
+    quickSingleNoChildren: 'Vientuļš, bez bērniem',
+    quickCoupleNoChildren: 'Precēts pāris, bez bērniem',
+    quickCoupleOneChild: 'Pārim ir viens bērns',
+    quickCoupleTwoChildren: 'Pārim ir divi bērni',
+    quickEsDependentChildren: 'Apgādājamie bērni, kas atbilst nosacījumiem',
+    quickNoDependentChildren: 'Nav apgādājamu bērnu',
+    quickOneDependentChild: '1 apgādājams bērns',
+    quickTwoDependentChildren: '2 apgādājami bērni',
+    quickThreeOrMoreDependentChildren: '3 vai vairāk apgādājamu bērnu',
+    quickPtTaxResidence: 'Portugāles nodokļu statuss',
+    quickResidentProgressive: 'Rezidents (progresīvās likmes)',
+    quickNonResidentFlat: 'Nerezidents (vienota 25% likme)',
+    quickItRegion: 'Reģionālā ienākuma nodokļa aplēse',
+    quickNationalRate: 'Valsts pamatlikme',
+    quickGrDependentChildren: 'Apgādājamie bērni nodokļa atlaidei',
+    quickThreeDependentChildren: '3 apgādājami bērni',
+    quickFourDependentChildren: '4 apgādājami bērni',
+    quickFivePlusDependentChildren: '5 vai vairāk apgādājamu bērnu',
+    quickBeDependentChildren: 'Apgādājamie bērni',
+    quickCareOneChild: '1 bērns līdz 25 gadu vecumam',
+    quickCareTwoChildren: '2 bērni līdz 25 gadu vecumam',
+    quickCareThreeChildren: '3 bērni līdz 25 gadu vecumam',
+    quickCareFourChildren: '4 bērni līdz 25 gadu vecumam',
+    quickCareFivePlusChildren: '5 vai vairāk bērnu līdz 25 gadu vecumam',
+    quickNlExpatRegime: 'Nīderlandes ekspatriantu nodokļu režīms',
+    quickNotEligibleRuling: 'Nav tiesību uz 30% režīmu',
+    quick30PercentRulingUnder30: '30% režīms (atbilstoša maģistra grāds, līdz 30 gadiem)',
+    quickFourPlusDependentChildren: '4 vai vairāk apgādājamu bērnu',
+    ltPensionPillar: 'Iemaksa otrajā pensiju līmenī',
+    seChurchFee: 'Zviedrijas baznīcas nodeva (vidējā)',
+    deChurchTax: 'Baznīcas nodoklis',
+    itRegionalTax: 'Reģionālais ienākuma nodoklis (aplēse)',
+    beDependentChildrenAllowance: 'Neapliekamā summa par apgādājamiem bērniem'
     ,quickAverageMunicipality: 'Vidējā pašvaldības likme'
     ,quickHelsinki: 'Helsinki'
     ,quickEspoo: 'Espo'
@@ -20,6 +68,7 @@ const countryTranslationOverrides = {
     ,quickZone2: 'Darba devēja iemaksu 2. zona'
     ,quickZone3: 'Darba devēja iemaksu 3. zona'
     ,quickZone4: 'Darba devēja iemaksu 4. zona'
+    ,quickZone4a: 'Darba devēja iemaksu 4a zona'
     ,quickZone5: 'Darba devēja iemaksu 5. zona'
     ,quickTaxResident: 'Nodokļu rezidents'
     ,quickTaxNonResident: 'Nerezidents'
@@ -48,18 +97,67 @@ const countryTranslationOverrides = {
     ,quickStandardEmployee: 'Standarta darbinieks'
     ,quick30PercentRuling: '30% režīms (atbilst prasībām)'
     ,quickEstonianMinimum: 'Standarta neapliekamais minimums'
+    ,quickEstonianPensionAgeMinimum: 'Pamata neapliekamais minimums pensijas vecumā (776 €/mēn.)'
     ,quickEstonianMinimumDisabled: 'Neapliekamais minimums netiek piemērots'
   },
   ru: {
     countryDe: 'Германия', countryFr: 'Франция', countryEs: 'Испания', countryPt: 'Португалия', countryIt: 'Италия', countryGr: 'Греция', countryNl: 'Нидерланды', countryBe: 'Бельгия',
-    deEstimateNote: 'Примерная оценка на 2026 год для одинокого работника с государственным страхованием. Церковный налог и личные вычеты не учитываются.',
-    frEstimateNote: 'Примерная оценка на 2026 год для материковой Франции. Семейные доли, налоговые льготы и индивидуальные различия взносов не учитываются.',
+    deEstimateNote: 'Примерная оценка на 2026 год для одинокого работника с государственным страхованием. Церковный налог и семейный статус для страхования по уходу можно выбрать; полный расчёт налогового класса и личные вычеты не моделируются.',
+    frEstimateNote: 'Примерная оценка на 2026 год для материковой Франции. Семейный профиль предполагает, что указанная зарплата — единственный доход семьи; отдельный доход супруга и индивидуальные льготы не моделируются.',
     esEstimateNote: 'Примерная оценка на 2026 год по национальным налоговым ставкам. Региональные различия, семейные обстоятельства и дополнительные выплаты не учитываются.',
-    ptEstimateNote: 'Примерная оценка на 2026 год для материковой Португалии по общей системе соцстрахования. Личные вычеты не учитываются.',
+    ptEstimateNote: 'Примерная оценка на 2026 год для работника по общей системе соцстрахования. Для нерезидента применяется упрощённая единая ставка подоходного налога 25%; личные вычеты и региональные различия не моделируются.',
     itEstimateNote: 'Примерная оценка на 2026 год для работника частного сектора. Местные налоги усреднены; личные вычеты не учитываются.',
     grEstimateNote: 'Примерная оценка на 2026 год по общей системе страхования. Личные и семейные налоговые льготы не учитываются.',
-    nlEstimateNote: 'Примерная оценка на 2026 год для стандартного работника в Нидерландах. Личные налоговые льготы, пособия и индивидуальные взносы не учитываются.',
-    beEstimateNote: 'Примерная оценка на 2026 год для Бельгии по общим ставкам социального страхования и подоходного налога. Муниципальный налог и индивидуальные вычеты не учитываются.'
+    nlEstimateNote: 'Примерная оценка на 2026 год для Нидерландов. Опция 30% ruling рассчитана только на имеющих право работников и учитывает порог зарплаты и годовой лимит; личные льготы не моделируются.',
+    beEstimateNote: 'Примерная оценка на 2026 год для Бельгии по общим ставкам социального страхования и подоходного налога. Муниципальный налог и индивидуальные вычеты не учитываются.',
+    quickEeBasicExemption: 'Применять ежемесячный необлагаемый минимум',
+    quickLtPensionPillar: 'Накопления во второй пенсионной ступени Литвы',
+    quickPensionPillarOff: 'Не делать взносы',
+    quickPensionPillarOn: 'Отчислять 3% от зарплаты брутто',
+    quickSeChurchMembership: 'Членство в Церкви Швеции',
+    quickNotChurchMember: 'Не состою',
+    quickChurchMemberAverage: 'Состою (средняя ставка 2026 года)',
+    quickDeChurchTax: 'Церковный налог (земля по месту работы)',
+    quickNoChurchTax: 'Без церковного налога',
+    quickChurchTax8: '8% от подоходного налога',
+    quickChurchTax9: '9% от подоходного налога',
+    quickDeCareInsurance: 'Страхование по уходу',
+    quickHasChild: 'Есть ребёнок',
+    quickChildlessOver23: 'Без детей, возраст 23 года и старше',
+    quickFrTaxHousehold: 'Налоговая семья Франции (оценка по одной зарплате)',
+    quickSingleNoChildren: 'Одинокий, без детей',
+    quickCoupleNoChildren: 'Супруги / партнёры, без детей',
+    quickCoupleOneChild: 'Пара с одним ребёнком',
+    quickCoupleTwoChildren: 'Пара с двумя детьми',
+    quickEsDependentChildren: 'Дети на иждивении, отвечающие условиям',
+    quickNoDependentChildren: 'Нет детей на иждивении',
+    quickOneDependentChild: '1 ребёнок на иждивении',
+    quickTwoDependentChildren: '2 ребёнка на иждивении',
+    quickThreeOrMoreDependentChildren: '3 и более детей на иждивении',
+    quickPtTaxResidence: 'Налоговый статус в Португалии',
+    quickResidentProgressive: 'Резидент (прогрессивные ставки)',
+    quickNonResidentFlat: 'Нерезидент (единая ставка 25%)',
+    quickItRegion: 'Оценка регионального подоходного налога',
+    quickNationalRate: 'Базовая национальная ставка',
+    quickGrDependentChildren: 'Дети на иждивении для налоговой скидки',
+    quickThreeDependentChildren: '3 ребёнка на иждивении',
+    quickFourDependentChildren: '4 ребёнка на иждивении',
+    quickFivePlusDependentChildren: '5 и более детей на иждивении',
+    quickBeDependentChildren: 'Дети на иждивении',
+    ltPensionPillar: 'Взнос во вторую пенсионную ступень',
+    seChurchFee: 'Взнос в Церковь Швеции (средний)',
+    deChurchTax: 'Церковный налог',
+    itRegionalTax: 'Региональный подоходный налог (оценка)',
+    beDependentChildrenAllowance: 'Необлагаемая сумма на детей на иждивении',
+    quickCareOneChild: '1 ребёнок младше 25 лет',
+    quickCareTwoChildren: '2 ребёнка младше 25 лет',
+    quickCareThreeChildren: '3 ребёнка младше 25 лет',
+    quickCareFourChildren: '4 ребёнка младше 25 лет',
+    quickCareFivePlusChildren: '5 и более детей младше 25 лет',
+    quickNlExpatRegime: 'Налоговый режим экспатов в Нидерландах',
+    quickNotEligibleRuling: 'Нет права на 30% ruling',
+    quick30PercentRulingUnder30: '30% ruling (подходящая степень магистра, до 30 лет)',
+    quickFourPlusDependentChildren: '4 и более детей на иждивении'
     ,quickAverageMunicipality: 'Средняя муниципальная ставка'
     ,quickHelsinki: 'Хельсинки'
     ,quickEspoo: 'Эспоо'
@@ -71,6 +169,7 @@ const countryTranslationOverrides = {
     ,quickZone2: 'Взносы работодателя — зона 2'
     ,quickZone3: 'Взносы работодателя — зона 3'
     ,quickZone4: 'Взносы работодателя — зона 4'
+    ,quickZone4a: 'Взносы работодателя — зона 4a'
     ,quickZone5: 'Взносы работодателя — зона 5'
     ,quickTaxResident: 'Налоговый резидент'
     ,quickTaxNonResident: 'Нерезидент'
@@ -99,6 +198,7 @@ const countryTranslationOverrides = {
     ,quickStandardEmployee: 'Стандартный работник'
     ,quick30PercentRuling: '30% ruling (при наличии права)'
     ,quickEstonianMinimum: 'Стандартный необлагаемый минимум'
+    ,quickEstonianPensionAgeMinimum: 'Необлагаемый минимум пенсионного возраста (776 €/мес.)'
     ,quickEstonianMinimumDisabled: 'Необлагаемый минимум не применяется'
   },
   fi: {

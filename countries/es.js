@@ -3,6 +3,7 @@ const ES_RATES = {
   employerSocial: 0.3065,
   contributionCap: 5101.2,
   personalAllowance: 5550,
+  dependentChildren: 0,
   incomeTaxBrackets: [
     { limit: 12450, rate: 0.19 },
     { limit: 20200, rate: 0.24 },
@@ -11,8 +12,12 @@ const ES_RATES = {
     { limit: 300000, rate: 0.45 },
     { limit: Infinity, rate: 0.47 },
   ],
-  regionalTaxFactor: 1,
 };
+
+function esFamilyAllowance() {
+  const allowanceByChild = [0, 2400, 5100, 9100, 13600];
+  return allowanceByChild[Math.min(4, Math.max(0, ES_RATES.dependentChildren))];
+}
 
 function esIncomeTax(annualTaxableIncome) {
   let tax = 0;
@@ -28,8 +33,8 @@ function esBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const contributionBase = Math.min(gross, ES_RATES.contributionCap);
   const employeeSocial = contributionBase * ES_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - ES_RATES.personalAllowance);
-  const incomeTax = esIncomeTax(taxableBase) * ES_RATES.regionalTaxFactor / 12;
+  const taxableBase = Math.max(0, annualGross - ES_RATES.personalAllowance - esFamilyAllowance());
+  const incomeTax = esIncomeTax(taxableBase) / 12;
   const employerContributions = contributionBase * ES_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -72,14 +77,15 @@ registerCountry({
   estimateNote: 'esEstimateNote',
   quickAdjustments: [
     {
-      key: 'region',
-      label: 'settingEsPersonalAllowance',
-      default: 'national',
+      key: 'dependentChildren',
+      label: 'quickEsDependentChildren',
+      default: '0',
       options: [
-        { value: 'national', labelKey: 'quickNational', changes: { regionalTaxFactor: 1 } },
-        { value: 'andalusia', labelKey: 'quickAndalusia', changes: { regionalTaxFactor: 0.96 } },
-        { value: 'madrid', labelKey: 'quickMadrid', changes: { regionalTaxFactor: 0.94 } },
-        { value: 'catalonia', labelKey: 'quickCatalonia', changes: { regionalTaxFactor: 1.03 } },
+        { value: '0', labelKey: 'quickNoDependentChildren', changes: { dependentChildren: 0 } },
+        { value: '1', labelKey: 'quickOneDependentChild', changes: { dependentChildren: 1 } },
+        { value: '2', labelKey: 'quickTwoDependentChildren', changes: { dependentChildren: 2 } },
+        { value: '3', labelKey: 'quickThreeDependentChildren', changes: { dependentChildren: 3 } },
+        { value: '4', labelKey: 'quickFourPlusDependentChildren', changes: { dependentChildren: 4 } },
       ],
     },
   ],

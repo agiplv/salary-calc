@@ -13,7 +13,6 @@ const GR_RATES = {
     { limit: 60000, rate: 0.39 },
     { limit: Infinity, rate: 0.44 },
   ],
-  familyTaxCreditFactor: 1,
 };
 
 function grIncomeTax(annualTaxableIncome) {
@@ -23,7 +22,7 @@ function grIncomeTax(annualTaxableIncome) {
     tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
     previous = band.limit;
   }
-  const credit = Math.max(0, GR_RATES.taxCredit * GR_RATES.familyTaxCreditFactor - Math.max(0, annualTaxableIncome - GR_RATES.taxCreditThreshold) * GR_RATES.taxCreditReduction);
+  const credit = Math.max(0, GR_RATES.taxCredit - Math.max(0, annualTaxableIncome - GR_RATES.taxCreditThreshold) * GR_RATES.taxCreditReduction);
   return Math.max(0, tax - credit);
 }
 
@@ -75,14 +74,16 @@ registerCountry({
   estimateNote: 'grEstimateNote',
   quickAdjustments: [
     {
-      key: 'familyProfile',
-      label: 'settingGrTaxCredit',
-      default: 'single',
+      key: 'dependentChildren',
+      label: 'quickGrDependentChildren',
+      default: '0',
       options: [
-        { value: 'single', labelKey: 'quickSingle', changes: { familyTaxCreditFactor: 1 } },
-        { value: 'married', labelKey: 'quickMarried', changes: { familyTaxCreditFactor: 1.15 } },
-        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyTaxCreditFactor: 1.30 } },
-        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyTaxCreditFactor: 1.50 } },
+        { value: '0', labelKey: 'quickNoDependentChildren', changes: { taxCredit: 777 } },
+        { value: '1', labelKey: 'quickOneDependentChild', changes: { taxCredit: 900 } },
+        { value: '2', labelKey: 'quickTwoDependentChildren', changes: { taxCredit: 1120 } },
+        { value: '3', labelKey: 'quickThreeDependentChildren', changes: { taxCredit: 1340 } },
+        { value: '4', labelKey: 'quickFourDependentChildren', changes: { taxCredit: 1580 } },
+        { value: '5plus', labelKey: 'quickFivePlusDependentChildren', changes: { taxCredit: 1780 } },
       ],
     },
   ],

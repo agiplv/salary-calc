@@ -1,6 +1,8 @@
 const PT_RATES = {
   employeeSocial: 0.11,
   employerSocial: 0.2375,
+  nonResident: 0,
+  nonResidentTax: 0.25,
   taxBrackets: [
     { limit: 8342, rate: 0.125 },
     { limit: 12587, rate: 0.16 },
@@ -13,7 +15,6 @@ const PT_RATES = {
     { limit: 86634, rate: 0.48 },
     { limit: Infinity, rate: 0.48 },
   ],
-  regionalTaxFactor: 1,
 };
 
 function ptIncomeTax(annualTaxableIncome) {
@@ -30,7 +31,9 @@ function ptBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * PT_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
-  const incomeTax = ptIncomeTax(taxableBase) * PT_RATES.regionalTaxFactor / 12;
+  const incomeTax = PT_RATES.nonResident
+    ? taxableBase * PT_RATES.nonResidentTax / 12
+    : ptIncomeTax(taxableBase) / 12;
   const employerContributions = gross * PT_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -66,13 +69,12 @@ registerCountry({
   taxBookLabel: 'taxBook',
   quickAdjustments: [
     {
-      key: 'region',
-      label: 'settingPtEmployeeSocial',
-      default: 'mainland',
+      key: 'taxResidence',
+      label: 'quickPtTaxResidence',
+      default: 'resident',
       options: [
-        { value: 'mainland', labelKey: 'quickMainland', changes: { regionalTaxFactor: 1 } },
-        { value: 'madeira', labelKey: 'quickMadeira', changes: { regionalTaxFactor: 0.90 } },
-        { value: 'azores', labelKey: 'quickAzores', changes: { regionalTaxFactor: 0.82 } },
+        { value: 'resident', labelKey: 'quickResidentProgressive', changes: { nonResident: 0 } },
+        { value: 'nonResident', labelKey: 'quickNonResidentFlat', changes: { nonResident: 1 } },
       ],
     },
   ],

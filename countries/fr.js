@@ -11,6 +11,9 @@ const FR_RATES = {
     { limit: Infinity, rate: 0.45 },
   ],
   familyParts: 1,
+  referenceParts: 1,
+  familyAdditionalHalfParts: 0,
+  familyQuotientCap: 1807,
 };
 
 function frIncomeTax(annualTaxableIncome) {
@@ -29,7 +32,12 @@ function frBreakdownFromGross(gross) {
   const taxableSalary = Math.max(0, annualGross - employeeSocial * 12);
   const deductions = Math.min(taxableSalary * FR_RATES.taxableAllowanceRate, FR_RATES.taxableAllowanceCap);
   const taxableBase = Math.max(0, taxableSalary - deductions);
-  const incomeTax = frIncomeTax(taxableBase / FR_RATES.familyParts) * FR_RATES.familyParts / 12;
+  const quotientTax = frIncomeTax(taxableBase / FR_RATES.familyParts) * FR_RATES.familyParts;
+  const referenceTax = frIncomeTax(taxableBase / FR_RATES.referenceParts) * FR_RATES.referenceParts;
+  const incomeTax = Math.max(
+    quotientTax,
+    referenceTax - FR_RATES.familyQuotientCap * FR_RATES.familyAdditionalHalfParts,
+  ) / 12;
   const employerContributions = gross * FR_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -67,13 +75,13 @@ registerCountry({
   quickAdjustments: [
     {
       key: 'familyProfile',
-      label: 'settingFrAllowanceRate',
+      label: 'quickFrTaxHousehold',
       default: 'single',
       options: [
-        { value: 'single', labelKey: 'quickSingle', changes: { familyParts: 1 } },
-        { value: 'couple', labelKey: 'quickCouple', changes: { familyParts: 2 } },
-        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyParts: 2.5 } },
-        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyParts: 3 } },
+        { value: 'single', labelKey: 'quickSingleNoChildren', changes: { familyParts: 1, referenceParts: 1, familyAdditionalHalfParts: 0 } },
+        { value: 'couple', labelKey: 'quickCoupleNoChildren', changes: { familyParts: 2, referenceParts: 2, familyAdditionalHalfParts: 0 } },
+        { value: 'coupleOneChild', labelKey: 'quickCoupleOneChild', changes: { familyParts: 2.5, referenceParts: 2, familyAdditionalHalfParts: 1 } },
+        { value: 'coupleTwoChildren', labelKey: 'quickCoupleTwoChildren', changes: { familyParts: 3, referenceParts: 2, familyAdditionalHalfParts: 2 } },
       ],
     },
   ],
@@ -88,5 +96,6 @@ registerCountry({
     { label: 'settingFrEmployerSocial', rate: 'employerSocial', percent: true },
     { label: 'settingFrAllowanceRate', rate: 'taxableAllowanceRate', percent: true },
     { label: 'settingFrAllowanceCap', rate: 'taxableAllowanceCap' },
+    { label: 'settingFrFamilyQuotientCap', rate: 'familyQuotientCap' },
   ],
 });
