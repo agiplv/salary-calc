@@ -5,6 +5,7 @@ const LV_RATES = {
   nonTaxMin: 550,
   depAllowance: 250,
   riskDuty: 0.36,
+  nonResident: 0,
 };
 
 function lvNetCoeff() {
@@ -17,6 +18,7 @@ function lvNetWithoutIinCoeff() {
 
 function lvAllowanceTotal() {
   if (!taxBookToggle.checked) return 0;
+  if (LV_RATES.nonResident) return 0;
   return LV_RATES.nonTaxMin + getDependents() * LV_RATES.depAllowance;
 }
 
@@ -66,6 +68,17 @@ registerCountry({
   taxBook: true,
   dependents: true,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'taxResidence',
+      label: 'settingLvIin',
+      default: 'resident',
+      options: [
+        { value: 'resident', labelKey: 'quickTaxResident', changes: { nonResident: 0 } },
+        { value: 'nonResident', labelKey: 'quickTaxNonResident', changes: { nonResident: 1 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'empSocial', value: 'employeeSocial' },
     { label: 'iin', value: 'iin' },

@@ -8,6 +8,7 @@ const BE_RATES = {
     { limit: 46440, rate: 0.45 },
     { limit: Infinity, rate: 0.50 },
   ],
+  familyAllowanceFactor: 1,
 };
 
 function beIncomeTax(annualTaxableIncome) {
@@ -23,7 +24,7 @@ function beIncomeTax(annualTaxableIncome) {
 function beBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * BE_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance);
+  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance * BE_RATES.familyAllowanceFactor);
   const incomeTax = beIncomeTax(taxableBase) / 12;
   const employerContributions = gross * BE_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
@@ -77,6 +78,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'familyProfile',
+      label: 'settingBePersonalAllowance',
+      default: 'single',
+      options: [
+        { value: 'single', labelKey: 'quickSingle', changes: { familyAllowanceFactor: 1 } },
+        { value: 'married', labelKey: 'quickMarried', changes: { familyAllowanceFactor: 1.20 } },
+        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyAllowanceFactor: 1.35 } },
+        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyAllowanceFactor: 1.55 } },
+      ],
+    },
+  ],
   estimateNote: 'beEstimateNote',
   breakdown: [
     { label: 'beEmployeeSocial', value: 'employeeSocial' },

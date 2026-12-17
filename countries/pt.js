@@ -13,6 +13,7 @@ const PT_RATES = {
     { limit: 86634, rate: 0.48 },
     { limit: Infinity, rate: 0.48 },
   ],
+  regionalTaxFactor: 1,
 };
 
 function ptIncomeTax(annualTaxableIncome) {
@@ -29,7 +30,7 @@ function ptBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * PT_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
-  const incomeTax = ptIncomeTax(taxableBase) / 12;
+  const incomeTax = ptIncomeTax(taxableBase) * PT_RATES.regionalTaxFactor / 12;
   const employerContributions = gross * PT_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -63,6 +64,18 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingPtEmployeeSocial',
+      default: 'mainland',
+      options: [
+        { value: 'mainland', labelKey: 'quickMainland', changes: { regionalTaxFactor: 1 } },
+        { value: 'madeira', labelKey: 'quickMadeira', changes: { regionalTaxFactor: 0.90 } },
+        { value: 'azores', labelKey: 'quickAzores', changes: { regionalTaxFactor: 0.82 } },
+      ],
+    },
+  ],
   estimateNote: 'ptEstimateNote',
   breakdown: [
     { label: 'ptEmployeeSocial', value: 'employeeSocial' },

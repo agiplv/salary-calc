@@ -71,6 +71,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'municipality',
+      label: 'settingFiMunicipalTax',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { municipalTax: 0.0757 } },
+        { value: 'helsinki', labelKey: 'quickHelsinki', changes: { municipalTax: 0.0795 } },
+        { value: 'espoo', labelKey: 'quickEspoo', changes: { municipalTax: 0.0648 } },
+        { value: 'tampere', labelKey: 'quickTampere', changes: { municipalTax: 0.0926 } },
+      ],
+    },
+  ],
   estimateNote: 'fiEstimateNote',
   breakdown: [
     { label: 'fiEmployeePension', value: 'employeePension' },

@@ -224,6 +224,7 @@
                             </a>
                           </li>
                         </ul>
+                        <ul id="quick-tax-settings-list" class="list list-strong list-dividers inset"></ul>
                       </div>
                     </div>
                   </li>
@@ -448,6 +449,7 @@
       const countryOptions = document.getElementById('country-select');
       const breakdownList = document.getElementById('r-taxable-base').closest('li');
       const settingsList = document.querySelector('#tax-settings-section ul');
+      const quickTaxSettingsList = document.getElementById('quick-tax-settings-list');
       Object.values(COUNTRIES).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)).forEach(config => {
         const option = document.createElement('option');
         option.value = config.code;
@@ -475,6 +477,28 @@
           setting.input = row.querySelector('input');
           setting.input.setAttribute('aria-labelledby', label.id);
           settingsList.appendChild(row);
+        });
+        (config.quickAdjustments || []).forEach(adjustment => {
+          const row = document.createElement('li');
+          row.className = 'item-content';
+          row.dataset.country = config.code;
+          row.innerHTML = '<div class="item-inner"><div class="item-title"></div><div class="item-after"><select></select></div></div>';
+          const label = row.querySelector('.item-title');
+          label.dataset.translation = adjustment.label;
+          const select = row.querySelector('select');
+          select.dataset.quickAdjustment = adjustment.key;
+          select.setAttribute('aria-label', adjustment.label);
+          adjustment.options.forEach(option => {
+            const optionElement = document.createElement('option');
+            optionElement.value = option.value;
+              optionElement.dataset.translation = option.labelKey || option.label;
+              optionElement.textContent = option.labelKey
+                ? I18N.en[option.labelKey] || option.labelKey
+                : option.label;
+            select.appendChild(optionElement);
+          });
+          select.value = adjustment.default;
+          quickTaxSettingsList.appendChild(row);
         });
       });
 
@@ -691,7 +715,10 @@
         document.querySelectorAll('[data-country]').forEach(el => {
           el.classList.toggle('display-none', el.dataset.country !== country);
         });
-        document.querySelector('.salary-option-row').classList.toggle('display-none', !config.taxBook);
+        document.querySelector('.salary-option-row').classList.toggle(
+          'display-none',
+          !config.taxBook && !config.dependents && !config.settings.length,
+        );
         document.querySelector('.lv-dependent-row').classList.toggle('display-none', !config.dependents);
         $('lbl-taxBook').textContent = I18N[currentLang][config.taxBookLabel || 'taxBook'];
         updateCountryEstimateNote();
@@ -714,6 +741,9 @@
         });
         document.querySelectorAll('[data-translation]').forEach(el => {
           el.textContent = t[el.dataset.translation];
+        });
+        document.querySelectorAll('select [data-translation]').forEach(el => {
+          el.textContent = t[el.dataset.translation] || I18N.en[el.dataset.translation] || el.dataset.translation;
         });
         $('lbl-taxBook').textContent = t[COUNTRIES[currentCountry].taxBookLabel || 'taxBook'];
         updatePeriodNote();
@@ -937,6 +967,22 @@
           setTaxInputValue(setting.input, config.rates[setting.rate], setting.percent);
           bindTaxInput(setting.input, value => {
             config.rates[setting.rate] = Math.max(0, setting.percent ? value / 100 : value);
+          });
+        });
+        (config.quickAdjustments || []).forEach(adjustment => {
+          const select = quickTaxSettingsList.querySelector(
+            `[data-country="${config.code}"] [data-quick-adjustment="${adjustment.key}"]`,
+          );
+          if (!select) return;
+          select.addEventListener('change', () => {
+            const option = adjustment.options.find(item => item.value === select.value);
+            if (!option) return;
+            Object.entries(option.changes || {}).forEach(([rate, value]) => {
+              config.rates[rate] = value;
+              const setting = config.settings.find(item => item.rate === rate);
+              if (setting) setTaxInputValue(setting.input, config.rates[rate], setting.percent);
+            });
+            recalc();
           });
         });
       });

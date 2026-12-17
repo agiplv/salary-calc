@@ -6,9 +6,11 @@ const EE_RATES = {
   nonTaxMinMax: 700,
   nonTaxMinLow: 1200,
   nonTaxMinHigh: 2100,
+  nonTaxMinEnabled: 1,
 };
 
 function eeNonTaxMin(gross) {
+  if (!EE_RATES.nonTaxMinEnabled) return 0;
   const low = Math.min(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
   const high = Math.max(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
   if (gross <= low) return EE_RATES.nonTaxMinMax;
@@ -58,6 +60,17 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'nonTaxMinProfile',
+      label: 'settingEeNonTaxMinMax',
+      default: 'standard',
+      options: [
+        { value: 'standard', labelKey: 'quickEstonianMinimum', changes: { nonTaxMinEnabled: 1 } },
+        { value: 'disabled', labelKey: 'quickEstonianMinimumDisabled', changes: { nonTaxMinEnabled: 0 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'empUnemployment', value: 'empUnemployment' },
     { label: 'incomeTax', value: 'incomeTax' },

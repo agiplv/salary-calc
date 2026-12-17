@@ -45,10 +45,25 @@ test('each country configuration references translated labels', () => {
   for (const [code, country] of Object.entries(countries)) {
     const keys = [country.nameKey, country.estimateNote, country.taxBookLabel,
       ...country.breakdown.map(item => item.label),
-      ...country.settings.map(item => item.label)].filter(Boolean);
+      ...country.settings.map(item => item.label),
+      ...(country.quickAdjustments || []).map(item => item.label)].filter(Boolean);
     for (const language of languages) {
       for (const key of keys) {
         assert.ok(translations[language][key], `${code}: ${language}.${key}`);
+      }
+    }
+  }
+});
+
+test('country quick option labels use translation keys', () => {
+  for (const [code, country] of Object.entries(countries)) {
+    for (const adjustment of country.quickAdjustments || []) {
+      for (const option of adjustment.options) {
+        assert.ok(option.labelKey, `${code}: ${adjustment.key}.${option.value}`);
+        for (const language of languages) {
+          assert.ok(translations[language][option.labelKey],
+            `${code}: ${language}.${option.labelKey}`);
+        }
       }
     }
   }

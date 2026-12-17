@@ -15,6 +15,9 @@ include `gross`, `net`, `taxableBase`, and `totalEmployerCost`. Optional
 `taxBook`, `dependents`, `taxBookLabel`, and `estimateNote` control the
 existing adjustment controls and estimate note. Add any new translation keys
 to every language file.
+Country-specific profiles such as municipality, tax class, region, family
+status, employer zone, and tax residence are shown as quick controls in the
+Adjustments accordion. Advanced editable rates remain available in Tax Settings.
 
 Run `node scripts/build-countries.js` after adding or editing a country, and
 include the regenerated `countries.generated.js` in the change. The page
