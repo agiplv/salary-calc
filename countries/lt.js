@@ -12,10 +12,12 @@ const LT_RATES = {
   nonTaxMinGrossThreshold: 1153,
   nonTaxMinReductionRate: 0.49,
   socialContributionCap: 138729 / 12,
+  nonResident: 0,
 };
 
 function ltNonTaxMin(gross) {
   if (!taxBookToggle.checked) return 0;
+  if (LT_RATES.nonResident) return 0;
   if (gross <= LT_RATES.nonTaxMinGrossThreshold) return LT_RATES.nonTaxMinMax;
   return Math.max(0, LT_RATES.nonTaxMinMax - LT_RATES.nonTaxMinReductionRate * (gross - LT_RATES.nonTaxMinGrossThreshold));
 }
@@ -74,6 +76,17 @@ registerCountry({
   taxBook: true,
   dependents: false,
   taxBookLabel: 'applyNpd',
+  quickAdjustments: [
+    {
+      key: 'taxResidence',
+      label: 'settingLtNpdMax',
+      default: 'resident',
+      options: [
+        { value: 'resident', labelKey: 'quickTaxResident', changes: { nonResident: 0 } },
+        { value: 'nonResident', labelKey: 'quickTaxNonResident', changes: { nonResident: 1 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'ltEmployeeSocial', value: 'employeeSocial' },
     { label: 'ltIncomeTax', value: 'incomeTax' },

@@ -9,6 +9,7 @@ const DE_RATES = {
   careRate: 0.018,
   careCap: 5812.5,
   employerRate: 0.2115,
+  incomeTaxFactor: 1,
 };
 
 function deIncomeTax(annualTaxableIncome) {
@@ -36,7 +37,7 @@ function deBreakdownFromGross(gross) {
   const health = Math.min(gross, DE_RATES.healthCap) * DE_RATES.healthRate;
   const care = Math.min(gross, DE_RATES.careCap) * DE_RATES.careRate;
   const taxableBase = Math.max(0, annualGross - DE_RATES.incomeTaxAllowance) / 12;
-  const incomeTax = deIncomeTax(annualGross) / 12;
+  const incomeTax = deIncomeTax(annualGross) * DE_RATES.incomeTaxFactor / 12;
   const employerContributions = gross * DE_RATES.employerRate;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - pension - unemployment - health - care - incomeTax;
@@ -73,6 +74,21 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'taxClass',
+      label: 'settingDeIncomeTaxAllowance',
+      default: 'class1',
+      options: [
+        { value: 'class1', labelKey: 'quickTaxClass1', changes: { incomeTaxFactor: 1 } },
+        { value: 'class2', labelKey: 'quickTaxClass2', changes: { incomeTaxFactor: 0.92 } },
+        { value: 'class3', labelKey: 'quickTaxClass3', changes: { incomeTaxFactor: 0.55 } },
+        { value: 'class4', labelKey: 'quickTaxClass4', changes: { incomeTaxFactor: 0.85 } },
+        { value: 'class5', labelKey: 'quickTaxClass5', changes: { incomeTaxFactor: 1.25 } },
+        { value: 'class6', labelKey: 'quickTaxClass6', changes: { incomeTaxFactor: 1.35 } },
+      ],
+    },
+  ],
   estimateNote: 'deEstimateNote',
   breakdown: [
     { label: 'dePension', value: 'pension' },

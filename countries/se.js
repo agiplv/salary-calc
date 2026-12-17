@@ -52,6 +52,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'municipality',
+      label: 'settingSeKommunalskatt',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { kommunalskatt: 0.32 } },
+        { value: 'stockholm', labelKey: 'quickStockholm', changes: { kommunalskatt: 0.2979 } },
+        { value: 'gothenburg', labelKey: 'quickGothenburg', changes: { kommunalskatt: 0.2295 } },
+        { value: 'malmo', labelKey: 'quickMalmo', changes: { kommunalskatt: 0.3142 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'sePensionFee', value: 'pensionFee' },
     { label: 'seKommunalskatt', value: 'kommunalskatt' },

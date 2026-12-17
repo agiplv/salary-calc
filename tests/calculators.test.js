@@ -39,3 +39,39 @@ for (const [country, config] of Object.entries(countries)) {
 test('duplicate country registrations are rejected', () => {
   assert.throws(() => vm.runInContext("registerCountry({ code: 'lv' })", context), /Duplicate country: lv/);
 });
+
+test('country quick adjustments affect salary calculations', () => {
+  for (const [country, config] of Object.entries(countries)) {
+    for (const adjustment of config.quickAdjustments || []) {
+      const defaultOption = adjustment.options.find(option => option.value === adjustment.default);
+      const changedOption = adjustment.options.find(option => option.value !== adjustment.default);
+      assert.ok(defaultOption, `${country} ${adjustment.key} default`);
+      assert.ok(changedOption, `${country} ${adjustment.key} alternative`);
+
+      Object.entries(defaultOption.changes || {}).forEach(([rate, value]) => {
+        config.rates[rate] = value;
+      });
+      Object.entries(changedOption.changes || {}).forEach(([rate, value]) => {
+        config.rates[rate] = value;
+      });
+      let changed = false;
+      for (const gross of [1000, 5000, 50000]) {
+        Object.entries(defaultOption.changes || {}).forEach(([rate, value]) => {
+          config.rates[rate] = value;
+        });
+        const before = config.calculator.breakdownFromGross(gross);
+        Object.entries(changedOption.changes || {}).forEach(([rate, value]) => {
+          config.rates[rate] = value;
+        });
+        const after = config.calculator.breakdownFromGross(gross);
+        if (Math.abs(after.net - before.net) > 1e-8
+          || Math.abs(after.totalEmployerCost - before.totalEmployerCost) > 1e-8) changed = true;
+      }
+      assert.ok(changed, `${country} ${adjustment.key}`);
+
+      Object.entries(defaultOption.changes || {}).forEach(([rate, value]) => {
+        config.rates[rate] = value;
+      });
+    }
+  }
+});

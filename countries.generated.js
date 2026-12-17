@@ -16,6 +16,7 @@ const BE_RATES = {
     { limit: 46440, rate: 0.45 },
     { limit: Infinity, rate: 0.50 },
   ],
+  familyAllowanceFactor: 1,
 };
 
 function beIncomeTax(annualTaxableIncome) {
@@ -31,7 +32,7 @@ function beIncomeTax(annualTaxableIncome) {
 function beBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * BE_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance);
+  const taxableBase = Math.max(0, annualGross - BE_RATES.personalAllowance * BE_RATES.familyAllowanceFactor);
   const incomeTax = beIncomeTax(taxableBase) / 12;
   const employerContributions = gross * BE_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
@@ -85,6 +86,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'familyProfile',
+      label: 'settingBePersonalAllowance',
+      default: 'single',
+      options: [
+        { value: 'single', labelKey: 'quickSingle', changes: { familyAllowanceFactor: 1 } },
+        { value: 'married', labelKey: 'quickMarried', changes: { familyAllowanceFactor: 1.20 } },
+        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyAllowanceFactor: 1.35 } },
+        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyAllowanceFactor: 1.55 } },
+      ],
+    },
+  ],
   estimateNote: 'beEstimateNote',
   breakdown: [
     { label: 'beEmployeeSocial', value: 'employeeSocial' },
@@ -111,6 +125,7 @@ const DE_RATES = {
   careRate: 0.018,
   careCap: 5812.5,
   employerRate: 0.2115,
+  incomeTaxFactor: 1,
 };
 
 function deIncomeTax(annualTaxableIncome) {
@@ -138,7 +153,7 @@ function deBreakdownFromGross(gross) {
   const health = Math.min(gross, DE_RATES.healthCap) * DE_RATES.healthRate;
   const care = Math.min(gross, DE_RATES.careCap) * DE_RATES.careRate;
   const taxableBase = Math.max(0, annualGross - DE_RATES.incomeTaxAllowance) / 12;
-  const incomeTax = deIncomeTax(annualGross) / 12;
+  const incomeTax = deIncomeTax(annualGross) * DE_RATES.incomeTaxFactor / 12;
   const employerContributions = gross * DE_RATES.employerRate;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - pension - unemployment - health - care - incomeTax;
@@ -175,6 +190,21 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'taxClass',
+      label: 'settingDeIncomeTaxAllowance',
+      default: 'class1',
+      options: [
+        { value: 'class1', labelKey: 'quickTaxClass1', changes: { incomeTaxFactor: 1 } },
+        { value: 'class2', labelKey: 'quickTaxClass2', changes: { incomeTaxFactor: 0.92 } },
+        { value: 'class3', labelKey: 'quickTaxClass3', changes: { incomeTaxFactor: 0.55 } },
+        { value: 'class4', labelKey: 'quickTaxClass4', changes: { incomeTaxFactor: 0.85 } },
+        { value: 'class5', labelKey: 'quickTaxClass5', changes: { incomeTaxFactor: 1.25 } },
+        { value: 'class6', labelKey: 'quickTaxClass6', changes: { incomeTaxFactor: 1.35 } },
+      ],
+    },
+  ],
   estimateNote: 'deEstimateNote',
   breakdown: [
     { label: 'dePension', value: 'pension' },
@@ -202,9 +232,11 @@ const EE_RATES = {
   nonTaxMinMax: 700,
   nonTaxMinLow: 1200,
   nonTaxMinHigh: 2100,
+  nonTaxMinEnabled: 1,
 };
 
 function eeNonTaxMin(gross) {
+  if (!EE_RATES.nonTaxMinEnabled) return 0;
   const low = Math.min(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
   const high = Math.max(EE_RATES.nonTaxMinLow, EE_RATES.nonTaxMinHigh);
   if (gross <= low) return EE_RATES.nonTaxMinMax;
@@ -254,6 +286,17 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'nonTaxMinProfile',
+      label: 'settingEeNonTaxMinMax',
+      default: 'standard',
+      options: [
+        { value: 'standard', labelKey: 'quickEstonianMinimum', changes: { nonTaxMinEnabled: 1 } },
+        { value: 'disabled', labelKey: 'quickEstonianMinimumDisabled', changes: { nonTaxMinEnabled: 0 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'empUnemployment', value: 'empUnemployment' },
     { label: 'incomeTax', value: 'incomeTax' },
@@ -286,6 +329,7 @@ const ES_RATES = {
     { limit: 300000, rate: 0.45 },
     { limit: Infinity, rate: 0.47 },
   ],
+  regionalTaxFactor: 1,
 };
 
 function esIncomeTax(annualTaxableIncome) {
@@ -303,7 +347,7 @@ function esBreakdownFromGross(gross) {
   const contributionBase = Math.min(gross, ES_RATES.contributionCap);
   const employeeSocial = contributionBase * ES_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - ES_RATES.personalAllowance);
-  const incomeTax = esIncomeTax(taxableBase) / 12;
+  const incomeTax = esIncomeTax(taxableBase) * ES_RATES.regionalTaxFactor / 12;
   const employerContributions = contributionBase * ES_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -344,6 +388,19 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'esEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingEsPersonalAllowance',
+      default: 'national',
+      options: [
+        { value: 'national', labelKey: 'quickNational', changes: { regionalTaxFactor: 1 } },
+        { value: 'andalusia', labelKey: 'quickAndalusia', changes: { regionalTaxFactor: 0.96 } },
+        { value: 'madrid', labelKey: 'quickMadrid', changes: { regionalTaxFactor: 0.94 } },
+        { value: 'catalonia', labelKey: 'quickCatalonia', changes: { regionalTaxFactor: 1.03 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'esEmployeeSocial', value: 'employeeSocial' },
     { label: 'esIncomeTax', value: 'incomeTax' },
@@ -432,6 +489,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'municipality',
+      label: 'settingFiMunicipalTax',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { municipalTax: 0.0757 } },
+        { value: 'helsinki', labelKey: 'quickHelsinki', changes: { municipalTax: 0.0795 } },
+        { value: 'espoo', labelKey: 'quickEspoo', changes: { municipalTax: 0.0648 } },
+        { value: 'tampere', labelKey: 'quickTampere', changes: { municipalTax: 0.0926 } },
+      ],
+    },
+  ],
   estimateNote: 'fiEstimateNote',
   breakdown: [
     { label: 'fiEmployeePension', value: 'employeePension' },
@@ -463,6 +533,7 @@ const FR_RATES = {
     { limit: 181917, rate: 0.41 },
     { limit: Infinity, rate: 0.45 },
   ],
+  familyParts: 1,
 };
 
 function frIncomeTax(annualTaxableIncome) {
@@ -481,7 +552,7 @@ function frBreakdownFromGross(gross) {
   const taxableSalary = Math.max(0, annualGross - employeeSocial * 12);
   const deductions = Math.min(taxableSalary * FR_RATES.taxableAllowanceRate, FR_RATES.taxableAllowanceCap);
   const taxableBase = Math.max(0, taxableSalary - deductions);
-  const incomeTax = frIncomeTax(taxableBase) / 12;
+  const incomeTax = frIncomeTax(taxableBase / FR_RATES.familyParts) * FR_RATES.familyParts / 12;
   const employerContributions = gross * FR_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -516,6 +587,19 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'frEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'familyProfile',
+      label: 'settingFrAllowanceRate',
+      default: 'single',
+      options: [
+        { value: 'single', labelKey: 'quickSingle', changes: { familyParts: 1 } },
+        { value: 'couple', labelKey: 'quickCouple', changes: { familyParts: 2 } },
+        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyParts: 2.5 } },
+        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyParts: 3 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'frEmployeeSocial', value: 'employeeSocial' },
     { label: 'frIncomeTax', value: 'incomeTax' },
@@ -546,6 +630,7 @@ const GR_RATES = {
     { limit: 60000, rate: 0.39 },
     { limit: Infinity, rate: 0.44 },
   ],
+  familyTaxCreditFactor: 1,
 };
 
 function grIncomeTax(annualTaxableIncome) {
@@ -555,7 +640,7 @@ function grIncomeTax(annualTaxableIncome) {
     tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
     previous = band.limit;
   }
-  const credit = Math.max(0, GR_RATES.taxCredit - Math.max(0, annualTaxableIncome - GR_RATES.taxCreditThreshold) * GR_RATES.taxCreditReduction);
+  const credit = Math.max(0, GR_RATES.taxCredit * GR_RATES.familyTaxCreditFactor - Math.max(0, annualTaxableIncome - GR_RATES.taxCreditThreshold) * GR_RATES.taxCreditReduction);
   return Math.max(0, tax - credit);
 }
 
@@ -605,6 +690,19 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'grEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'familyProfile',
+      label: 'settingGrTaxCredit',
+      default: 'single',
+      options: [
+        { value: 'single', labelKey: 'quickSingle', changes: { familyTaxCreditFactor: 1 } },
+        { value: 'married', labelKey: 'quickMarried', changes: { familyTaxCreditFactor: 1.15 } },
+        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyTaxCreditFactor: 1.30 } },
+        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyTaxCreditFactor: 1.50 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'grEmployeeSocial', value: 'employeeSocial' },
     { label: 'grIncomeTax', value: 'incomeTax' },
@@ -680,6 +778,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingItLocalTax',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageRegional', changes: { localTax: 0.015 } },
+        { value: 'lombardy', labelKey: 'quickLombardy', changes: { localTax: 0.012 } },
+        { value: 'lazio', labelKey: 'quickLazio', changes: { localTax: 0.018 } },
+        { value: 'campania', labelKey: 'quickCampania', changes: { localTax: 0.010 } },
+      ],
+    },
+  ],
   estimateNote: 'itEstimateNote',
   breakdown: [
     { label: 'itEmployeeSocial', value: 'employeeSocial' },
@@ -709,10 +820,12 @@ const LT_RATES = {
   nonTaxMinGrossThreshold: 1153,
   nonTaxMinReductionRate: 0.49,
   socialContributionCap: 138729 / 12,
+  nonResident: 0,
 };
 
 function ltNonTaxMin(gross) {
   if (!taxBookToggle.checked) return 0;
+  if (LT_RATES.nonResident) return 0;
   if (gross <= LT_RATES.nonTaxMinGrossThreshold) return LT_RATES.nonTaxMinMax;
   return Math.max(0, LT_RATES.nonTaxMinMax - LT_RATES.nonTaxMinReductionRate * (gross - LT_RATES.nonTaxMinGrossThreshold));
 }
@@ -771,6 +884,17 @@ registerCountry({
   taxBook: true,
   dependents: false,
   taxBookLabel: 'applyNpd',
+  quickAdjustments: [
+    {
+      key: 'taxResidence',
+      label: 'settingLtNpdMax',
+      default: 'resident',
+      options: [
+        { value: 'resident', labelKey: 'quickTaxResident', changes: { nonResident: 0 } },
+        { value: 'nonResident', labelKey: 'quickTaxNonResident', changes: { nonResident: 1 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'ltEmployeeSocial', value: 'employeeSocial' },
     { label: 'ltIncomeTax', value: 'incomeTax' },
@@ -802,6 +926,7 @@ const LV_RATES = {
   nonTaxMin: 550,
   depAllowance: 250,
   riskDuty: 0.36,
+  nonResident: 0,
 };
 
 function lvNetCoeff() {
@@ -814,6 +939,7 @@ function lvNetWithoutIinCoeff() {
 
 function lvAllowanceTotal() {
   if (!taxBookToggle.checked) return 0;
+  if (LV_RATES.nonResident) return 0;
   return LV_RATES.nonTaxMin + getDependents() * LV_RATES.depAllowance;
 }
 
@@ -863,6 +989,17 @@ registerCountry({
   taxBook: true,
   dependents: true,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'taxResidence',
+      label: 'settingLvIin',
+      default: 'resident',
+      options: [
+        { value: 'resident', labelKey: 'quickTaxResident', changes: { nonResident: 0 } },
+        { value: 'nonResident', labelKey: 'quickTaxNonResident', changes: { nonResident: 1 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'empSocial', value: 'employeeSocial' },
     { label: 'iin', value: 'iin' },
@@ -891,6 +1028,7 @@ const NL_RATES = {
     { limit: 76817, rate: 0.3748 },
     { limit: Infinity, rate: 0.4950 },
   ],
+  rulingExemptRate: 0,
 };
 
 function nlIncomeTax(annualTaxableIncome) {
@@ -906,7 +1044,8 @@ function nlIncomeTax(annualTaxableIncome) {
 function nlBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * NL_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - NL_RATES.incomeTaxAllowance);
+  const taxableAnnualGross = annualGross * (1 - NL_RATES.rulingExemptRate);
+  const taxableBase = Math.max(0, taxableAnnualGross - NL_RATES.incomeTaxAllowance);
   const incomeTax = nlIncomeTax(taxableBase) / 12;
   const employerContributions = gross * NL_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
@@ -961,6 +1100,17 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'nlEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'taxProfile',
+      label: 'settingNlIncomeTaxAllowance',
+      default: 'standard',
+      options: [
+        { value: 'standard', labelKey: 'quickStandardEmployee', changes: { rulingExemptRate: 0 } },
+        { value: 'ruling30', labelKey: 'quick30PercentRuling', changes: { rulingExemptRate: 0.30 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'nlEmployeeSocial', value: 'employeeSocial' },
     { label: 'nlIncomeTax', value: 'incomeTax' },
@@ -1044,6 +1194,20 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'employerZone',
+      label: 'settingNoEmployerContributions',
+      default: 'zone1',
+      options: [
+        { value: 'zone1', labelKey: 'quickZone1', changes: { employerContributions: 0.141 } },
+        { value: 'zone2', labelKey: 'quickZone2', changes: { employerContributions: 0.101 } },
+        { value: 'zone3', labelKey: 'quickZone3', changes: { employerContributions: 0.064 } },
+        { value: 'zone4', labelKey: 'quickZone4', changes: { employerContributions: 0.051 } },
+        { value: 'zone5', labelKey: 'quickZone5', changes: { employerContributions: 0 } },
+      ],
+    },
+  ],
   estimateNote: 'noEstimateNote',
   breakdown: [
     { label: 'noSocialSecurity', value: 'socialSecurity' },
@@ -1075,6 +1239,7 @@ const PT_RATES = {
     { limit: 86634, rate: 0.48 },
     { limit: Infinity, rate: 0.48 },
   ],
+  regionalTaxFactor: 1,
 };
 
 function ptIncomeTax(annualTaxableIncome) {
@@ -1091,7 +1256,7 @@ function ptBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * PT_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - employeeSocial * 12);
-  const incomeTax = ptIncomeTax(taxableBase) / 12;
+  const incomeTax = ptIncomeTax(taxableBase) * PT_RATES.regionalTaxFactor / 12;
   const employerContributions = gross * PT_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -1125,6 +1290,18 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingPtEmployeeSocial',
+      default: 'mainland',
+      options: [
+        { value: 'mainland', labelKey: 'quickMainland', changes: { regionalTaxFactor: 1 } },
+        { value: 'madeira', labelKey: 'quickMadeira', changes: { regionalTaxFactor: 0.90 } },
+        { value: 'azores', labelKey: 'quickAzores', changes: { regionalTaxFactor: 0.82 } },
+      ],
+    },
+  ],
   estimateNote: 'ptEstimateNote',
   breakdown: [
     { label: 'ptEmployeeSocial', value: 'employeeSocial' },
@@ -1192,6 +1369,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'municipality',
+      label: 'settingSeKommunalskatt',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageMunicipality', changes: { kommunalskatt: 0.32 } },
+        { value: 'stockholm', labelKey: 'quickStockholm', changes: { kommunalskatt: 0.2979 } },
+        { value: 'gothenburg', labelKey: 'quickGothenburg', changes: { kommunalskatt: 0.2295 } },
+        { value: 'malmo', labelKey: 'quickMalmo', changes: { kommunalskatt: 0.3142 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'sePensionFee', value: 'pensionFee' },
     { label: 'seKommunalskatt', value: 'kommunalskatt' },

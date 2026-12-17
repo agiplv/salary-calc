@@ -58,6 +58,19 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingItLocalTax',
+      default: 'average',
+      options: [
+        { value: 'average', labelKey: 'quickAverageRegional', changes: { localTax: 0.015 } },
+        { value: 'lombardy', labelKey: 'quickLombardy', changes: { localTax: 0.012 } },
+        { value: 'lazio', labelKey: 'quickLazio', changes: { localTax: 0.018 } },
+        { value: 'campania', labelKey: 'quickCampania', changes: { localTax: 0.010 } },
+      ],
+    },
+  ],
   estimateNote: 'itEstimateNote',
   breakdown: [
     { label: 'itEmployeeSocial', value: 'employeeSocial' },

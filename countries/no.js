@@ -66,6 +66,20 @@ registerCountry({
   taxBook: false,
   dependents: false,
   taxBookLabel: 'taxBook',
+  quickAdjustments: [
+    {
+      key: 'employerZone',
+      label: 'settingNoEmployerContributions',
+      default: 'zone1',
+      options: [
+        { value: 'zone1', labelKey: 'quickZone1', changes: { employerContributions: 0.141 } },
+        { value: 'zone2', labelKey: 'quickZone2', changes: { employerContributions: 0.101 } },
+        { value: 'zone3', labelKey: 'quickZone3', changes: { employerContributions: 0.064 } },
+        { value: 'zone4', labelKey: 'quickZone4', changes: { employerContributions: 0.051 } },
+        { value: 'zone5', labelKey: 'quickZone5', changes: { employerContributions: 0 } },
+      ],
+    },
+  ],
   estimateNote: 'noEstimateNote',
   breakdown: [
     { label: 'noSocialSecurity', value: 'socialSecurity' },

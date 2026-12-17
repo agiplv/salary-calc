@@ -11,6 +11,7 @@ const ES_RATES = {
     { limit: 300000, rate: 0.45 },
     { limit: Infinity, rate: 0.47 },
   ],
+  regionalTaxFactor: 1,
 };
 
 function esIncomeTax(annualTaxableIncome) {
@@ -28,7 +29,7 @@ function esBreakdownFromGross(gross) {
   const contributionBase = Math.min(gross, ES_RATES.contributionCap);
   const employeeSocial = contributionBase * ES_RATES.employeeSocial;
   const taxableBase = Math.max(0, annualGross - ES_RATES.personalAllowance);
-  const incomeTax = esIncomeTax(taxableBase) / 12;
+  const incomeTax = esIncomeTax(taxableBase) * ES_RATES.regionalTaxFactor / 12;
   const employerContributions = contributionBase * ES_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -69,6 +70,19 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'esEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'region',
+      label: 'settingEsPersonalAllowance',
+      default: 'national',
+      options: [
+        { value: 'national', labelKey: 'quickNational', changes: { regionalTaxFactor: 1 } },
+        { value: 'andalusia', labelKey: 'quickAndalusia', changes: { regionalTaxFactor: 0.96 } },
+        { value: 'madrid', labelKey: 'quickMadrid', changes: { regionalTaxFactor: 0.94 } },
+        { value: 'catalonia', labelKey: 'quickCatalonia', changes: { regionalTaxFactor: 1.03 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'esEmployeeSocial', value: 'employeeSocial' },
     { label: 'esIncomeTax', value: 'incomeTax' },

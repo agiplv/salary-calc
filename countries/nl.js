@@ -8,6 +8,7 @@ const NL_RATES = {
     { limit: 76817, rate: 0.3748 },
     { limit: Infinity, rate: 0.4950 },
   ],
+  rulingExemptRate: 0,
 };
 
 function nlIncomeTax(annualTaxableIncome) {
@@ -23,7 +24,8 @@ function nlIncomeTax(annualTaxableIncome) {
 function nlBreakdownFromGross(gross) {
   const annualGross = gross * 12;
   const employeeSocial = gross * NL_RATES.employeeSocial;
-  const taxableBase = Math.max(0, annualGross - NL_RATES.incomeTaxAllowance);
+  const taxableAnnualGross = annualGross * (1 - NL_RATES.rulingExemptRate);
+  const taxableBase = Math.max(0, taxableAnnualGross - NL_RATES.incomeTaxAllowance);
   const incomeTax = nlIncomeTax(taxableBase) / 12;
   const employerContributions = gross * NL_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
@@ -78,6 +80,17 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'nlEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'taxProfile',
+      label: 'settingNlIncomeTaxAllowance',
+      default: 'standard',
+      options: [
+        { value: 'standard', labelKey: 'quickStandardEmployee', changes: { rulingExemptRate: 0 } },
+        { value: 'ruling30', labelKey: 'quick30PercentRuling', changes: { rulingExemptRate: 0.30 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'nlEmployeeSocial', value: 'employeeSocial' },
     { label: 'nlIncomeTax', value: 'incomeTax' },

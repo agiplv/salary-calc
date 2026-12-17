@@ -10,6 +10,7 @@ const FR_RATES = {
     { limit: 181917, rate: 0.41 },
     { limit: Infinity, rate: 0.45 },
   ],
+  familyParts: 1,
 };
 
 function frIncomeTax(annualTaxableIncome) {
@@ -28,7 +29,7 @@ function frBreakdownFromGross(gross) {
   const taxableSalary = Math.max(0, annualGross - employeeSocial * 12);
   const deductions = Math.min(taxableSalary * FR_RATES.taxableAllowanceRate, FR_RATES.taxableAllowanceCap);
   const taxableBase = Math.max(0, taxableSalary - deductions);
-  const incomeTax = frIncomeTax(taxableBase) / 12;
+  const incomeTax = frIncomeTax(taxableBase / FR_RATES.familyParts) * FR_RATES.familyParts / 12;
   const employerContributions = gross * FR_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
   const net = gross - employeeSocial - incomeTax;
@@ -63,6 +64,19 @@ registerCountry({
   dependents: false,
   taxBookLabel: 'taxBook',
   estimateNote: 'frEstimateNote',
+  quickAdjustments: [
+    {
+      key: 'familyProfile',
+      label: 'settingFrAllowanceRate',
+      default: 'single',
+      options: [
+        { value: 'single', labelKey: 'quickSingle', changes: { familyParts: 1 } },
+        { value: 'couple', labelKey: 'quickCouple', changes: { familyParts: 2 } },
+        { value: 'oneChild', labelKey: 'quickOneChild', changes: { familyParts: 2.5 } },
+        { value: 'twoChildren', labelKey: 'quickTwoChildren', changes: { familyParts: 3 } },
+      ],
+    },
+  ],
   breakdown: [
     { label: 'frEmployeeSocial', value: 'employeeSocial' },
     { label: 'frIncomeTax', value: 'incomeTax' },
