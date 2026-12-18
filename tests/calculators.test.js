@@ -88,6 +88,14 @@ test('country quick adjustment defaults match the initial calculation rates', ()
   }
 });
 
+test('static application assets use cache-busting versions', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/);
+  assert.match(html, /vendor\/framework7\/framework7-bundle\.min\.js\?v=[A-Za-z0-9_-]+/);
+  assert.match(html, /translations\/en\.js\?v=[A-Za-z0-9_-]+/);
+  assert.match(html, /countries\.generated\.js\?v=[A-Za-z0-9_-]+/);
+});
+
 test('tax-book control is enabled only for calculators that use it', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="tax-book-row"/);
