@@ -76,6 +76,18 @@ test('country quick adjustments affect salary calculations', () => {
   }
 });
 
+test('country quick adjustment defaults match the initial calculation rates', () => {
+  for (const [country, config] of Object.entries(countries)) {
+    for (const adjustment of config.quickAdjustments || []) {
+      const defaultOption = adjustment.options.find(option => option.value === adjustment.default);
+      assert.ok(defaultOption, `${country} ${adjustment.key} default`);
+      for (const [rate, value] of Object.entries(defaultOption.changes || {})) {
+        assert.equal(config.rates[rate], value, `${country} ${adjustment.key} default ${rate}`);
+      }
+    }
+  }
+});
+
 test('tax-book control is enabled only for calculators that use it', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="tax-book-row"/);

@@ -1,5 +1,5 @@
 const SE_RATES = {
-  kommunalskatt: 0.32,       // average municipal tax rate
+  kommunalskatt: 0.3238,     // average 2026 municipal tax rate
   stateTaxRate: 0.20,        // state income tax rate (statlig inkomstskatt)
   stateTaxThreshold: 49875,  // monthly gross threshold for state tax (SEK) = 598,500 / 12
   pensionFeeRate: 0.07,      // general pension fee (allmän pensionsavgift), fully credited against income tax
