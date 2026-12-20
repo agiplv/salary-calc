@@ -21,7 +21,7 @@
       .period-toolbar .toolbar-inner { padding-left: 0; padding-right: 0; }
       .period-toolbar .toolbar-pane { width: 100%; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
-      .period-results { touch-action: pan-y; }
+      .period-results, #country-selector { touch-action: pan-y; }
       #period-content > .list:first-child { margin-top: 16px; }
       .toolbar.tabbar.toolbar-bottom {
         background: transparent;
@@ -103,7 +103,7 @@
                 <div class="list list-strong list-dividers inset salary-inputs-list">
                 <ul>
                   <li>
-                    <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select country">
+                    <a href="#" id="country-selector" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select country">
                       <select id="country-select" aria-labelledby="lbl-country">
                       </select>
                       <div class="item-content">
@@ -112,7 +112,7 @@
                         </div>
                         <div class="item-inner">
                           <div class="item-title" id="lbl-country">Country</div>
-                          <div id="country-current" class="item-after">Latvia</div>
+                          <div id="country-current" class="item-after" aria-live="polite">Latvia</div>
                         </div>
                       </div>
                     </a>
@@ -953,6 +953,30 @@
       });
 
       countrySelect.addEventListener('change', () => applyCountry(countrySelect.value));
+      const countrySelector = $('country-selector');
+      let countryTouchStart = null;
+      countrySelector.addEventListener('touchstart', event => {
+        countryTouchStart = event.touches.length === 1
+          ? { id: event.touches[0].identifier, x: event.touches[0].clientX, y: event.touches[0].clientY }
+          : null;
+      }, { passive: true });
+      countrySelector.addEventListener('touchend', event => {
+        if (!countryTouchStart || event.touches.length !== 0 || event.changedTouches.length !== 1 ||
+            event.changedTouches[0].identifier !== countryTouchStart.id) {
+          countryTouchStart = null;
+          return;
+        }
+        const dx = event.changedTouches[0].clientX - countryTouchStart.x;
+        const dy = event.changedTouches[0].clientY - countryTouchStart.y;
+        countryTouchStart = null;
+        if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          event.preventDefault();
+          const index = Math.max(0, Math.min(countrySelect.options.length - 1,
+            countrySelect.selectedIndex + (dx < 0 ? 1 : -1)));
+          if (index !== countrySelect.selectedIndex) applyCountry(countrySelect.options[index].value);
+        }
+      });
+      countrySelector.addEventListener('touchcancel', () => { countryTouchStart = null; }, { passive: true });
       langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
       inputPeriodSelect.addEventListener('change', () => {
         const nextInputPeriod = ['hourly', 'daily', 'monthly', 'yearly'].indexOf(inputPeriodSelect.value);
