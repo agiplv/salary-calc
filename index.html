@@ -13,7 +13,9 @@
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css?v=771b23a" />
     <style>
       .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
+      .salary-inputs-list .salary-field { margin-top: 8px; }
       .salary-inputs-list .salary-field .item-inner::after { display: none; }
+      .salary-inputs-list + #adjustments-section { margin-top: 16px; }
       .period-toolbar {
         margin: 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-right)) 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-left));
         width: auto;
@@ -22,7 +24,27 @@
       .period-toolbar .toolbar-pane { width: 100%; }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results, #country-selector { touch-action: pan-y; }
-      #period-content > .list:first-child { margin-top: 16px; }
+      .salary-summary { margin-top: 16px; }
+      .salary-summary-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .salary-summary-label, .salary-summary-legend, .salary-summary-row { color: var(--f7-list-item-after-text-color); }
+      .salary-summary-net { color: var(--f7-color-green); font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+      .salary-summary-badge { flex-shrink: 0; font-size: 16px; }
+      .salary-summary .progressbar {
+        --f7-progressbar-progress-color: var(--f7-color-green);
+        height: 10px;
+        margin-top: 20px;
+        border-radius: 10px;
+        background: var(--f7-color-orange);
+        overflow: hidden;
+      }
+      .salary-summary .progressbar.is-empty { background: var(--f7-list-item-border-color); }
+      .salary-summary-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 16px; font-size: 14px; }
+      .salary-summary-legend-item { display: flex; align-items: center; gap: 6px; }
+      .salary-summary-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--f7-color-green); }
+      .salary-summary-dot.taxes { background: var(--f7-color-orange); }
+      .salary-summary-details { border-top: 1px solid var(--f7-list-item-border-color); padding-top: 12px; }
+      .salary-summary-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
+      .salary-summary-row .item-after { flex-shrink: 0; color: var(--f7-text-color); font-weight: 600; }
       .toolbar.tabbar.toolbar-bottom {
         background: transparent;
         box-shadow: none;
@@ -254,49 +276,31 @@
               <div class="tab" id="period-daily" role="tabpanel" aria-labelledby="lbl-periodDaily" aria-describedby="period-note"></div>
               <div class="tab tab-active" id="period-monthly" role="tabpanel" aria-labelledby="lbl-periodMonthly">
               <div id="period-content">
-              <div class="list list-strong list-dividers inset">
-                <ul>
-                  <li>
-                    <div class="item-content">
-                      <div class="item-inner">
-                        <div class="item-title" id="lbl-inHand">In Hand (Net)</div>
-                        <div id="hero-net" class="item-after" aria-live="polite" aria-atomic="true">0.00 €</div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="item-content">
-                      <div class="item-inner">
-                        <div class="item-title" id="lbl-summaryGross">Gross Salary</div>
-                        <div id="hero-gross" class="item-after" aria-live="polite" aria-atomic="true">0.00 €</div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="item-content">
-                      <div class="item-inner">
-                        <div class="item-title" id="lbl-totalEmployer">Total Employer Cost</div>
-                        <div id="hero-total" class="item-after" aria-live="polite" aria-atomic="true">0.00 €</div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="item-content">
-                      <div class="item-inner">
-                        <div class="item-title" id="lbl-netLabel">Net</div>
-                        <div id="bar-net-pct" class="item-after">—</div>
-                      </div>
-                    </div>
-                  </li>
-                  <li>
-                    <div class="item-content">
-                      <div class="item-inner">
-                        <div class="item-title" id="lbl-taxesLabel">Taxes</div>
-                        <div id="bar-taxes-pct" class="item-after">—</div>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
+              <div class="block block-strong inset salary-summary">
+                <div class="salary-summary-header">
+                  <div>
+                    <div class="salary-summary-label" id="lbl-inHand">In Hand (Net)</div>
+                    <div id="hero-net" class="salary-summary-net" aria-live="polite" aria-atomic="true">0.00 €</div>
+                  </div>
+                  <span id="bar-net-pct" class="badge color-green salary-summary-badge">—</span>
+                </div>
+                <div id="salary-progress" class="progressbar is-empty" role="progressbar" aria-labelledby="lbl-netLabel" aria-valuemin="0" aria-valuemax="100" aria-valuetext="—">
+                  <span></span>
+                </div>
+                <div class="salary-summary-legend">
+                  <div class="salary-summary-legend-item"><span class="salary-summary-dot" aria-hidden="true"></span><span id="lbl-netLabel">Net</span></div>
+                  <div class="salary-summary-legend-item"><span class="salary-summary-dot taxes" aria-hidden="true"></span><span id="lbl-taxesLabel">Taxes</span> <span id="bar-taxes-pct">—</span></div>
+                </div>
+                <div class="salary-summary-details">
+                  <div class="salary-summary-row">
+                    <div id="lbl-summaryGross">Gross Salary</div>
+                    <div id="hero-gross" class="item-after" aria-live="polite" aria-atomic="true">0.00 €</div>
+                  </div>
+                  <div class="salary-summary-row">
+                    <div id="lbl-totalEmployer">Total Employer Cost</div>
+                    <div id="hero-total" class="item-after" aria-live="polite" aria-atomic="true">0.00 €</div>
+                  </div>
+                </div>
               </div>
 
               <div class="list accordion-list list-strong list-dividers inset" id="breakdown-section">
@@ -847,14 +851,23 @@
 
         // Tax breakdown percentages
         const gross = result.gross;
+        const progress = $('salary-progress');
+        progress.classList.toggle('is-empty', gross <= 0);
         if (gross > 0) {
           const netPct = Math.round((result.net / gross) * 100);
           const taxPct = 100 - netPct;
           $('bar-net-pct').textContent = netPct + '%';
           $('bar-taxes-pct').textContent = taxPct + '%';
+          const progressPct = Math.max(0, Math.min(100, netPct));
+          progress.firstElementChild.style.transform = `translate3d(${progressPct - 100}%, 0, 0)`;
+          progress.setAttribute('aria-valuenow', progressPct);
+          progress.setAttribute('aria-valuetext', netPct + '%');
         } else {
           $('bar-net-pct').textContent = '—';
           $('bar-taxes-pct').textContent = '—';
+          progress.firstElementChild.style.transform = 'translate3d(-100%, 0, 0)';
+          progress.removeAttribute('aria-valuenow');
+          progress.setAttribute('aria-valuetext', '—');
         }
       }
 
