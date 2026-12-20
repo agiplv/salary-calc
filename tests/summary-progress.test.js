@@ -43,3 +43,100 @@ test('salary summary updates and clears its net and tax progress', () => {
   assert.equal(progress.attributes['aria-valuenow'], undefined);
   assert.equal(progress.attributes['is-empty'], true);
 });
+
+test('empty source salary clears calculated values and hides salary sections', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const visibilityStart = html.indexOf('      function hasAnySalaryValue() {');
+  const visibilityEnd = html.indexOf('      // ── Render', visibilityStart);
+  const recalcStart = html.indexOf('      function recalc() {');
+  const recalcEnd = html.indexOf('      // ── Event handlers', recalcStart);
+  assert.ok(visibilityStart !== -1 && visibilityEnd !== -1 && recalcStart !== -1 && recalcEnd !== -1);
+
+  const grossInput = { value: '' };
+  const netInput = { value: '' };
+  const employerInput = { value: '' };
+  const hidden = {};
+  const sections = Object.fromEntries(['adjustments-section', 'breakdown-section'].map(id => [
+    id, { classList: { toggle: (name, value) => { hidden[id] = value; } } },
+  ]));
+  const context = {
+    grossInput, netInput, employerInput, inputPeriod: 2, lastEdited: 'gross', currentCountry: 'lv',
+    isInternalUpdate: false,
+    document: { getElementById: id => sections[id] },
+    getInputByMode: mode => ({ gross: grossInput, net: netInput, employer: employerInput })[mode],
+    parseAmount: value => Number(value) > 0 ? Number(value) : 0,
+    periodFactor: () => 1,
+    round2: value => Math.round(value * 100) / 100,
+    setInputValue: (input, value) => { input.value = value; },
+    render: result => { context.result = result; },
+    updateSalaryPresets: () => {},
+    COUNTRIES: { lv: { calculator: {
+      breakdownFromGross: gross => ({ gross, net: gross, totalEmployerCost: gross + 0.36, riskDuty: 0.36 }),
+      grossFromNet: net => net,
+      grossFromEmployerCost: cost => Math.max(0, cost - 0.36),
+    } } },
+  };
+  vm.runInNewContext(html.slice(visibilityStart, visibilityEnd) + html.slice(recalcStart, recalcEnd), context);
+
+  context.recalc();
+  assert.equal(context.result.totalEmployerCost, 0);
+  assert.equal(employerInput.value, '');
+  assert.equal(hidden['breakdown-section'], true);
+  assert.equal(hidden['adjustments-section'], true);
+
+  grossInput.value = '2000';
+  context.recalc();
+  assert.equal(context.result.totalEmployerCost, 2000.36);
+  assert.equal(hidden['breakdown-section'], false);
+
+  grossInput.value = '';
+  context.recalc();
+  assert.equal(context.result.riskDuty, 0);
+  assert.equal(netInput.value, '');
+  assert.equal(employerInput.value, '');
+  assert.equal(hidden['breakdown-section'], true);
+});
+
+test('salary amounts use the selected language number format', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function money(value) {');
+  const end = html.indexOf('      function selectPeriod', start);
+  assert.ok(start !== -1 && end !== -1);
+  const context = { round2: value => Math.round(value * 100) / 100, periodFactor: () => 1, currentPeriod: 2, currentLang: 'en', getCurrencySymbol: () => '€' };
+  vm.runInNewContext(html.slice(start, end), context);
+  assert.equal(context.money(1484.52), '1,484.52 €');
+  context.currentLang = 'de';
+  assert.equal(context.money(1484.52), '1.484,52 €');
+});
+
+test('salary presets follow the input period, currency, and active input', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function updateSalaryPresets() {');
+  const end = html.indexOf('      function activateSalaryInput', start);
+  assert.ok(start !== -1 && end !== -1);
+  const buttons = [1500, 2000].map(monthly => ({
+    dataset: { monthly },
+    setAttribute(name, value) { this[name] = value; },
+  }));
+  const input = { value: '2000' };
+  const context = {
+    document: { querySelectorAll: () => buttons },
+    getInputByMode: () => input,
+    parseAmount: Number,
+    round2: value => Math.round(value * 100) / 100,
+    periodFactor: period => [12 / 2080, 12 / 260, 1, 12][period],
+    inputPeriod: 2, lastEdited: 'gross', currentLang: 'en', getCurrencySymbol: () => '€',
+  };
+  vm.runInNewContext(html.slice(start, end), context);
+  context.updateSalaryPresets();
+  assert.equal(buttons[1].textContent, '2,000 €');
+  assert.equal(buttons[1]['aria-pressed'], 'true');
+  context.inputPeriod = 0;
+  context.currentLang = 'de';
+  input.value = '11.54';
+  context.updateSalaryPresets();
+  assert.equal(buttons[1].value, 11.54);
+  assert.equal(buttons[1].textContent, '11,54 €');
+  assert.equal(buttons[1]['aria-pressed'], 'true');
+  assert.equal(buttons[0]['aria-pressed'], 'false');
+});

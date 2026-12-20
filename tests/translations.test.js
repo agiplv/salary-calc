@@ -89,3 +89,13 @@ test('salary labels support the selected country currency', () => {
     }
   }
 });
+
+test('German breakdown labels do not reuse unrelated Latvian payroll rates', () => {
+  for (const language of ['lv', 'ru', 'fi', 'sv', 'no', 'lt']) {
+    assert.notEqual(translations[language].dePension, translations[language].empSocial);
+    assert.notEqual(translations[language].deEmployerContributions, translations[language].employerSocial);
+    assert.notEqual(translations[language].deIncomeTax, translations[language].incomeTax);
+  }
+  assert.match(translations.ru.dePension, /Пенсионное/);
+  assert.match(translations.ru.deHealth, /Медицинское/);
+});

@@ -1,6 +1,7 @@
 I18N.lt = {
   ...I18N.en,
   "title": "Atlyginimo skaičiuoklė",
+  "estimateNoteTitle": "Skaičiavimo pastaba (2026)",
   "inputModeSection": "Atlyginimo įvestis",
   "inputPeriod": "Atlyginimo laikotarpis",
   "grossTab": "Bruto",

@@ -1,6 +1,7 @@
 I18N.es = {
   ...I18N.en,
   title: "Calculadora de salario",
+  estimateNoteTitle: "Nota sobre el cálculo (2026)",
   inputModeSection: "Introducir salario",
   inputPeriod: "Periodo salarial",
   grossTab: "Bruto",

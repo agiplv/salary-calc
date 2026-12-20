@@ -1,6 +1,7 @@
 I18N.fr = {
   ...I18N.en,
   title: "Calculateur de salaire",
+  estimateNoteTitle: "Note sur le calcul (2026)",
   inputModeSection: "Saisie du salaire",
   inputPeriod: "Période de salaire",
   grossTab: "Brut",

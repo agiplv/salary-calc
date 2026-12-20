@@ -1,6 +1,7 @@
 I18N.de = {
   ...I18N.en,
   title: "Gehaltsrechner",
+  estimateNoteTitle: "Hinweis zur Berechnung (2026)",
   inputModeSection: "Gehaltsangabe",
   inputPeriod: "Gehaltszeitraum",
   grossTab: "Brutto",

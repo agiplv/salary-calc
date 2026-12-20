@@ -29,7 +29,9 @@ need country-specific edits. Run `node --test` to check the bundle and
 calculations.
 
 Salary inputs can be entered as hourly, daily, monthly (default), or yearly
-rates. Tax calculations are normalized to monthly amounts. The results tabs
+rates. The quick amount chips show example amounts in the selected currency,
+converted from monthly to the selected input period; they apply to the current input mode.
+Tax calculations are normalized to monthly amounts. The results tabs
 display hourly, daily, monthly (default), or yearly estimates; swipe across the
 results to change tabs. Swipe left or right on the country selector to move to
 the next or previous country.

@@ -1,6 +1,7 @@
 I18N.sv = {
   ...I18N.en,
   "title": "Lönekalkylator",
+  "estimateNoteTitle": "Anmärkning om beräkningen (2026)",
   "inputModeSection": "Löneinmatning",
   "inputPeriod": "Löneperiod",
   "grossTab": "Brutto",

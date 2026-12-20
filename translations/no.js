@@ -1,6 +1,7 @@
 I18N.no = {
   ...I18N.en,
   "title": "Lønnskalkulator",
+  "estimateNoteTitle": "Merknad om beregningen (2026)",
   "inputModeSection": "Lønnsinput",
   "inputPeriod": "Lønnsperiode",
   "grossTab": "Brutto",

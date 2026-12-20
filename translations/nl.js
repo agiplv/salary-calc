@@ -1,6 +1,7 @@
 I18N.nl = {
   ...I18N.en,
   title: "Salariscalculator",
+  estimateNoteTitle: "Toelichting op de berekening (2026)",
   inputModeSection: "Salarisinvoer",
   inputPeriod: "Salarisperiode",
   grossTab: "Bruto",
