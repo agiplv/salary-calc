@@ -257,12 +257,6 @@ for (const [language, overrides] of Object.entries(countryTranslationOverrides))
 }
 
 const existingLanguagePayrollAliases = {
-  dePension: 'empSocial',
-  deUnemployment: 'empUnemployment',
-  deHealth: 'empSocial',
-  deCare: 'empSocial',
-  deIncomeTax: 'incomeTax',
-  deEmployerContributions: 'employerSocial',
   frEmployeeSocial: 'empSocial',
   frIncomeTax: 'incomeTax',
   frEmployerSocial: 'employerSocial',
@@ -290,11 +284,6 @@ const existingLanguagePayrollAliases = {
   beIncomeTax: 'incomeTax',
   beEmployerSocial: 'employerSocial',
   beDeductions: 'nonTaxMin',
-  settingDeIncomeTaxAllowance: 'settingEeNonTaxMinMax',
-  settingDePensionRate: 'settingEeEmpUnemployment',
-  settingDeHealthRate: 'settingEeEmpUnemployment',
-  settingDeCareRate: 'settingEeEmpUnemployment',
-  settingDeEmployerRate: 'settingEeEmployerSocialTax',
   settingFrEmployeeSocial: 'settingEeEmpUnemployment',
   settingFrEmployerSocial: 'settingEeEmployerSocialTax',
   settingFrAllowanceRate: 'settingEeNonTaxMinMax',

@@ -2,6 +2,7 @@ const I18N = {};
 
 I18N.en = {
   "title": "Salary Calculator",
+  "estimateNoteTitle": "Calculation note (2026)",
   "inputModeSection": "Salary Input",
   "inputPeriod": "Salary rate",
   "grossTab": "Gross",

@@ -12,23 +12,131 @@
     <link rel="manifest" href="manifest.webmanifest?v=771b23a" />
     <link rel="stylesheet" href="vendor/framework7/framework7-bundle.min.css?v=771b23a" />
     <style>
+      :root {
+        --salary-card-border: rgba(60, 60, 67, 0.12);
+        --salary-input-bg: #f2f2f7;
+        --salary-pill-bg: rgba(118, 118, 128, 0.12);
+        --salary-pill-active: rgba(0, 122, 255, 0.12);
+        --salary-green-bg: rgba(36, 138, 61, 0.12);
+      }
+      .dark {
+        --salary-card-border: rgba(255, 255, 255, 0.1);
+        --salary-input-bg: #121214;
+        --salary-pill-bg: rgba(118, 118, 128, 0.24);
+        --salary-pill-active: rgba(10, 132, 255, 0.18);
+        --salary-green-bg: rgba(48, 209, 88, 0.15);
+      }
+      .salary-inputs-list > ul, #adjustments-section > ul, #breakdown-section > ul,
+      #tab-settings > .list > ul, .salary-summary, .country-estimate-note > ul {
+        border: 1px solid var(--salary-card-border);
+        border-radius: 22px;
+      }
+      .salary-inputs-list, #adjustments-section, #breakdown-section, .country-estimate-note, #tab-settings > .list {
+        --f7-list-inset-border-radius: 22px;
+      }
       .salary-inputs-list, #adjustments-section { margin-bottom: 0; }
-      .salary-inputs-list .salary-field { margin-top: 8px; }
-      .salary-inputs-list .salary-field .item-inner::after { display: none; }
       .salary-inputs-list + #adjustments-section { margin-top: 16px; }
+      .salary-inputs-list .smart-select .item-title { white-space: normal; overflow-wrap: anywhere; }
+      .salary-inputs-list .smart-select .item-after { font-size: 14px; }
+      .salary-inputs-list .salary-field { padding: 14px 16px 0; }
+      .salary-inputs-list .salary-field .item-inner { display: block; padding: 0; }
+      .salary-inputs-list .salary-field .item-inner::after,
+      .salary-inputs-list .salary-field .item-input-wrap::after { display: none; }
+      .salary-field-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px 6px; }
+      .salary-inputs-list .salary-field .item-label { color: var(--f7-list-item-after-text-color); font-size: 13px; white-space: normal; }
+      .salary-unit { color: var(--f7-theme-color); font-size: 12px; font-weight: 600; text-align: right; }
+      .salary-inputs-list .salary-field .item-input-wrap {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0 14px;
+        background: var(--salary-input-bg);
+        border: 1px solid var(--salary-card-border);
+        border-radius: 16px;
+      }
+      .salary-inputs-list .salary-field .item-input-wrap:focus-within {
+        border-color: var(--f7-theme-color);
+        box-shadow: 0 0 0 3px var(--salary-pill-active);
+      }
+      .salary-inputs-list .salary-field input {
+        min-width: 0;
+        height: 54px;
+        padding: 0;
+        font-size: 24px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .salary-currency { flex-shrink: 0; margin-left: 8px; color: var(--f7-list-item-after-text-color); font-size: 18px; font-weight: 600; }
+      .salary-presets { display: flex; gap: 6px; overflow-x: auto; padding: 12px 12px 16px; }
+      .salary-presets .chip {
+        flex: 0 0 auto;
+        width: auto;
+        height: auto;
+        min-height: 36px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: var(--salary-pill-bg);
+        color: var(--f7-list-item-after-text-color);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .salary-presets .chip[aria-pressed="true"] { background: var(--salary-pill-active); border-color: var(--f7-theme-color); color: var(--f7-theme-color); }
+      .salary-presets .chip:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -2px; }
+      #breakdown-section .accordion-item-content .list { margin: 0; }
+      #breakdown-section .accordion-item-content .item-title {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      #breakdown-section .accordion-item-content .item-after {
+        flex-shrink: 0;
+        max-width: none;
+        color: var(--f7-text-color);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      #breakdown-section .accordion-item-content .item-title { color: var(--f7-list-item-after-text-color); }
+      #breakdown-section > ul > .accordion-item > .item-link .item-title { font-weight: 600; }
+      #breakdown-section > ul > .accordion-item > .item-link .item-media {
+        width: 30px;
+        height: 30px;
+        justify-content: center;
+        border-radius: 9px;
+        background: var(--salary-pill-active);
+      }
+      .country-estimate-note .accordion-item-content .block {
+        margin: 0;
+        padding: 0 16px 16px;
+        color: var(--f7-list-item-after-text-color);
+        line-height: 1.5;
+      }
       .period-toolbar {
         margin: 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-right)) 0 calc(var(--f7-list-inset-side-margin) + var(--f7-safe-area-outer-left));
         width: auto;
       }
       .period-toolbar .toolbar-inner { padding-left: 0; padding-right: 0; }
       .period-toolbar .toolbar-pane { width: 100%; }
+      .period-toolbar .tab-link {
+        min-width: 0;
+        font-size: clamp(12px, 3.5vw, 14px);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+        text-align: center;
+        white-space: normal;
+      }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
       .period-results, #country-selector { touch-action: pan-y; }
       .salary-summary { margin-top: 16px; }
       .salary-summary-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .salary-summary-header > div:first-child { min-width: 0; }
       .salary-summary-label, .salary-summary-legend, .salary-summary-row { color: var(--f7-list-item-after-text-color); }
-      .salary-summary-net { color: var(--f7-color-green); font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-      .salary-summary-badge { flex-shrink: 0; font-size: 16px; }
+      .salary-summary-net { color: var(--f7-color-green); font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .salary-summary-percent { flex-shrink: 0; text-align: right; }
+      .salary-summary-badge { padding: 5px 10px; height: auto; background: var(--salary-green-bg); color: var(--f7-color-green); font-size: 14px; font-weight: 700; }
+      .salary-summary-tax-percent { margin-top: 5px; color: var(--f7-list-item-after-text-color); font-size: 12px; }
       .salary-summary .progressbar {
         --f7-progressbar-progress-color: var(--f7-color-green);
         height: 10px;
@@ -176,29 +284,47 @@
                       </div>
                     </a>
                   </li>
-                  <li id="field-gross" class="item-content item-input item-input-outline salary-field is-source">
+                  <li id="field-gross" class="item-content item-input salary-field is-source">
                     <div class="item-inner">
-                      <div class="item-title item-label" id="lbl-gross">Salary (Gross) EUR</div>
+                      <div class="salary-field-heading">
+                        <div class="item-title item-label" id="lbl-gross">Salary (Gross) EUR</div>
+                        <span class="salary-unit" id="gross-unit">EUR / Monthly</span>
+                      </div>
                       <div class="item-input-wrap">
-                        <input id="gross-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-gross" />
+                        <input id="gross-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-gross" aria-describedby="gross-unit" />
+                        <span class="salary-currency" aria-hidden="true">€</span>
                       </div>
                     </div>
                   </li>
-                  <li id="field-net" class="item-content item-input item-input-outline salary-field display-none">
+                  <li id="field-net" class="item-content item-input salary-field display-none">
                     <div class="item-inner">
-                      <div class="item-title item-label" id="lbl-net">Salary (Net) EUR</div>
+                      <div class="salary-field-heading">
+                        <div class="item-title item-label" id="lbl-net">Salary (Net) EUR</div>
+                        <span class="salary-unit" id="net-unit">EUR / Monthly</span>
+                      </div>
                       <div class="item-input-wrap">
-                        <input id="net-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-net" />
+                        <input id="net-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-net" aria-describedby="net-unit" />
+                        <span class="salary-currency" aria-hidden="true">€</span>
                       </div>
                     </div>
                   </li>
-                  <li id="field-employer" class="item-content item-input item-input-outline salary-field display-none">
+                  <li id="field-employer" class="item-content item-input salary-field display-none">
                     <div class="item-inner">
-                      <div class="item-title item-label" id="lbl-employerCost">Employer Cost EUR</div>
+                      <div class="salary-field-heading">
+                        <div class="item-title item-label" id="lbl-employerCost">Employer Cost EUR</div>
+                        <span class="salary-unit" id="employer-unit">EUR / Monthly</span>
+                      </div>
                       <div class="item-input-wrap">
-                        <input id="employer-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-employerCost" />
+                        <input id="employer-input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-labelledby="lbl-employerCost" aria-describedby="employer-unit" />
+                        <span class="salary-currency" aria-hidden="true">€</span>
                       </div>
                     </div>
+                  </li>
+                  <li class="salary-presets" role="group" aria-labelledby="lbl-inputModeSection">
+                    <button type="button" class="chip" data-monthly="1500" aria-pressed="false"></button>
+                    <button type="button" class="chip" data-monthly="2000" aria-pressed="false"></button>
+                    <button type="button" class="chip" data-monthly="3000" aria-pressed="false"></button>
+                    <button type="button" class="chip" data-monthly="5000" aria-pressed="false"></button>
                   </li>
                 </ul>
               </div>
@@ -206,7 +332,7 @@
               <div class="list accordion-list list-strong list-dividers inset" id="adjustments-section">
                 <ul>
                   <li class="accordion-item salary-option-row">
-                    <a href="#" class="item-content item-link">
+                    <a href="#" class="item-content item-link" aria-expanded="false" aria-controls="adjustments-content">
                       <div class="item-media text-color-blue" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"></path><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="17" r="2"></circle></svg>
                       </div>
@@ -214,7 +340,7 @@
                         <div class="item-title" id="lbl-optionsSection">Adjustments</div>
                       </div>
                     </a>
-                    <div class="accordion-item-content">
+                    <div class="accordion-item-content" id="adjustments-content">
                       <div class="list list-strong list-dividers inset">
                         <ul>
                           <li id="tax-book-row">
@@ -256,7 +382,6 @@
                 </ul>
               </div>
 
-              <div class="block block-strong inset country-estimate-note display-none" id="country-estimate-note"></div>
               <div class="period-results" id="period-results">
                 <div class="toolbar tabbar period-toolbar">
                   <div class="toolbar-inner">
@@ -282,14 +407,17 @@
                     <div class="salary-summary-label" id="lbl-inHand">In Hand (Net)</div>
                     <div id="hero-net" class="salary-summary-net" aria-live="polite" aria-atomic="true">0.00 €</div>
                   </div>
-                  <span id="bar-net-pct" class="badge color-green salary-summary-badge">—</span>
+                  <div class="salary-summary-percent">
+                    <span id="bar-net-pct" class="badge salary-summary-badge">—</span>
+                    <div class="salary-summary-tax-percent"><span id="lbl-taxesLabel">Taxes</span> <span id="bar-taxes-pct">—</span></div>
+                  </div>
                 </div>
                 <div id="salary-progress" class="progressbar is-empty" role="progressbar" aria-labelledby="lbl-netLabel" aria-valuemin="0" aria-valuemax="100" aria-valuetext="—">
                   <span></span>
                 </div>
                 <div class="salary-summary-legend">
                   <div class="salary-summary-legend-item"><span class="salary-summary-dot" aria-hidden="true"></span><span id="lbl-netLabel">Net</span></div>
-                  <div class="salary-summary-legend-item"><span class="salary-summary-dot taxes" aria-hidden="true"></span><span id="lbl-taxesLabel">Taxes</span> <span id="bar-taxes-pct">—</span></div>
+                  <div class="salary-summary-legend-item"><span class="salary-summary-dot taxes" aria-hidden="true"></span><span id="legend-taxes">Taxes</span></div>
                 </div>
                 <div class="salary-summary-details">
                   <div class="salary-summary-row">
@@ -306,7 +434,7 @@
               <div class="list accordion-list list-strong list-dividers inset" id="breakdown-section">
                   <ul>
                     <li class="accordion-item">
-                      <a href="#" class="item-content item-link">
+                      <a href="#" class="item-content item-link" aria-expanded="false" aria-controls="breakdown-content">
                         <div class="item-media text-color-blue" aria-hidden="true">
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
                         </div>
@@ -314,8 +442,8 @@
                           <div class="item-title" id="lbl-breakdown">Detailed Breakdown</div>
                         </div>
                       </a>
-                      <div class="accordion-item-content">
-                        <div class="list list-strong list-dividers inset">
+                      <div class="accordion-item-content" id="breakdown-content">
+                        <div class="list list-dividers">
                           <ul>
 
                             <li class="item-content">
@@ -353,6 +481,21 @@
               <div class="tab" id="period-yearly" role="tabpanel" aria-labelledby="lbl-periodYearly"></div>
               </div>
               </div>
+                <div class="list accordion-list list-strong list-dividers inset country-estimate-note display-none" id="country-estimate-note">
+                  <ul>
+                    <li class="accordion-item accordion-item-opened">
+                      <a href="#" class="item-content item-link" aria-expanded="true" aria-controls="country-estimate-text">
+                        <div class="item-media text-color-blue" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                        </div>
+                        <div class="item-inner"><div class="item-title" id="lbl-estimateNote">Calculation note (2026)</div></div>
+                      </a>
+                      <div class="accordion-item-content" id="country-estimate-text">
+                        <div class="block" id="country-estimate-copy"></div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
                 <div class="block"></div>
               </div>
               <div class="page-content tab" id="tab-settings">
@@ -560,12 +703,14 @@
         'lbl-inHand': 'inHand',
         'lbl-totalEmployer': 'totalEmployer',
         'lbl-breakdown': 'breakdown',
+        'lbl-estimateNote': 'estimateNoteTitle',
         'lbl-taxableBase': 'taxableBase',
         'lbl-grossLabel': 'grossLabel',
         'lbl-netLabel': 'netLabel',
         'lbl-netLabel-breakdown': 'netLabel',
         'lbl-totalEmployer2': 'totalEmployer',
         'lbl-taxesLabel': 'taxes',
+        'legend-taxes': 'taxes',
         'lbl-darkMode': 'darkMode',
         'lbl-tabCalculator': 'tabCalculator',
         'lbl-tabSettings': 'tabSettings',
@@ -603,7 +748,8 @@
       }
 
       function money(value) {
-        return `${round2(value * periodFactor(currentPeriod)).toFixed(2)} ${getCurrencySymbol()}`;
+        const amount = round2(value * periodFactor(currentPeriod));
+        return `${amount.toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${getCurrencySymbol()}`;
       }
 
       function selectPeriod(index, focus = false) {
@@ -680,7 +826,20 @@
         countryCurrent.textContent = getCountryLabel(currentCountry);
         sourceModeCurrent.textContent = getModeLabel(lastEdited);
         inputPeriodCurrent.textContent = I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][inputPeriod]];
+        document.querySelectorAll('.salary-unit').forEach(unit => {
+          unit.textContent = `${COUNTRIES[currentCountry].currency} / ${inputPeriodCurrent.textContent}`;
+        });
         langCurrent.textContent = getLanguageLabel(currentLang);
+      }
+
+      function updateSalaryPresets() {
+        const amount = parseAmount(getInputByMode(lastEdited).value);
+        document.querySelectorAll('.salary-presets .chip').forEach(button => {
+          const value = round2(Number(button.dataset.monthly) * periodFactor(inputPeriod));
+          button.value = value;
+          button.textContent = `${value.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${getCurrencySymbol()}`;
+          button.setAttribute('aria-pressed', String(amount === value));
+        });
       }
 
       function activateSalaryInput(mode, { focus = false, sync = false } = {}) {
@@ -691,6 +850,9 @@
           field.classList.toggle('is-source', isSource);
           field.classList.toggle('display-none', !isSource);
         });
+        document.querySelector('.salary-presets').setAttribute('aria-labelledby', {
+          gross: 'lbl-gross', net: 'lbl-net', employer: 'lbl-employerCost',
+        }[mode]);
         syncSelectionLabels();
         if (focus) requestAnimationFrame(() => getInputByMode(mode).focus());
         if (sync) recalc();
@@ -791,18 +953,22 @@
       }
 
       function updateCurrencyDependentLabels() {
-        const currency = COUNTRIES[currentCountry].currency;
         const t = I18N[currentLang];
-        $('lbl-gross').textContent = t.gross.replace('EUR', currency);
-        $('lbl-net').textContent = t.net.replace('EUR', currency);
-        $('lbl-employerCost').textContent = t.employerCost.replace('EUR', currency);
+        $('lbl-gross').textContent = t.gross.replace('EUR', '').trim();
+        $('lbl-net').textContent = t.net.replace('EUR', '').trim();
+        $('lbl-employerCost').textContent = t.employerCost.replace('EUR', '').trim();
+        document.querySelectorAll('.salary-currency').forEach(symbol => {
+          symbol.textContent = getCurrencySymbol();
+        });
       }
 
       function updateCountryEstimateNote() {
         const note = $('country-estimate-note');
         const translationKey = COUNTRIES[currentCountry].estimateNote;
         note.classList.toggle('display-none', !translationKey);
-        if (translationKey) note.textContent = I18N[currentLang][translationKey];
+        if (translationKey) {
+          $('country-estimate-copy').textContent = I18N[currentLang][translationKey];
+        }
       }
 
       function applyLanguage(lang) {
@@ -811,6 +977,7 @@
         localStorage.setItem('lang', lang);
         document.documentElement.lang = lang;
         initializeLabels();
+        recalc();
       }
 
       function bindTaxInput(input, onChange) {
@@ -824,7 +991,7 @@
 
       // ── Section visibility ────────────────────────────────────────────────────
       function hasAnySalaryValue() {
-        return parseAmount(grossInput.value) > 0 || parseAmount(netInput.value) > 0 || parseAmount(employerInput.value) > 0;
+        return parseAmount(getInputByMode(lastEdited).value) > 0;
       }
 
       function updateSectionVisibility() {
@@ -888,7 +1055,10 @@
           grossToCalc = currentGross;
         }
 
-        const result = calculator.breakdownFromGross(grossToCalc);
+        let result = calculator.breakdownFromGross(grossToCalc);
+        if (!hasAnySalaryValue()) {
+          result = Object.fromEntries(Object.keys(result).map(key => [key, 0]));
+        }
 
         isInternalUpdate = true;
         if (lastEdited === 'gross') {
@@ -905,6 +1075,7 @@
 
         render(result);
         updateSectionVisibility();
+        updateSalaryPresets();
       }
 
       // ── Event handlers ────────────────────────────────────────────────────────
@@ -920,6 +1091,21 @@
       wireSalaryInput(grossInput, 'gross');
       wireSalaryInput(netInput, 'net');
       wireSalaryInput(employerInput, 'employer');
+      document.querySelectorAll('.accordion-item > a[aria-expanded]').forEach(link => {
+        const item = link.parentElement;
+        item.addEventListener('accordion:open', event => {
+          if (event.target === item) link.setAttribute('aria-expanded', 'true');
+        });
+        item.addEventListener('accordion:close', event => {
+          if (event.target === item) link.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.querySelectorAll('.salary-presets .chip').forEach(button => {
+        button.addEventListener('click', () => {
+          setInputValue(getInputByMode(lastEdited), button.value);
+          recalc();
+        });
+      });
       periodPanels.forEach((panel, index) => {
         panel.addEventListener('tab:show', event => {
           if (event.target === panel) updatePeriod(index);

@@ -1,6 +1,7 @@
 I18N.lv = {
   ...I18N.en,
   "title": "Algas kalkulators",
+  "estimateNoteTitle": "Piezīme par aprēķinu (2026)",
   "inputModeSection": "Ievade",
   "inputPeriod": "Algas periods",
   "grossTab": "Bruto",

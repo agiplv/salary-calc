@@ -1,6 +1,7 @@
 I18N.el = {
   ...I18N.en,
   title: "Υπολογιστής μισθού",
+  estimateNoteTitle: "Σημείωση υπολογισμού (2026)",
   inputModeSection: "Εισαγωγή μισθού",
   inputPeriod: "Περίοδος μισθού",
   grossTab: "Μικτά",

@@ -1,6 +1,7 @@
 I18N.fi = {
   ...I18N.en,
   "title": "Palkkalaskuri",
+  "estimateNoteTitle": "Laskelmaa koskeva huomautus (2026)",
   "inputModeSection": "Palkan syöttö",
   "inputPeriod": "Palkkajakso",
   "grossTab": "Brutto",
