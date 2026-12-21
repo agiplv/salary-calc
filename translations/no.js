@@ -1,5 +1,7 @@
 I18N.no = {
   ...I18N.en,
+  "employerContributions": "Arbeidsgiveravgifter",
+  "swipeCountry": "↔ Sveip over lønnen for å bytte land",
   "title": "Lønnskalkulator",
   "estimateNoteTitle": "Merknad om beregningen (2026)",
   "inputModeSection": "Lønnsinput",

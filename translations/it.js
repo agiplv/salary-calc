@@ -1,5 +1,7 @@
 I18N.it = {
   ...I18N.en,
+  employerContributions: "Contributi del datore di lavoro",
+  swipeCountry: "↔ Scorri sullo stipendio per cambiare paese",
   title: "Calcolatore dello stipendio",
   estimateNoteTitle: "Nota sul calcolo (2026)",
   inputModeSection: "Inserimento stipendio",

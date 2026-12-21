@@ -1,5 +1,7 @@
 I18N.lt = {
   ...I18N.en,
+  "employerContributions": "Darbdavio įmokos",
+  "swipeCountry": "↔ Braukite per atlyginimą, kad pakeistumėte šalį",
   "title": "Atlyginimo skaičiuoklė",
   "estimateNoteTitle": "Skaičiavimo pastaba (2026)",
   "inputModeSection": "Atlyginimo įvestis",
