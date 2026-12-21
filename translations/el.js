@@ -1,5 +1,7 @@
 I18N.el = {
   ...I18N.en,
+  employerContributions: "Εισφορές εργοδότη",
+  swipeCountry: "↔ Σύρετε στον μισθό για αλλαγή χώρας",
   title: "Υπολογιστής μισθού",
   estimateNoteTitle: "Σημείωση υπολογισμού (2026)",
   inputModeSection: "Εισαγωγή μισθού",

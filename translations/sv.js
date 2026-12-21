@@ -1,5 +1,7 @@
 I18N.sv = {
   ...I18N.en,
+  "employerContributions": "Arbetsgivaravgifter",
+  "swipeCountry": "↔ Svep över lönen för att byta land",
   "title": "Lönekalkylator",
   "estimateNoteTitle": "Anmärkning om beräkningen (2026)",
   "inputModeSection": "Löneinmatning",

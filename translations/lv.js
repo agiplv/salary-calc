@@ -1,5 +1,7 @@
 I18N.lv = {
   ...I18N.en,
+  "employerContributions": "Darba devēja iemaksas",
+  "swipeCountry": "↔ Velciet pār algu, lai mainītu valsti",
   "title": "Algas kalkulators",
   "estimateNoteTitle": "Piezīme par aprēķinu (2026)",
   "inputModeSection": "Ievade",

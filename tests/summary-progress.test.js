@@ -16,6 +16,7 @@ test('salary summary updates and clears its net and tax progress', () => {
       const attributes = {};
       elements.set(id, {
         textContent: '',
+        style: {},
         firstElementChild: { style: {} },
         classList: { toggle: (name, value) => { attributes[name] = value; } },
         setAttribute: (name, value) => { attributes[name] = String(value); },
@@ -25,7 +26,7 @@ test('salary summary updates and clears its net and tax progress', () => {
     }
     return elements.get(id);
   }
-  const context = { $: element, money: value => String(value), COUNTRIES: { lv: { breakdown: [] } }, currentCountry: 'lv' };
+  const context = { $: element, money: value => String(value), round2: value => Math.round(value * 100) / 100, COUNTRIES: { lv: { breakdown: [] } }, currentCountry: 'lv', currentLang: 'en' };
   vm.runInNewContext(html.slice(start, end), context);
 
   context.render({ gross: 100, net: 56, totalEmployerCost: 125, taxableBase: 80 });
@@ -35,6 +36,21 @@ test('salary summary updates and clears its net and tax progress', () => {
   assert.equal(progress.firstElementChild.style.transform, 'translate3d(-44%, 0, 0)');
   assert.equal(progress.attributes['aria-valuenow'], '56');
   assert.equal(progress.attributes['is-empty'], false);
+  assert.equal(progress.style.flexBasis, '80%');
+  assert.equal(element('employer-segment').style.flex, '0 0 20%');
+  assert.equal(element('bar-gross-pct').textContent, '100%');
+  assert.equal(element('bar-employer-pct').textContent, '+25%');
+  assert.equal(element('employer-extra').textContent, '25');
+
+  context.render({ gross: 100, net: 56, totalEmployerCost: 100, taxableBase: 80 });
+  assert.equal(progress.style.flexBasis, '100%');
+  assert.equal(element('employer-segment').style.flex, '0 0 0%');
+  assert.equal(element('bar-employer-pct').textContent, '+0%');
+
+  context.currentLang = 'de';
+  context.render({ gross: 100, net: 56, totalEmployerCost: 225.5, taxableBase: 80 });
+  assert.equal(element('bar-employer-pct').textContent, '+125,5%');
+  assert.ok(parseFloat(element('employer-segment').style.flex.split(' ')[2]) > 50);
 
   context.render({ gross: 0, net: 0, totalEmployerCost: 0, taxableBase: 0 });
   assert.equal(element('bar-net-pct').textContent, '—');
@@ -42,6 +58,9 @@ test('salary summary updates and clears its net and tax progress', () => {
   assert.equal(progress.firstElementChild.style.transform, 'translate3d(-100%, 0, 0)');
   assert.equal(progress.attributes['aria-valuenow'], undefined);
   assert.equal(progress.attributes['is-empty'], true);
+  assert.equal(element('bar-gross-pct').textContent, '—');
+  assert.equal(element('bar-employer-pct').textContent, '—');
+  assert.equal(element('employer-extra').textContent, '0');
 });
 
 test('empty source salary clears calculated values and hides salary sections', () => {

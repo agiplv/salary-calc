@@ -1,5 +1,7 @@
 I18N.pt = {
   ...I18N.en,
+  employerContributions: "Contribuições do empregador",
+  swipeCountry: "↔ Deslize o salário para mudar de país",
   title: "Calculadora salarial",
   estimateNoteTitle: "Nota sobre o cálculo (2026)",
   inputModeSection: "Introdução do salário",

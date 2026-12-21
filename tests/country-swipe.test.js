@@ -6,11 +6,15 @@ const vm = require('node:vm');
 
 function setup() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const start = html.indexOf("      const countrySelector = $('country-selector');");
+  const start = html.indexOf('      function bindCountrySwipe(element) {');
   const end = html.indexOf("      langSelect.addEventListener('change'", start);
   assert.ok(start !== -1 && end !== -1, 'country swipe handlers exist');
-  const handlers = {};
-  const selector = { addEventListener: (type, handler) => { handlers[type] = handler; } };
+  const makeTarget = () => {
+    const handlers = {};
+    return { handlers, addEventListener: (type, handler) => { handlers[type] = handler; } };
+  };
+  const selector = makeTarget();
+  const salaryFields = [makeTarget(), makeTarget(), makeTarget()];
   const countrySelect = {
     options: [{ value: 'lv' }, { value: 'ee' }, { value: 'lt' }],
     selectedIndex: 1,
@@ -18,6 +22,7 @@ function setup() {
   const applied = [];
   vm.runInNewContext(html.slice(start, end), {
     $: () => selector,
+    document: { querySelectorAll: () => salaryFields },
     countrySelect,
     applyCountry: country => {
       applied.push(country);
@@ -25,16 +30,16 @@ function setup() {
     },
   });
   const touch = (x, y, identifier = 1) => ({ clientX: x, clientY: y, identifier });
-  const dispatch = (type, touches, changedTouches = touches) => {
+  const dispatch = (type, touches, changedTouches = touches, target = selector) => {
     const event = { touches, changedTouches, prevented: false, preventDefault() { this.prevented = true; } };
-    handlers[type](event);
+    target.handlers[type](event);
     return event;
   };
-  const swipe = (dx, dy = 0) => {
-    dispatch('touchstart', [touch(100, 100)]);
-    return dispatch('touchend', [], [touch(100 + dx, 100 + dy)]);
+  const swipe = (dx, dy = 0, target = selector) => {
+    dispatch('touchstart', [touch(100, 100)], undefined, target);
+    return dispatch('touchend', [], [touch(100 + dx, 100 + dy)], target);
   };
-  return { applied, countrySelect, dispatch, swipe, touch };
+  return { applied, countrySelect, dispatch, swipe, touch, salaryFields };
 }
 
 test('country swipes follow selector order and stop at either end', () => {
@@ -47,6 +52,16 @@ test('country swipes follow selector order and stop at either end', () => {
   swipe(80);
   assert.deepEqual(applied, ['lt', 'ee', 'lv']);
   assert.equal(countrySelect.selectedIndex, 0);
+});
+
+test('swiping any salary field changes country without affecting taps or vertical scroll', () => {
+  const { applied, salaryFields, swipe } = setup();
+  assert.equal(swipe(-80, 0, salaryFields[0]).prevented, true);
+  assert.equal(swipe(80, 0, salaryFields[1]).prevented, true);
+  assert.equal(swipe(-80, 0, salaryFields[2]).prevented, true);
+  assert.equal(swipe(-5, 0, salaryFields[0]).prevented, false);
+  assert.equal(swipe(-80, 90, salaryFields[0]).prevented, false);
+  assert.deepEqual(applied, ['lt', 'ee', 'lt']);
 });
 
 test('short, vertical, cancelled and multi-touch gestures do not change country', () => {

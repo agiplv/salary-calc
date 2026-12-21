@@ -1,5 +1,7 @@
 I18N.fr = {
   ...I18N.en,
+  employerContributions: "Cotisations employeur",
+  swipeCountry: "↔ Balayez le salaire pour changer de pays",
   title: "Calculateur de salaire",
   estimateNoteTitle: "Note sur le calcul (2026)",
   inputModeSection: "Saisie du salaire",

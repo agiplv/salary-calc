@@ -99,7 +99,7 @@
         font-variant-numeric: tabular-nums;
       }
       #breakdown-section .accordion-item-content .item-title { color: var(--f7-list-item-after-text-color); }
-      #breakdown-section > ul > li > .item-link .item-title { font-weight: 600; }
+      #breakdown-section > ul > li > .item-link .item-title { font-weight: 600; white-space: normal; }
       #breakdown-section > ul > li > .item-link .item-media {
         width: 30px;
         height: 30px;
@@ -128,19 +128,19 @@
         white-space: normal;
       }
       .period-note { margin: 8px 16px; font-size: 0.85em; opacity: 0.7; }
-      .period-results, #country-selector { touch-action: pan-y; }
+      .period-results, #country-selector, .salary-field { touch-action: pan-y; }
       .salary-summary { margin-top: 16px; }
       .salary-summary-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
       .salary-summary-header > div:first-child { min-width: 0; }
       .salary-summary-label, .salary-summary-legend, .salary-summary-row { color: var(--f7-list-item-after-text-color); }
-      .salary-summary-net { color: var(--f7-color-green); font-size: clamp(28px, 8vw, 40px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .salary-summary-net { color: var(--f7-color-green); font-size: clamp(24px, calc(6vw + 5px), 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
       .salary-summary-percent { flex-shrink: 0; text-align: right; }
       .salary-summary-badge { padding: 5px 10px; height: auto; background: var(--salary-green-bg); color: var(--f7-color-green); font-size: 14px; font-weight: 700; }
       .salary-summary-tax-percent { margin-top: 5px; color: var(--f7-list-item-after-text-color); font-size: 12px; }
       .salary-summary .progressbar {
         --f7-progressbar-progress-color: var(--f7-color-green);
         height: 10px;
-        margin-top: 20px;
+        margin-top: 0;
         border-radius: 10px;
         background: var(--f7-color-orange);
         overflow: hidden;
@@ -150,6 +150,20 @@
       .salary-summary-legend-item { display: flex; align-items: center; gap: 6px; }
       .salary-summary-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--f7-color-green); }
       .salary-summary-dot.taxes { background: var(--f7-color-orange); }
+      .salary-swipe-hint { color: var(--salary-muted); font-size: 12px; text-align: center; }
+      .salary-bar-labels, .salary-employer-extra {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+        color: var(--salary-muted); font-size: 12px;
+      }
+      .salary-bar-labels { margin-top: 20px; margin-bottom: 8px; }
+      .salary-bar-labels span:last-child, .salary-employer-extra strong { text-align: right; }
+      .salary-bar-track { display: flex; }
+      .salary-bar-track .progressbar { flex: 0 0 100%; min-width: 0; }
+      .salary-employer-segment { min-width: 0; border-radius: 10px; background: #af52de; }
+      .salary-employer-extra { margin: -4px 0 16px; }
+      .salary-employer-label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .salary-summary-dot.employer { background: #af52de; }
+      .salary-employer-extra strong { color: var(--f7-text-color); font-variant-numeric: tabular-nums; }
       .salary-summary-details { border-top: 1px solid var(--f7-list-item-border-color); padding-top: 12px; }
       .salary-summary-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
       .salary-summary-row .item-after { flex-shrink: 0; color: var(--f7-text-color); font-weight: 600; }
@@ -243,7 +257,7 @@
         font-weight: 700; letter-spacing: -.03em;
       }
       .salary-currency { font-size: 22px; }
-      .salary-presets { justify-content: center; padding: 8px 0 12px; }
+      .salary-presets { justify-content: flex-start; padding: 8px 12px 12px; }
       .salary-presets .chip { min-height: 32px; }
       #adjustments-section { margin-top: 8px; margin-bottom: 14px; }
       .period-toolbar { height: auto; min-height: 0; background: transparent; box-shadow: none; }
@@ -280,6 +294,7 @@
         background: var(--salary-glass); backdrop-filter: blur(36px) saturate(180%);
         -webkit-backdrop-filter: blur(36px) saturate(180%);
       }
+      .popup.smart-select-popup.modal-in { z-index: 13000; }
       .salary-sheet .sheet-modal-inner { max-height: 82vh; overflow-y: auto; padding-bottom: var(--f7-safe-area-bottom); }
       .ios .salary-sheet .toolbar { position: relative; top: auto; flex-shrink: 0; background: var(--salary-glass); }
       .salary-sheet .list { margin-top: 16px; }
@@ -436,6 +451,7 @@
                       </div>
                     </div>
                   </li>
+                  <li class="salary-swipe-hint" id="salary-swipe-hint">↔ Swipe salary to change country</li>
                   <li class="salary-presets" role="group" aria-labelledby="lbl-inputModeSection">
                     <button type="button" class="chip" data-monthly="1500" aria-pressed="false"></button>
                     <button type="button" class="chip" data-monthly="2000" aria-pressed="false"></button>
@@ -528,12 +544,23 @@
                     <div class="salary-summary-tax-percent"><span id="lbl-taxesLabel">Taxes</span> <span id="bar-taxes-pct">—</span></div>
                   </div>
                 </div>
-                <div id="salary-progress" class="progressbar is-empty" role="progressbar" aria-labelledby="lbl-netLabel" aria-valuemin="0" aria-valuemax="100" aria-valuetext="—">
-                  <span></span>
+                <div class="salary-bar-labels">
+                  <span><span id="lbl-gross-bar">Gross</span> <span id="bar-gross-pct">—</span></span>
+                  <span id="bar-employer-pct">—</span>
+                </div>
+                <div class="salary-bar-track">
+                  <div id="salary-progress" class="progressbar is-empty" role="progressbar" aria-labelledby="lbl-netLabel" aria-valuemin="0" aria-valuemax="100" aria-valuetext="—">
+                    <span></span>
+                  </div>
+                  <div id="employer-segment" class="salary-employer-segment" aria-hidden="true"></div>
                 </div>
                 <div class="salary-summary-legend">
                   <div class="salary-summary-legend-item"><span class="salary-summary-dot" aria-hidden="true"></span><span id="lbl-netLabel">Net</span></div>
                   <div class="salary-summary-legend-item"><span class="salary-summary-dot taxes" aria-hidden="true"></span><span id="legend-taxes">Taxes</span></div>
+                </div>
+                <div class="salary-employer-extra">
+                  <span class="salary-employer-label"><span class="salary-summary-dot employer" aria-hidden="true"></span><span id="lbl-employer-extra">Employer contributions</span></span>
+                  <strong id="employer-extra">0.00 €</strong>
                 </div>
                 <div class="salary-summary-details">
                   <div class="salary-summary-row">
@@ -711,21 +738,21 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=771b23a"></script>
-    <script src="translations/lv.js?v=771b23a"></script>
-    <script src="translations/ru.js?v=771b23a"></script>
-    <script src="translations/fi.js?v=771b23a"></script>
-    <script src="translations/sv.js?v=771b23a"></script>
-    <script src="translations/no.js?v=771b23a"></script>
-    <script src="translations/lt.js?v=771b23a"></script>
-    <script src="translations/de.js?v=771b23a"></script>
-    <script src="translations/fr.js?v=771b23a"></script>
-    <script src="translations/es.js?v=771b23a"></script>
-    <script src="translations/pt.js?v=771b23a"></script>
-    <script src="translations/it.js?v=771b23a"></script>
-    <script src="translations/el.js?v=771b23a"></script>
-    <script src="translations/nl.js?v=771b23a"></script>
-    <script src="translations/countries.js?v=771b23a"></script>
+    <script src="translations/en.js?v=salary2"></script>
+    <script src="translations/lv.js?v=salary2"></script>
+    <script src="translations/ru.js?v=salary2"></script>
+    <script src="translations/fi.js?v=salary2"></script>
+    <script src="translations/sv.js?v=salary2"></script>
+    <script src="translations/no.js?v=salary2"></script>
+    <script src="translations/lt.js?v=salary2"></script>
+    <script src="translations/de.js?v=salary2"></script>
+    <script src="translations/fr.js?v=salary2"></script>
+    <script src="translations/es.js?v=salary2"></script>
+    <script src="translations/pt.js?v=salary2"></script>
+    <script src="translations/it.js?v=salary2"></script>
+    <script src="translations/el.js?v=salary2"></script>
+    <script src="translations/nl.js?v=salary2"></script>
+    <script src="translations/countries.js?v=salary2"></script>
     <script src="countries.generated.js?v=771b23a"></script>
     <script>
       if (typeof window.Framework7 !== 'function') {
@@ -858,6 +885,9 @@
         'lbl-estimateNote': 'estimateNoteTitle',
         'lbl-taxableBase': 'taxableBase',
         'lbl-grossLabel': 'grossLabel',
+        'lbl-gross-bar': 'grossLabel',
+        'lbl-employer-extra': 'employerContributions',
+        'salary-swipe-hint': 'swipeCountry',
         'lbl-netLabel': 'netLabel',
         'lbl-netLabel-breakdown': 'netLabel',
         'lbl-totalEmployer2': 'totalEmployer',
@@ -961,6 +991,10 @@
         return I18N[currentLang][COUNTRIES[country].nameKey];
       }
 
+      function getCountryFlag(country) {
+        return String.fromCodePoint(...country.toUpperCase().split('').map(letter => 127397 + letter.charCodeAt(0)));
+      }
+
       function getModeLabel(mode) {
         const t = I18N[currentLang];
         if (mode === 'net') return t.netTab;
@@ -975,7 +1009,7 @@
       }
 
       function syncSelectionLabels() {
-        countryCurrent.textContent = getCountryLabel(currentCountry);
+        countryCurrent.textContent = `${getCountryFlag(currentCountry)} ${getCountryLabel(currentCountry)}`;
         sourceModeCurrent.textContent = getModeLabel(lastEdited);
         inputPeriodCurrent.textContent = I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][inputPeriod]];
         document.querySelectorAll('.salary-unit').forEach(unit => {
@@ -1065,7 +1099,7 @@
           if (el && t[key]) el.textContent = t[key];
         });
         countrySelect.querySelectorAll('option').forEach(option => {
-          option.textContent = getCountryLabel(option.value);
+          option.textContent = `${getCountryFlag(option.value)} ${getCountryLabel(option.value)}`;
         });
         document.querySelectorAll('[data-translation]').forEach(el => {
           el.textContent = t[el.dataset.translation];
@@ -1178,6 +1212,16 @@
         // Tax breakdown percentages
         const gross = result.gross;
         const progress = $('salary-progress');
+        const employerExtra = Math.max(0, result.totalEmployerCost - gross);
+        const employerPercent = gross > 0 ? employerExtra / gross * 100 : 0;
+        const total = gross + employerExtra;
+        progress.style.flexBasis = `${gross > 0 ? gross / total * 100 : 100}%`;
+        $('employer-segment').style.flex = gross > 0 ? `0 0 ${employerExtra / total * 100}%` : '0 0 0%';
+        $('employer-extra').textContent = money(employerExtra);
+        $('bar-gross-pct').textContent = gross > 0 ? '100%' : '—';
+        $('bar-employer-pct').textContent = gross > 0
+          ? `+${round2(employerPercent).toLocaleString(currentLang, { maximumFractionDigits: 2 })}%`
+          : '—';
         progress.classList.toggle('is-empty', gross <= 0);
         if (gross > 0) {
           const netPct = Math.round((result.net / gross) * 100);
@@ -1311,30 +1355,33 @@
       });
 
       countrySelect.addEventListener('change', () => applyCountry(countrySelect.value));
-      const countrySelector = $('country-selector');
-      let countryTouchStart = null;
-      countrySelector.addEventListener('touchstart', event => {
-        countryTouchStart = event.touches.length === 1
-          ? { id: event.touches[0].identifier, x: event.touches[0].clientX, y: event.touches[0].clientY }
-          : null;
-      }, { passive: true });
-      countrySelector.addEventListener('touchend', event => {
-        if (!countryTouchStart || event.touches.length !== 0 || event.changedTouches.length !== 1 ||
-            event.changedTouches[0].identifier !== countryTouchStart.id) {
+      function bindCountrySwipe(element) {
+        let countryTouchStart = null;
+        element.addEventListener('touchstart', event => {
+          countryTouchStart = event.touches.length === 1
+            ? { id: event.touches[0].identifier, x: event.touches[0].clientX, y: event.touches[0].clientY }
+            : null;
+        }, { passive: true });
+        element.addEventListener('touchend', event => {
+          if (!countryTouchStart || event.touches.length !== 0 || event.changedTouches.length !== 1 ||
+              event.changedTouches[0].identifier !== countryTouchStart.id) {
+            countryTouchStart = null;
+            return;
+          }
+          const dx = event.changedTouches[0].clientX - countryTouchStart.x;
+          const dy = event.changedTouches[0].clientY - countryTouchStart.y;
           countryTouchStart = null;
-          return;
-        }
-        const dx = event.changedTouches[0].clientX - countryTouchStart.x;
-        const dy = event.changedTouches[0].clientY - countryTouchStart.y;
-        countryTouchStart = null;
-        if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          event.preventDefault();
-          const index = Math.max(0, Math.min(countrySelect.options.length - 1,
-            countrySelect.selectedIndex + (dx < 0 ? 1 : -1)));
-          if (index !== countrySelect.selectedIndex) applyCountry(countrySelect.options[index].value);
-        }
-      });
-      countrySelector.addEventListener('touchcancel', () => { countryTouchStart = null; }, { passive: true });
+          if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            event.preventDefault();
+            const index = Math.max(0, Math.min(countrySelect.options.length - 1,
+              countrySelect.selectedIndex + (dx < 0 ? 1 : -1)));
+            if (index !== countrySelect.selectedIndex) applyCountry(countrySelect.options[index].value);
+          }
+        });
+        element.addEventListener('touchcancel', () => { countryTouchStart = null; }, { passive: true });
+      }
+      bindCountrySwipe($('country-selector'));
+      document.querySelectorAll('.salary-field').forEach(bindCountrySwipe);
       langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
       inputPeriodSelect.addEventListener('change', () => {
         const nextInputPeriod = ['hourly', 'daily', 'monthly', 'yearly'].indexOf(inputPeriodSelect.value);

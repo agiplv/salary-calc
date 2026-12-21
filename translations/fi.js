@@ -1,5 +1,7 @@
 I18N.fi = {
   ...I18N.en,
+  "employerContributions": "Työnantajan maksut",
+  "swipeCountry": "↔ Vaihda maata pyyhkäisemällä palkkaa",
   "title": "Palkkalaskuri",
   "estimateNoteTitle": "Laskelmaa koskeva huomautus (2026)",
   "inputModeSection": "Palkan syöttö",

@@ -1,5 +1,7 @@
 I18N.nl = {
   ...I18N.en,
+  employerContributions: "Werkgeversbijdragen",
+  swipeCountry: "↔ Veeg over het salaris om van land te wisselen",
   title: "Salariscalculator",
   estimateNoteTitle: "Toelichting op de berekening (2026)",
   inputModeSection: "Salarisinvoer",

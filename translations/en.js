@@ -1,6 +1,8 @@
 const I18N = {};
 
 I18N.en = {
+  "employerContributions": "Employer contributions",
+  "swipeCountry": "↔ Swipe salary to change country",
   "title": "Salary Calculator",
   "estimateNoteTitle": "Calculation note (2026)",
   "inputModeSection": "Salary Input",

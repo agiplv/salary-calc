@@ -1,5 +1,7 @@
 I18N.de = {
   ...I18N.en,
+  employerContributions: "Arbeitgeberbeiträge",
+  swipeCountry: "↔ Über das Gehalt wischen, um das Land zu wechseln",
   title: "Gehaltsrechner",
   estimateNoteTitle: "Hinweis zur Berechnung (2026)",
   inputModeSection: "Gehaltsangabe",
