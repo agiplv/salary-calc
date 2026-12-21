@@ -29,12 +29,14 @@ need country-specific edits. Run `node --test` to check the bundle and
 calculations.
 
 Salary inputs can be entered as hourly, daily, monthly (default), or yearly
-rates. The quick amount chips show example amounts in the selected currency,
+rates. Open the calculator's context pill to choose the country, input mode,
+and input period. The quick amount chips show example amounts in the selected currency,
 converted from monthly to the selected input period; they apply to the current input mode.
 Tax calculations are normalized to monthly amounts. The results tabs
 display hourly, daily, monthly (default), or yearly estimates; swipe across the
-results to change tabs. Swipe left or right on the country selector to move to
-the next or previous country.
+results to change tabs. In the context sheet, swipe left or right on the country
+selector to move to the next or previous country. The detailed breakdown and
+country estimate notes open in sheets.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
