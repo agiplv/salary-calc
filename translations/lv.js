@@ -14,6 +14,7 @@ I18N.lv = {
   "openCalculation": "Ielādēt kalkulatorā", "openComparison": "Atvērt salīdzinājumā",
   "savedActions": "Saglabātā vienuma darbības", "copySummary": "Kopēt kopsavilkumu",
   "copyError": "Neizdevās nokopēt kopsavilkumu.", "cancel": "Atcelt",
+  "noQuickAdjustments": "Šai valstij nav ātro pielāgojumu.",
   "deleteScenario": "Dzēst", "scenarioName": "Nosaukums",
   "storageError": "Neizdevās nolasīt vai saglabāt datus. Pārbaudiet pārlūka krātuvi.",
   "enterAmount": "Ievadiet algu, kas lielāka par nulli.", "scenarioSaved": "Saglabāts šajā ierīcē.",
