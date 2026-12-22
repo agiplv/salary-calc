@@ -50,11 +50,13 @@ exchange rates are applied. Comparisons use the current tax settings and the
 calculator's tax-book and dependent selections where applicable. Use “Use
 calculator inputs” to copy the current salary into a comparison.
 
-Save calculations and comparisons on the device, then open, rename, or delete
-them from Saved. Saved items include their tax settings and adjustments; opening
+Save calculations and comparisons on the device, then open them from Saved or
+use their three-dot menu to open, rename, copy a summary, or delete them.
+Saved items include their tax settings and adjustments; opening
 one restores those settings in the calculator, replacing the current settings
-for the saved countries. Storage is local to the browser and may be cleared with
-its site data. Results remain estimates, not official payroll calculations.
+for the saved countries. Copied summaries use those saved settings without
+changing the current settings. Storage is local to the browser and may be
+cleared with its site data. Results remain estimates, not official payroll calculations.
 
 Lithuania's defaults reflect 2026 payroll parameters: 19.5% employee social
 insurance, 1.77% employer contributions, 20%/25%/32% income-tax bands, and the

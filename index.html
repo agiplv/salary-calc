@@ -304,13 +304,47 @@
       .saved-card-meta { color: var(--salary-muted); font-size: 13px; overflow-wrap: anywhere; }
       .saved-card-countries { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
       .saved-card-countries .chip { margin: 0; }
-      .saved-card-actions { display: flex; justify-content: space-around; gap: 8px; }
-      .saved-card-actions > * { min-width: 0; white-space: normal; text-align: center; }
-      .saved-card-actions .button { width: auto; min-height: 40px; padding: 0 12px; font-size: 13px; flex: 0 1 auto; }
+      .scenario-card { position: relative; }
+      .saved-card-open {
+        display: block; width: 100%; padding: 16px; border: 0; background: transparent;
+        color: inherit; text-align: left; cursor: pointer; font: inherit;
+      }
+      .saved-card-open:focus-visible, .saved-card-menu:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -2px; }
+      .saved-card-title { display: block; padding-right: 44px; overflow-wrap: anywhere; }
+      .saved-card-net { display: block; margin-top: 12px; }
+      .saved-card-meta { margin-top: 5px; }
+      .saved-card-menu {
+        position: absolute; top: 10px; right: 12px; width: 36px; height: 36px;
+        border: 0; border-radius: 50%; background: var(--salary-pill-bg);
+        color: var(--salary-muted); cursor: pointer; font-size: 22px; line-height: 1;
+      }
+      .saved-actions-sheet.sheet-modal { background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+      .saved-actions-sheet .sheet-modal-inner { padding: 0 12px calc(14px + var(--f7-safe-area-bottom)); gap: 8px; }
+      .saved-actions-group, .saved-actions-cancel {
+        overflow: hidden; border: 1px solid var(--salary-card-border); border-radius: 22px;
+        background: var(--salary-glass); backdrop-filter: blur(36px) saturate(180%);
+        -webkit-backdrop-filter: blur(36px) saturate(180%);
+      }
+      .saved-actions-heading { padding: 12px 16px; text-align: center; }
+      .saved-actions-heading strong, .saved-actions-heading span { display: block; overflow-wrap: anywhere; }
+      .saved-actions-heading strong { font-size: 13px; }
+      .saved-actions-heading span { color: var(--salary-muted); font-size: 12px; }
+      .saved-actions-sheet button {
+        display: block; width: 100%; min-height: 48px; padding: 12px 16px;
+        border: 0; background: transparent; color: var(--f7-text-color);
+        font: inherit; font-size: 16px; cursor: pointer;
+      }
+      .saved-actions-group button { border-top: 1px solid var(--salary-card-border); }
+      .saved-actions-sheet .saved-actions-primary, .saved-actions-sheet .saved-actions-cancel { color: var(--f7-theme-color); font-weight: 600; }
+      .saved-actions-sheet .saved-actions-cancel { background: var(--salary-glass); border: 1px solid var(--salary-card-border); }
+      .saved-actions-sheet .saved-actions-delete { color: var(--f7-color-red); }
+      .saved-rename-sheet .button { margin-top: 16px; }
       .scenario-message { color: var(--salary-muted); font-size: 13px; }
       .saved-segments { margin: 12px 0; }
       .compare-base-pill { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; margin: 2px 0 10px; padding: 0 20px; border: 1px solid var(--salary-card-border); border-radius: 999px; background: var(--salary-glass); color: var(--f7-text-color); font-size: 16px; font-weight: 700; }
       .compare-card { margin: 10px 0; }
+      .compare-card[role="button"] { cursor: pointer; }
+      .compare-card[role="button"]:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
       .compare-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
       .compare-country-name { display: grid; grid-template-columns: 28px max-content; align-items: center; column-gap: 10px; min-width: 0; font-size: 24px; font-weight: 700; }
       .compare-country-name .flag { font-size: 23px; }
@@ -322,13 +356,6 @@
       .compare-card .ratio-net { background: #0a84ff; }
       .compare-card .ratio-tax { background: #ff6961; }
       .compare-card-foot { display: flex; justify-content: space-between; gap: 12px; color: var(--salary-muted); font-size: 15px; }
-      .compare-country-sheet { max-height: 84%; }
-      .compare-country-sheet .sheet-modal-inner { max-height: 84vh; }
-      .compare-country-sheet .sheet-content { padding: 0 0 calc(18px + var(--f7-safe-area-bottom)); }
-      .compare-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 4px 12px; }
-      .compare-picker-header strong { font-size: 24px; letter-spacing: -.03em; }
-      .compare-picker-header span { color: var(--salary-muted); font-size: 13px; }
-      .compare-picker-header a { color: #0a84ff; font-weight: 700; }
       .calculator-header .save-button { width: 40px; flex-shrink: 0; font-size: 20px; }
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
@@ -346,19 +373,85 @@
         content: ""; display: block; width: 36px; height: 5px; margin: 10px auto 0;
         border-radius: 999px; background: var(--salary-muted); opacity: .5;
       }
-      .ios .salary-sheet .toolbar { position: relative; top: auto; flex-shrink: 0; background: var(--salary-glass); }
-      .salary-sheet .sheet-content { flex: 0 1 auto; height: auto; min-height: 0; overflow-y: auto; padding: 0 0 var(--f7-safe-area-bottom); }
-      .salary-sheet .list { margin-top: 16px; }
-      .salary-sheet .list ul { border-radius: 20px; }
-      #breakdown-content .list { margin-bottom: 24px; }
+      .salary-sheet .sheet-header {
+        display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
+        gap: 16px; min-height: 48px; padding: 0 20px 12px;
+        border-bottom: 1px solid var(--salary-card-border);
+      }
+      .salary-sheet .sheet-heading { min-width: 0; }
+      .salary-sheet .sheet-heading strong { display: block; font-size: 17px; line-height: 1.25; }
+      .salary-sheet .sheet-heading span { display: block; color: var(--salary-muted); font-size: 12px; }
+      .salary-sheet .sheet-close { flex-shrink: 0; color: var(--f7-theme-color); font-size: 14px; font-weight: 600; }
+      .salary-sheet .sheet-content {
+        flex: 0 1 auto; height: auto; min-height: 0; overflow-y: auto;
+        padding: 12px 16px calc(24px + var(--f7-safe-area-bottom));
+      }
+      .salary-sheet .sheet-content .list { margin: 0; }
+      .salary-sheet .sheet-content .list ul {
+        margin: 0; border: 1px solid var(--salary-card-border); border-radius: 20px; overflow: hidden;
+        background: var(--salary-surface);
+      }
+      .salary-sheet .sheet-content .block-title { margin: 20px 0 8px; color: var(--salary-muted); font-size: 12px; }
+      .salary-sheet .sheet-content .segmented { gap: 8px; margin: 0; background: transparent; }
+      .salary-sheet .sheet-content .segmented .button {
+        min-width: 0; min-height: 40px; height: auto; padding: 8px 4px;
+        border: 1px solid transparent; border-radius: 14px; background: var(--salary-pill-bg);
+        color: var(--salary-muted); font-size: 13px; font-weight: 600; line-height: 1.2;
+        white-space: normal;
+      }
+      .salary-sheet .sheet-content .segmented .button.button-active {
+        background: var(--salary-pill-active); border-color: var(--f7-theme-color); color: var(--f7-theme-color);
+      }
       #breakdown-content .item-title { white-space: normal; color: var(--salary-muted); }
       #breakdown-content .item-after { flex-shrink: 0; max-width: none; color: var(--f7-text-color); font-weight: 600; }
+      /* Keep the input centered above the result stack, while allowing short screens to scroll. */
+      #tab-calculator.tab-active { display: flex; flex-direction: column; }
+      #tab-calculator > .calculator-header { flex: 0 0 auto; }
+      #tab-calculator > .salary-inputs-list {
+        display: flex; flex: 1 0 180px; flex-direction: column; justify-content: center;
+        margin-top: 0; margin-bottom: 12px;
+      }
+      #tab-calculator > .period-results { flex: 0 0 auto; }
+      #tab-calculator > #adjustments-section { flex: 0 0 auto; margin-top: 12px; }
+      #breakdown-section { margin-bottom: 0; }
+      .salary-presets { justify-content: center; }
+      .salary-inputs-list .salary-field input { caret-color: #0a84ff; }
+      .calculator-header .save-button { color: #0a84ff; }
+      .calculator-header .save-button svg { display: block; }
+      .period-toolbar .toolbar-pane {
+        padding: 3px; background: var(--salary-pill-bg); border: 1px solid var(--salary-card-border);
+        box-shadow: none;
+      }
+      .period-toolbar .tab-link { min-height: 36px; border-radius: 999px; }
+      .salary-summary-label { font-size: 13px; }
+      .salary-summary-net { font-size: clamp(30px, 9vw, 36px); }
+      .salary-bar-labels { margin-top: 16px; }
+      .salary-summary-details .item-after { font-size: 18px; }
+      .scenario-header { min-height: 48px; }
+      .scenario-header h1, #saved-heading, .settings-heading { font-size: 26px; }
+      .scenario-add-button { height: 38px !important; min-width: 0 !important; padding: 0 12px !important; }
+      .compare-base-pill { min-height: 44px; padding: 0 16px; font-size: 14px; }
+      .compare-card, .scenario-card { border-radius: 22px; background: var(--salary-surface); border-color: var(--salary-card-border); box-shadow: none; }
+      .compare-card .card-content-padding { padding: 16px; }
+      .compare-country-name { grid-template-columns: 24px minmax(0, 1fr); font-size: 16px; }
+      .compare-country-name .flag { font-size: 22px; }
+      .compare-net { min-width: 0; }
+      .compare-net strong { color: var(--f7-text-color); font-size: 20px; }
+      .compare-net span, .compare-card-foot { font-size: 12px; }
+      .compare-card .ratio-track { height: 7px; margin: 12px 0 8px; }
+      .compare-card .ratio-net, .compare-card .ratio-tax { border-radius: 999px; }
+      .saved-card-title { font-size: 16px; }
+      .saved-segments { border-radius: 999px; }
+      .salary-sheet { border-top: 1px solid var(--salary-card-border); }
       @media (min-width: 500px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
-        body { display: flex; align-items: center; justify-content: center; }
+        body {
+          display: flex; align-items: center; justify-content: center;
+          background: radial-gradient(circle at 50% 0%, rgba(10,132,255,.14), transparent 55%), var(--salary-outer);
+        }
         #app {
-          position: relative; width: min(430px, calc(100vw - 40px)); height: min(852px, calc(100vh - 40px));
-          overflow: hidden; border: 1px solid var(--salary-card-border); border-radius: 40px;
-          box-shadow: 0 28px 80px rgba(0,0,0,.28);
+          position: relative; width: min(430px, calc(100vw - 40px)); height: min(868px, calc(100vh - 40px));
+          overflow: hidden; border: 1px solid var(--salary-card-border); border-radius: 50px;
+          box-shadow: 0 28px 80px rgba(0,0,0,.28), 0 0 0 8px var(--salary-surface);
         }
         .salary-sheet .sheet-modal-inner { max-height: min(698px, calc((100vh - 40px) * .82)); }
       }
@@ -418,7 +511,7 @@
                   <a href="#" class="button sheet-open context-button" data-sheet=".context-sheet">
                     <span id="context-summary"></span><span aria-hidden="true">⌄</span>
                   </a>
-                  <button type="button" class="button save-button" id="save-calculation">☆</button>
+                  <button type="button" class="button save-button" id="save-calculation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
                   <a href="#" class="button sheet-open info-button" data-sheet=".info-sheet" id="info-button">ⓘ</a>
                 </div>
                 <div class="list list-strong list-dividers inset salary-inputs-list">
@@ -513,10 +606,10 @@
                   </li>
                   <li class="salary-swipe-hint" id="salary-swipe-hint">↔ Swipe salary to change country</li>
                   <li class="salary-presets" role="group" aria-labelledby="lbl-inputModeSection">
-                    <button type="button" class="chip" data-monthly="1500" aria-pressed="false"></button>
                     <button type="button" class="chip" data-monthly="2000" aria-pressed="false"></button>
                     <button type="button" class="chip" data-monthly="3000" aria-pressed="false"></button>
-                    <button type="button" class="chip" data-monthly="5000" aria-pressed="false"></button>
+                    <button type="button" class="chip" data-monthly="4000" aria-pressed="false"></button>
+                    <button type="button" class="chip" data-monthly="6000" aria-pressed="false"></button>
                   </li>
                 </ul>
               </div>
@@ -637,7 +730,7 @@
               <div class="list accordion-list list-strong list-dividers inset" id="breakdown-section">
                   <ul>
                     <li>
-                      <a href="#" class="item-content item-link sheet-open" data-sheet=".breakdown-sheet" aria-controls="breakdown-content">
+                      <a href="#" class="item-content item-link sheet-open breakdown-sheet-trigger" data-sheet=".breakdown-sheet" aria-controls="breakdown-content">
                         <div class="item-media text-color-blue" aria-hidden="true">
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
                         </div>
@@ -793,10 +886,10 @@
           <div class="sheet-modal salary-sheet context-sheet" data-backdrop="true" data-swipe-to-close="true">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
-              <div class="toolbar"><div class="toolbar-inner">
-                <strong id="context-title">Salary Input</strong>
-                <a href="#" class="link sheet-close" aria-label="Close">✕</a>
-              </div></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="context-title">Salary Input</strong></div>
+                <a href="#" class="link sheet-close">Done</a>
+              </div>
               <div class="page-content sheet-content">
                 <div class="list list-strong list-dividers inset"><ul id="context-options"></ul></div>
               </div>
@@ -805,21 +898,21 @@
           <div class="sheet-modal salary-sheet breakdown-sheet" data-backdrop="true" data-swipe-to-close="true">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
-              <div class="toolbar"><div class="toolbar-inner">
-                <strong id="breakdown-title">Detailed Breakdown</strong>
-                <a href="#" class="link sheet-close" aria-label="Close">✕</a>
-              </div></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="breakdown-title">Detailed Breakdown</strong><span id="breakdown-subtitle"></span></div>
+                <a href="#" class="link sheet-close">Done</a>
+              </div>
               <div class="page-content sheet-content" id="breakdown-sheet-content"></div>
             </div>
           </div>
           <div class="sheet-modal salary-sheet compare-country-sheet" data-backdrop="true" data-swipe-to-close="true" id="compare-country-sheet">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="compare-picker-title"></strong><span id="compare-picker-count"></span></div>
+                <a href="#" class="link sheet-close" id="compare-picker-done"></a>
+              </div>
               <div class="page-content sheet-content">
-                <div class="compare-picker-header">
-                  <div><strong id="compare-picker-title"></strong><br><span id="compare-picker-count"></span></div>
-                  <a href="#" class="link sheet-close" id="compare-picker-done"></a>
-                </div>
                 <div class="list list-strong list-dividers inset compare-country-list" id="compare-country-list"></div>
               </div>
             </div>
@@ -827,10 +920,10 @@
           <div class="sheet-modal salary-sheet compare-base-sheet" data-backdrop="true" data-swipe-to-close="true" id="compare-base-sheet">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
-              <div class="toolbar"><div class="toolbar-inner">
-                <strong id="compare-base-title"></strong>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="compare-base-title"></strong></div>
                 <a href="#" class="link sheet-close" id="compare-base-done"></a>
-              </div></div>
+              </div>
               <div class="page-content sheet-content">
                 <div class="list list-strong list-dividers inset">
                   <ul>
@@ -852,20 +945,49 @@
           <div class="sheet-modal salary-sheet info-sheet" data-backdrop="true" data-swipe-to-close="true">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
-              <div class="toolbar"><div class="toolbar-inner">
-                <strong id="info-title">Calculation note</strong>
-                <a href="#" class="link sheet-close" aria-label="Close">✕</a>
-              </div></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="info-title">Calculation note</strong></div>
+                <a href="#" class="link sheet-close">Done</a>
+              </div>
               <div class="page-content sheet-content" id="info-sheet-content"></div>
+            </div>
+          </div>
+          <div class="sheet-modal salary-sheet saved-actions-sheet" data-backdrop="true" data-swipe-to-close="true">
+            <div class="sheet-modal-inner">
+              <div class="saved-actions-group">
+                <div class="saved-actions-heading"><strong id="saved-action-title"></strong><span id="saved-action-subtitle"></span></div>
+                <button type="button" class="saved-actions-primary" id="saved-action-open"></button>
+                <button type="button" id="saved-action-rename"></button>
+                <button type="button" id="saved-action-copy"></button>
+                <button type="button" class="saved-actions-delete" id="saved-action-delete"></button>
+              </div>
+              <button type="button" class="saved-actions-cancel sheet-close" id="saved-action-cancel"></button>
+            </div>
+          </div>
+          <div class="sheet-modal salary-sheet saved-rename-sheet" data-backdrop="true" data-swipe-to-close="true">
+            <div class="sheet-modal-inner">
+              <div class="sheet-swipe-handle" aria-hidden="true"></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="saved-rename-title"></strong></div>
+                <a href="#" class="link sheet-close" id="saved-rename-cancel"></a>
+              </div>
+              <div class="page-content sheet-content">
+                <div class="list list-strong inset"><ul><li class="item-content item-input item-input-outline">
+                  <div class="item-inner"><label class="item-title item-label" for="saved-rename-input" id="saved-rename-label"></label>
+                    <div class="item-input-wrap"><input id="saved-rename-input" type="text"></div>
+                  </div>
+                </li></ul></div>
+                <button type="button" class="button button-fill" id="saved-rename-save"></button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary6"></script>
-    <script src="translations/lv.js?v=salary6"></script>
-    <script src="translations/ru.js?v=salary6"></script>
+    <script src="translations/en.js?v=salary7"></script>
+    <script src="translations/lv.js?v=salary7"></script>
+    <script src="translations/ru.js?v=salary7"></script>
     <script src="translations/fi.js?v=salary6"></script>
     <script src="translations/sv.js?v=salary6"></script>
     <script src="translations/no.js?v=salary6"></script>
@@ -897,6 +1019,7 @@
         select.dataset.openIn = 'popup';
         contextOptions.appendChild(select.parentElement);
       });
+      document.getElementById('period-results').after(document.getElementById('adjustments-section'));
       document.getElementById('breakdown-sheet-content').appendChild(document.getElementById('breakdown-content'));
       document.getElementById('info-sheet-content').appendChild(document.getElementById('country-estimate-note'));
 
@@ -1036,6 +1159,7 @@
       let isInternalUpdate = false;
       let currentPeriod = 2;
       let inputPeriod = 2;
+      let currentResult = null;
 
       // ── Helpers ───────────────────────────────────────────────────────────────
       function parseAmount(value) {
@@ -1218,6 +1342,7 @@
         $('context-title').textContent = t.inputModeSection;
         $('breakdown-title').textContent = t.breakdown;
         $('info-title').textContent = t.estimateNoteTitle;
+        document.querySelectorAll('.salary-sheet .sheet-close').forEach(button => { button.textContent = t.done; });
         $('info-button').setAttribute('aria-label', t.estimateNoteTitle);
         Object.entries(LABEL_MAP).forEach(([id, key]) => {
           const el = $(id);
@@ -1323,6 +1448,7 @@
 
       // ── Render ────────────────────────────────────────────────────────────────
       function render(result) {
+        currentResult = result;
         $('hero-gross').textContent = money(result.gross);
         $('hero-net').textContent = money(result.net);
         $('hero-total').textContent = money(result.totalEmployerCost);
@@ -1702,18 +1828,31 @@
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
       }
 
+      function prepareBreakdownSheet(code, result, period) {
+        const t = I18N[currentLang];
+        const country = COUNTRIES[code];
+        $('breakdown-title').textContent = t.breakdown;
+        $('breakdown-subtitle').textContent =
+          `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`;
+        $('r-taxable-base').textContent = scenarioMoney(result.taxableBase ?? 0, code, period);
+        $('r-gross').textContent = scenarioMoney(result.gross ?? 0, code, period);
+        $('r-net').textContent = scenarioMoney(result.net ?? 0, code, period);
+        $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost ?? 0, code, period);
+        document.querySelectorAll('#breakdown-content [data-country]').forEach(row => {
+          const visible = row.dataset.country === code;
+          row.classList.toggle('display-none', !visible);
+          if (visible) {
+            const item = country.breakdown.find(entry => entry.output === row.querySelector('.item-after'));
+            if (item) item.output.textContent = scenarioMoney(result[item.value] ?? 0, code, period);
+          }
+        });
+      }
+
       function scenarioElement(tag, text, className) {
         const element = document.createElement(tag);
         if (text !== undefined) element.textContent = text;
         if (className) element.className = className;
         return element;
-      }
-
-      function scenarioButton(text, handler) {
-        const button = scenarioElement('button', text, 'button');
-        button.type = 'button';
-        button.addEventListener('click', handler);
-        return button;
       }
 
       function savedResultForCalculation(item) {
@@ -1733,6 +1872,49 @@
         } finally {
           comparison = previous;
         }
+      }
+
+      function withSavedSettings(item, callback) {
+        const codes = item.type === 'calculation' ? [item.country] : item.countries;
+        const previous = snapshotSettings(codes);
+        try {
+          restoreSettings(item.settings);
+          return callback();
+        } finally {
+          restoreSettings(previous);
+        }
+      }
+
+      function savedSummary(item) {
+        const t = I18N[currentLang];
+        const periodLabel = t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]];
+        const lines = [
+          item.title,
+          `${item.amount.toLocaleString(currentLang)} ${COUNTRIES[item.type === 'calculation' ? item.country : item.countries[0]].currency} · ${getModeLabel(item.mode)} · ${periodLabel}`,
+        ];
+        return withSavedSettings(item, () => {
+          if (item.type === 'calculation') {
+            const result = savedResultForCalculation(item);
+            const period = item.outputPeriod ?? item.period;
+            lines.push(`${getCountryFlag(item.country)} ${getCountryLabel(item.country)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`,
+              `${t.summaryGross}: ${scenarioMoney(result.gross, item.country, period)}`,
+              `${t.netLabel}: ${scenarioMoney(result.net, item.country, period)}`,
+              `${t.totalEmployer}: ${scenarioMoney(result.totalEmployerCost, item.country, period)}`);
+          } else {
+            const previous = comparison;
+            try {
+              comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: item.countries };
+              item.countries.map(code => ({ code, result: calculateComparison(code) }))
+                .sort((a, b) => b.result.net - a.result.net)
+                .forEach(({ code, result }) => lines.push(
+                  `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t.netLabel}: ${scenarioMoney(result.net, code, item.period)}`,
+                ));
+            } finally {
+              comparison = previous;
+            }
+          }
+          return lines.join('\n');
+        });
       }
 
       function saveDate() {
@@ -1780,6 +1962,20 @@
         const topNet = ranked[0]?.result.net || 0;
         ranked.forEach(({ code, result }) => {
             const card = scenarioElement('div', undefined, 'card card-outline compare-card');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', `${getCountryLabel(code)} · ${t.breakdown}`);
+            const openBreakdown = () => {
+              prepareBreakdownSheet(code, result, comparison.period);
+              app.sheet.open('.breakdown-sheet');
+            };
+            card.addEventListener('click', openBreakdown);
+            card.addEventListener('keydown', event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openBreakdown();
+              }
+            });
             const content = scenarioElement('div', undefined, 'card-content card-content-padding');
             const netPct = result.gross > 0 ? Math.round(result.net / result.gross * 100) : 0;
             const taxPct = Math.max(0, 100 - netPct);
@@ -1873,6 +2069,39 @@
         });
       }
 
+      function loadSavedScenario(item) {
+        restoreSettings(item.settings);
+        if (item.type === 'calculation') {
+          inputPeriod = item.period;
+          inputPeriodSelect.value = periods[inputPeriod];
+          activateSalaryInput(item.mode);
+          setInputValue(getInputByMode(item.mode), String(item.amount));
+          applyCountry(item.country);
+          selectPeriod(item.outputPeriod);
+          app.tab.show('#tab-calculator');
+        } else {
+          comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency };
+          recalc();
+          renderScenarioUI();
+          app.tab.show('#tab-compare');
+        }
+      }
+
+      let selectedSavedScenario = null;
+      function openSavedActions(item) {
+        selectedSavedScenario = item;
+        const t = I18N[currentLang];
+        const code = item.type === 'calculation' ? item.country : item.leader || item.countries[0];
+        $('saved-action-title').textContent = item.title;
+        $('saved-action-subtitle').textContent = `${getCountryFlag(code)} ${getCountryLabel(code)}${item.savedNet === undefined ? '' : ` · ${scenarioMoney(item.savedNet, code, item.type === 'calculation' ? item.outputPeriod : item.period)}`}`;
+        $('saved-action-open').textContent = item.type === 'calculation' ? t.openCalculation : t.openComparison;
+        $('saved-action-rename').textContent = t.renameScenario;
+        $('saved-action-copy').textContent = t.copySummary;
+        $('saved-action-delete').textContent = t.deleteScenario;
+        $('saved-action-cancel').textContent = t.cancel;
+        app.sheet.open('.saved-actions-sheet');
+      }
+
       function renderSavedScenarios() {
         const t = I18N[currentLang];
         const container = $('saved-results');
@@ -1883,11 +2112,17 @@
           return;
         }
         visible.forEach(item => {
-          const index = savedScenarios.indexOf(item);
           const codes = item.type === 'calculation' ? [item.country] : item.countries;
           const currency = COUNTRIES[codes[0]].currency;
           const card = scenarioElement('div', undefined, 'card card-outline scenario-card');
-          const header = scenarioElement('div', undefined, 'card-header');
+          const open = scenarioElement('button', undefined, 'saved-card-open');
+          open.type = 'button';
+          open.addEventListener('click', () => loadSavedScenario(item));
+          const menu = scenarioElement('button', '⋯', 'saved-card-menu');
+          menu.type = 'button';
+          menu.setAttribute('aria-label', `${t.savedActions}: ${item.title}`);
+          menu.setAttribute('aria-haspopup', 'dialog');
+          menu.addEventListener('click', () => openSavedActions(item));
           const title = scenarioElement('strong', item.title, 'saved-card-title');
           let net;
           let result;
@@ -1898,8 +2133,7 @@
             const leader = savedNetForComparison(item);
             net = item.savedNet ?? leader?.net;
           }
-          header.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, codes[0], item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
-          const content = scenarioElement('div', undefined, 'card-content card-content-padding');
+          open.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, codes[0], item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
           const metadata = scenarioElement('div', undefined, 'saved-card-meta');
           if (item.type === 'calculation') {
             const grossForCard = item.savedGross ?? result.gross;
@@ -1910,66 +2144,15 @@
             const leader = item.leader || savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
             metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.date ? ` · ${item.date}` : ''}${leader ? ` · ${getCountryFlag(leader)} ${t.leader}` : ''}`;
           }
-          content.append(metadata);
+          open.append(metadata);
           const badges = scenarioElement('div', undefined, 'saved-card-countries');
           codes.forEach(code => {
             const chip = scenarioElement('div', undefined, 'chip');
             chip.append(scenarioElement('div', getCountryFlag(code), 'chip-media'), scenarioElement('div', code.toUpperCase(), 'chip-label'));
             badges.appendChild(chip);
           });
-          if (item.type === 'comparison') content.appendChild(badges);
-          const actions = scenarioElement('div', undefined, 'card-footer saved-card-actions');
-          actions.append(
-            scenarioButton(item.type === 'calculation' ? t.openScenario : t.openScenario, () => {
-              restoreSettings(item.settings);
-              if (item.type === 'calculation') {
-                inputPeriod = item.period;
-                inputPeriodSelect.value = periods[inputPeriod];
-                activateSalaryInput(item.mode);
-                setInputValue(getInputByMode(item.mode), String(item.amount));
-                applyCountry(item.country);
-                selectPeriod(item.outputPeriod);
-                app.tab.show('#tab-calculator');
-              } else {
-                comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency };
-                recalc();
-                renderScenarioUI();
-                app.tab.show('#tab-compare');
-              }
-            }),
-          );
-          const copyButton = scenarioElement('button', t.copy, 'button button-fill');
-          copyButton.type = 'button';
-          copyButton.addEventListener('click', () => {
-            const text = `${item.title}\n${item.amount} ${COUNTRIES[codes[0]].currency} · ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}`;
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
-            else {
-              const textarea = document.createElement('textarea');
-              textarea.value = text;
-              document.body.appendChild(textarea);
-              textarea.select();
-              document.execCommand('copy');
-              textarea.remove();
-            }
-            app.toast.create({ text: t.copied || 'Copied', closeTimeout: 1800 }).open();
-          });
-          actions.append(copyButton);
-          if (item.type === 'calculation') actions.append(
-            scenarioButton(t.renameScenario, () => {
-              app.dialog.prompt(t.scenarioName, t.renameScenario, title => {
-                if (!title.trim()) return;
-                if (persistScenarios(savedScenarios.map((entry, i) => i === index ? { ...entry, title: title.trim() } : entry))) renderSavedScenarios();
-              }, undefined, item.title);
-            })
-          );
-          const deleteButton = scenarioButton(t.deleteScenario, () => app.dialog.confirm(
-            t.deleteConfirmation, t.deleteScenario, () => {
-              if (persistScenarios(savedScenarios.filter((entry, i) => i !== index))) renderSavedScenarios();
-            },
-          ));
-          deleteButton.classList.add('color-red');
-          actions.append(deleteButton);
-          card.append(header, content, actions);
+          if (item.type === 'comparison') open.appendChild(badges);
+          card.append(open, menu);
           container.appendChild(card);
         });
       }
@@ -2004,6 +2187,72 @@
         }
       }
 
+      $('saved-action-open').addEventListener('click', () => {
+        const item = selectedSavedScenario;
+        app.sheet.close('.saved-actions-sheet');
+        if (item) loadSavedScenario(item);
+      });
+      $('saved-action-rename').addEventListener('click', () => {
+        const item = selectedSavedScenario;
+        if (!item) return;
+        const t = I18N[currentLang];
+        $('saved-rename-title').textContent = t.renameScenario;
+        $('saved-rename-label').textContent = t.scenarioName;
+        $('saved-rename-cancel').textContent = t.cancel;
+        $('saved-rename-save').textContent = t.saveScenario;
+        $('saved-rename-input').value = item.title;
+        document.querySelector('.saved-actions-sheet').addEventListener('sheet:closed', () => {
+          app.sheet.open('.saved-rename-sheet');
+        }, { once: true });
+        app.sheet.close('.saved-actions-sheet');
+      });
+      $('saved-rename-save').addEventListener('click', () => {
+        const title = $('saved-rename-input').value.trim();
+        if (!title) {
+          $('saved-rename-input').focus();
+          return;
+        }
+        if (selectedSavedScenario && savedScenarios.includes(selectedSavedScenario) &&
+            persistScenarios(savedScenarios.map(item => item === selectedSavedScenario ? { ...item, title } : item))) {
+          app.sheet.close('.saved-rename-sheet');
+          renderSavedScenarios();
+        }
+      });
+      $('saved-action-copy').addEventListener('click', async () => {
+        if (!selectedSavedScenario) return;
+        const t = I18N[currentLang];
+        try {
+          const text = savedSummary(selectedSavedScenario);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            try {
+              textarea.select();
+              if (!document.execCommand('copy')) throw new Error('Copy command failed');
+            } finally {
+              textarea.remove();
+            }
+          }
+          app.sheet.close('.saved-actions-sheet');
+          app.toast.create({ text: t.copied, closeTimeout: 1800 }).open();
+        } catch (error) {
+          console.error('Unable to copy saved summary:', error);
+          alert(t.copyError);
+        }
+      });
+      $('saved-action-delete').addEventListener('click', () => {
+        const item = selectedSavedScenario;
+        if (!item) return;
+        const t = I18N[currentLang];
+        app.sheet.close('.saved-actions-sheet');
+        app.dialog.confirm(t.deleteConfirmation, t.deleteScenario, () => {
+          if (persistScenarios(savedScenarios.filter(entry => entry !== item))) renderSavedScenarios();
+        });
+      });
+
       $('open-country-picker').addEventListener('click', () => {
         if (!comparison) useCalculatorForComparison();
         renderComparePicker();
@@ -2014,6 +2263,9 @@
         $('compare-base-amount').value = comparison.amount || '';
         renderCompareBaseSheet();
         app.sheet.open('.compare-base-sheet');
+      });
+      document.querySelector('.breakdown-sheet-trigger').addEventListener('click', () => {
+        if (currentResult) prepareBreakdownSheet(currentCountry, currentResult, currentPeriod);
       });
       $('compare-base-amount').addEventListener('input', event => {
         const amount = Number(event.target.value);
