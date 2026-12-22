@@ -5,7 +5,9 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const languages = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt', 'de', 'fr', 'es', 'pt', 'it', 'el', 'nl'];
+const languages = ['en', 'lv', 'ru', 'fi', 'sv', 'no', 'lt', 'de', 'fr', 'es', 'pt', 'it', 'el', 'nl',
+  'et', 'da', 'pl', 'cs', 'hu', 'ro', 'bg', 'hr', 'sk', 'sl', 'ga', 'mt',
+  'is', 'uk', 'sr', 'sq', 'mk', 'bs', 'tr'];
 const context = vm.createContext({});
 for (const language of languages) {
   const source = fs.readFileSync(path.join(root, 'translations', `${language}.js`), 'utf8');
@@ -71,10 +73,14 @@ test('country quick option labels use translation keys', () => {
 
 test('new country and language options are registered', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  for (const country of ['de', 'fr', 'es', 'pt', 'it', 'gr', 'nl', 'be']) {
+  for (const country of ['de', 'fr', 'es', 'pt', 'it', 'gr', 'nl', 'be',
+    'at', 'bg', 'hr', 'cy', 'cz', 'dk', 'hu', 'ie', 'lu', 'mt', 'pl', 'ro', 'sk', 'si',
+    'gb', 'ch', 'is', 'al', 'ba', 'by', 'li', 'md', 'mc', 'me', 'mk', 'rs', 'sm', 'ua', 'va', 'xk', 'tr', 'ru']) {
     assert.ok(countries[country], country);
   }
-  for (const language of ['de', 'fr', 'es', 'pt', 'it', 'el', 'nl']) {
+  for (const language of ['de', 'fr', 'es', 'pt', 'it', 'el', 'nl',
+    'et', 'da', 'pl', 'cs', 'hu', 'ro', 'bg', 'hr', 'sk', 'sl', 'ga', 'mt',
+    'is', 'uk', 'sr', 'sq', 'mk', 'bs', 'tr']) {
     assert.ok(translations[language], language);
     assert.ok(translations.en[`langOption${language[0].toUpperCase()}${language.slice(1)}`]);
     assert.ok(html.includes(`<option value="${language}">`), `${language} language option`);
