@@ -38,6 +38,23 @@
       .salary-inputs-list + #adjustments-section { margin-top: 8px; }
       .salary-inputs-list .smart-select .item-title { white-space: normal; overflow-wrap: anywhere; }
       .salary-inputs-list .smart-select .item-after { font-size: 14px; }
+      .salary-tax-year { display: flex; justify-content: center; padding: 0 12px; }
+      .tax-year-control {
+        display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
+        max-width: 100%; padding: 0 14px; border: 1px solid var(--salary-card-border);
+        border-radius: 999px; background: var(--salary-surface); font-size: 14px;
+      }
+      .tax-year-control > span:first-child { color: var(--salary-muted); }
+      .tax-year-select-wrap { display: flex; align-items: center; min-width: 0; gap: 6px; }
+      .salary-inputs-list .tax-year-control select {
+        width: auto; min-width: 0; height: 42px; padding: 0; border: 0;
+        background: transparent; color: var(--f7-text-color); font: inherit; font-weight: 600;
+        -webkit-appearance: none; appearance: none;
+      }
+      .tax-year-select-wrap svg { flex: 0 0 12px; color: var(--salary-muted); pointer-events: none; }
+      .tax-year-control select:disabled { opacity: 1; }
+      .tax-year-control select:disabled + svg { display: none; }
+      .tax-year-control:focus-within { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .salary-inputs-list .salary-field { padding: 14px 16px 0; }
       .salary-inputs-list .salary-field .item-inner { display: block; padding: 0; }
       .salary-inputs-list .salary-field .item-inner::after,
@@ -396,9 +413,15 @@
       .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
       .settings-tax-heading .item-title { white-space: normal; overflow-wrap: anywhere; }
       .settings-tax-country { margin-top: 4px; color: var(--salary-muted); font-size: 14px; overflow-wrap: anywhere; }
-      .tax-source-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-      .tax-source-list a { font-size: 13px; overflow-wrap: anywhere; }
-      .tax-source-status { margin-top: 8px; color: var(--salary-muted); font-size: 12px; }
+      #tax-source-block {
+        box-sizing: border-box; padding: 16px; border: 1px solid var(--salary-card-border);
+        border-radius: 22px; background: var(--salary-surface);
+      }
+      #tax-source-block .block-title { margin: 0 0 10px; }
+      .tax-source-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+      .tax-source-list a { display: inline-block; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+      .tax-source-list a:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; border-radius: 2px; }
+      .tax-source-status { margin-top: 12px; color: var(--salary-muted); font-size: 12px; line-height: 1.45; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
         box-sizing: border-box; border-radius: 999px;
       }
@@ -691,11 +714,14 @@
                       </div>
                     </a>
                   </li>
-                  <li class="item-content item-input item-input-outline">
-                    <div class="item-inner">
-                      <div class="item-title item-label" id="lbl-taxYear">Tax year</div>
-                      <div class="item-input-wrap"><select id="tax-year-select" aria-labelledby="lbl-taxYear"></select></div>
-                    </div>
+                  <li class="salary-tax-year">
+                    <label class="tax-year-control" for="tax-year-select">
+                      <span id="lbl-taxYear">Tax year</span>
+                      <span class="tax-year-select-wrap">
+                        <select id="tax-year-select" aria-labelledby="lbl-taxYear"></select>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
+                      </span>
+                    </label>
                   </li>
                   <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select salary rate">
