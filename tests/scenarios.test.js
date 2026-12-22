@@ -49,6 +49,26 @@ test('comparison uses country calculators, periods, and source modes', () => {
   assert.equal(vm.runInContext("calculateComparison('lv').totalEmployerCost", context), 0);
 });
 
+test('comparison applies saved country options independently and restores global selections', () => {
+  const context = createContext();
+  vm.runInContext(`
+    comparison = {
+      amount: 4000, mode: 'gross', period: 2, countries: ['lv', 'de'],
+      countryOptions: { lv: { taxBook: false, dependents: 0 }, de: { taxBook: true, dependents: 3 } },
+    };
+  `, context);
+  const result = vm.runInContext("calculateComparison('lv')", context);
+  assert.equal(vm.runInContext('taxBookToggle.checked', context), true);
+  assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
+  vm.runInContext('taxBookToggle.checked = false; dependentsSelect.value = "0"', context);
+  const expected = vm.runInContext('COUNTRIES.lv.calculator.breakdownFromGross(4000)', context);
+  assert.equal(result.net, expected.net);
+  vm.runInContext('taxBookToggle.checked = true; dependentsSelect.value = "2"', context);
+  vm.runInContext("calculateComparison('lv')", context);
+  assert.equal(vm.runInContext('taxBookToggle.checked', context), true);
+  assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
+});
+
 test('saved settings restore independent rate snapshots and adjustments', () => {
   const context = createContext();
   vm.runInContext(`
@@ -69,11 +89,13 @@ test('saved scenarios reject mismatched currencies and unexpected rate countries
   const context = createContext();
   vm.runInContext(`
     const item = { type: 'comparison', title: 'Test', amount: 4000, mode: 'gross', period: 2,
-      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']) };
+      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']),
+      countryOptions: { lv: { taxBook: true, dependents: 2 }, de: { taxBook: false, dependents: 0 } } };
   `, context);
   assert.equal(vm.runInContext('validScenario(item)', context), true);
   assert.equal(vm.runInContext("validScenario({ ...item, countries: ['lv', 'no'] })", context), false);
   assert.equal(vm.runInContext("validScenario({ ...item, settings: { ...item.settings, rates: { ...item.settings.rates, no: {} } } })", context), false);
+  assert.equal(vm.runInContext("validScenario({ ...item, countryOptions: { ...item.countryOptions, lv: { taxBook: 'yes', dependents: 2 } } })", context), false);
 });
 
 test('failed storage writes do not update the in-memory saved list', () => {
@@ -94,7 +116,8 @@ test('saved summaries use stored tax settings without changing current settings'
     const calc = { type: 'calculation', title: 'Offer', amount: 4000, mode: 'gross', period: 2,
       outputPeriod: 2, country: 'lv', settings: snapshotSettings(['lv']) };
     const comp = { type: 'comparison', title: 'Comparison', amount: 4000, mode: 'gross', period: 2,
-      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']) };
+      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']),
+      countryOptions: { lv: { taxBook: false, dependents: 0 }, de: { taxBook: false, dependents: 2 } } };
     const initialCalcSummary = savedSummary(calc);
     const initialCompSummary = savedSummary(comp);
     COUNTRIES.lv.rates.iin = 0.5;

@@ -33,6 +33,7 @@ I18N.en = {
   "copySummary": "Copy summary",
   "copyError": "Could not copy the summary.",
   "cancel": "Cancel",
+  "noQuickAdjustments": "No quick adjustments are available for this country.",
   "renameScenario": "Rename",
   "deleteScenario": "Delete",
   "scenarioName": "Name",

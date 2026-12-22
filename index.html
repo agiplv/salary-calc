@@ -343,12 +343,23 @@
       .saved-segments { margin: 12px 0; }
       .compare-base-pill { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; margin: 2px 0 10px; padding: 0 20px; border: 1px solid var(--salary-card-border); border-radius: 999px; background: var(--salary-glass); color: var(--f7-text-color); font-size: 16px; font-weight: 700; }
       .compare-card { margin: 10px 0; }
-      .compare-card[role="button"] { cursor: pointer; }
-      .compare-card[role="button"]:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+      .compare-card { position: relative; }
+      .compare-card-body { cursor: pointer; }
+      .compare-card-body:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; border-radius: 16px; }
+      .compare-card-menu {
+        position: absolute; top: 12px; right: 12px; z-index: 2;
+        display: flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px; flex: 0 0 32px;
+        border: 0; border-radius: 50%; background: var(--salary-pill-bg);
+        color: var(--salary-muted); cursor: pointer;
+      }
+      .compare-card-menu svg { width: 17px; height: 17px; }
+      .compare-card-menu:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .compare-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
       .compare-country-name { display: grid; grid-template-columns: 28px max-content; align-items: center; column-gap: 10px; min-width: 0; font-size: 24px; font-weight: 700; }
       .compare-country-name .flag { font-size: 23px; }
       .compare-net { min-width: 128px; text-align: right; }
+      .compare-card .compare-net { padding-right: 28px; }
       .compare-net strong { display: block; color: #30d158; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
       .compare-net span { color: var(--salary-muted); font-size: 15px; }
       .compare-rank { grid-column: 2; justify-self: start; display: inline-block; margin-top: 5px; font-size: 12px; }
@@ -363,9 +374,9 @@
       }
       .salary-sheet {
         height: auto; max-height: 82%; border-radius: 28px 28px 0 0;
-        background: var(--salary-glass); backdrop-filter: blur(36px) saturate(180%);
-        -webkit-backdrop-filter: blur(36px) saturate(180%);
+        background: var(--salary-background); backdrop-filter: none; -webkit-backdrop-filter: none;
       }
+      .ios .salary-sheet:not(.saved-actions-sheet) { backdrop-filter: none; -webkit-backdrop-filter: none; }
       .popup.smart-select-popup.modal-in { z-index: 13000; }
       .salary-sheet .sheet-modal-inner { display: flex; flex-direction: column; height: auto; max-height: 82vh; overflow: hidden; }
       .salary-sheet .sheet-swipe-handle { flex-shrink: 0; height: 24px; }
@@ -376,7 +387,7 @@
       .salary-sheet .sheet-header {
         display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between;
         gap: 16px; min-height: 48px; padding: 0 20px 12px;
-        border-bottom: 1px solid var(--salary-card-border);
+        border-bottom: 1px solid var(--salary-card-border); background: var(--salary-background);
       }
       .salary-sheet .sheet-heading { min-width: 0; }
       .salary-sheet .sheet-heading strong { display: block; font-size: 17px; line-height: 1.25; }
@@ -402,6 +413,33 @@
       .salary-sheet .sheet-content .segmented .button.button-active {
         background: var(--salary-pill-active); border-color: var(--f7-theme-color); color: var(--f7-theme-color);
       }
+      .toolbar.tabbar.toolbar-bottom .toolbar-inner {
+        border: 1px solid var(--salary-card-border); border-radius: 999px;
+        background: var(--salary-glass); backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        box-shadow: 0 14px 40px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);
+      }
+      .toolbar.tabbar.toolbar-bottom .tab-link { border-radius: 999px; }
+      .toolbar.tabbar.toolbar-bottom .tab-link.tab-link-active {
+        background: var(--salary-pill-active); color: var(--f7-theme-color);
+      }
+      #tab-saved .saved-segments {
+        display: flex; gap: 3px; padding: 3px; border: 1px solid var(--salary-card-border);
+        border-radius: 999px; background: var(--salary-glass);
+        backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+      }
+      #tab-saved .saved-segments .button {
+        flex: 1; min-width: 0; height: 38px; min-height: 38px; margin: 0; padding: 0 8px;
+        border: 0; border-radius: 999px; background: transparent; color: var(--salary-muted);
+        font-size: 13px; font-weight: 600; box-shadow: none;
+      }
+      #tab-saved .saved-segments .button.button-active {
+        background: var(--salary-pill-active); color: var(--f7-theme-color);
+        box-shadow: 0 2px 8px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.12);
+      }
+      .country-adjustment-sheet .item-content { min-height: 56px; padding-left: 16px; }
+      .country-adjustment-sheet .item-title { white-space: normal; }
+      .country-adjustment-empty { padding: 20px; color: var(--salary-muted); text-align: center; }
       #breakdown-content .item-title { white-space: normal; color: var(--salary-muted); }
       #breakdown-content .item-after { flex-shrink: 0; max-width: none; color: var(--f7-text-color); font-weight: 600; }
       /* Keep the input centered above the result stack, while allowing short screens to scroll. */
@@ -941,6 +979,19 @@
                 <div class="segmented segmented-strong inset" id="compare-base-period"></div>
               </div>
             </div>
+            <div class="sheet-modal salary-sheet country-adjustment-sheet" data-backdrop="true" data-swipe-to-close="true">
+              <div class="sheet-modal-inner">
+                <div class="sheet-swipe-handle" aria-hidden="true"></div>
+                <div class="sheet-header">
+                  <div class="sheet-heading"><strong id="country-adjustment-title"></strong><span id="country-adjustment-subtitle"></span></div>
+                  <a href="#" class="link sheet-close" id="country-adjustment-done"></a>
+                </div>
+                <div class="page-content sheet-content">
+                  <div class="list list-strong list-dividers"><ul id="country-adjustment-options"></ul></div>
+                  <div class="country-adjustment-empty display-none" id="country-adjustment-empty"></div>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="sheet-modal salary-sheet info-sheet" data-backdrop="true" data-swipe-to-close="true">
             <div class="sheet-modal-inner">
@@ -985,9 +1036,9 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary7"></script>
-    <script src="translations/lv.js?v=salary7"></script>
-    <script src="translations/ru.js?v=salary7"></script>
+    <script src="translations/en.js?v=salary8"></script>
+    <script src="translations/lv.js?v=salary8"></script>
+    <script src="translations/ru.js?v=salary8"></script>
     <script src="translations/fi.js?v=salary6"></script>
     <script src="translations/sv.js?v=salary6"></script>
     <script src="translations/no.js?v=salary6"></script>
@@ -1672,6 +1723,7 @@
               if (setting) setTaxInputValue(setting.input, config.rates[rate], setting.percent);
             });
             recalc();
+            if (comparison?.countries.includes(config.code)) renderComparisonResults();
           });
         });
       });
@@ -1724,6 +1776,13 @@
 
       function validScenario(item) {
         const codes = item?.type === 'calculation' ? [item.country] : item?.countries;
+        const validCountryOptions = item?.countryOptions === undefined || (
+          item.type === 'comparison' && Array.isArray(codes) && item.countryOptions && typeof item.countryOptions === 'object'
+          && Object.keys(item.countryOptions).every(code => codes.includes(code))
+          && Object.values(item.countryOptions).every(options => options
+            && typeof options.taxBook === 'boolean'
+            && Number.isInteger(options.dependents) && options.dependents >= 0 && options.dependents <= 5)
+        );
         return (item?.type === 'calculation' || item?.type === 'comparison')
           && typeof item.title === 'string' && Number.isFinite(item.amount) && item.amount > 0
           && modes.includes(item.mode) && Number.isInteger(item.period) && item.period >= 0 && item.period < 4
@@ -1735,6 +1794,7 @@
           && codes.every(code => Object.hasOwn(item.settings.rates, code) && item.settings.rates[code] && typeof item.settings.rates[code] === 'object')
           && typeof item.settings.taxBook === 'boolean' && Number.isInteger(item.settings.dependents)
           && item.settings.dependents >= 0 && item.settings.dependents <= 5
+          && validCountryOptions
           && (item.type !== 'calculation' || (Number.isInteger(item.outputPeriod) && item.outputPeriod >= 0 && item.outputPeriod < 4));
       }
 
@@ -1750,6 +1810,7 @@
                 mode: 'gross',
                 period: 2,
                 countries: compCodes,
+                countryOptions: defaultCountryOptions(compCodes),
                 date: saveDate(),
                 settings: snapshotSettings(compCodes),
               };
@@ -1811,17 +1872,50 @@
           : [currentCountry, ...['lv', 'ee', 'de'].filter(code =>
             code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency),
           ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code) && COUNTRIES[code].currency === currency)].slice(0, 3);
-        comparison = { ...calculatorInputs(), currency, countries };
+        comparison = {
+          ...calculatorInputs(), currency, countries,
+          countryOptions: comparison?.currency === currency
+            ? comparison.countryOptions || defaultCountryOptions(countries)
+            : defaultCountryOptions(countries),
+        };
         renderScenarioUI();
+      }
+
+      function defaultCountryOptions(countries) {
+        return Object.fromEntries(countries.map(code => [code, {
+          taxBook: taxBookToggle.checked,
+          dependents: getDependents(),
+        }]));
+      }
+
+      function getComparisonCountryOptions(code) {
+        comparison.countryOptions ||= defaultCountryOptions(comparison.countries);
+        comparison.countryOptions[code] ||= {
+          taxBook: taxBookToggle.checked,
+          dependents: getDependents(),
+        };
+        return comparison.countryOptions[code];
       }
 
       function calculateComparison(code) {
         const calculator = COUNTRIES[code].calculator;
-        const amount = comparison.amount / periodFactor(comparison.period);
-        if (!amount) return { gross: 0, net: 0, totalEmployerCost: 0 };
-        const gross = comparison.mode === 'net' ? calculator.grossFromNet(amount)
-          : comparison.mode === 'employer' ? calculator.grossFromEmployerCost(amount) : amount;
-        return calculator.breakdownFromGross(gross);
+        const previousTaxBook = taxBookToggle.checked;
+        const previousDependents = dependentsSelect.value;
+        const options = comparison.countryOptions?.[code];
+        if (options) {
+          taxBookToggle.checked = options.taxBook;
+          dependentsSelect.value = String(options.dependents);
+        }
+        try {
+          const amount = comparison.amount / periodFactor(comparison.period);
+          if (!amount) return { gross: 0, net: 0, totalEmployerCost: 0 };
+          const gross = comparison.mode === 'net' ? calculator.grossFromNet(amount)
+            : comparison.mode === 'employer' ? calculator.grossFromEmployerCost(amount) : amount;
+          return calculator.breakdownFromGross(gross);
+        } finally {
+          taxBookToggle.checked = previousTaxBook;
+          dependentsSelect.value = previousDependents;
+        }
       }
 
       function scenarioMoney(value, code, period) {
@@ -1864,14 +1958,19 @@
       }
 
       function savedNetForComparison(item) {
-        const previous = comparison;
-        comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries] };
-        try {
-          return item.countries.map(code => ({ code, ...calculateComparison(code) }))
-            .sort((a, b) => b.net - a.net)[0];
-        } finally {
-          comparison = previous;
-        }
+        return withSavedSettings(item, () => {
+          const previous = comparison;
+          comparison = {
+            amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries],
+            countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
+          };
+          try {
+            return item.countries.map(code => ({ code, ...calculateComparison(code) }))
+              .sort((a, b) => b.net - a.net)[0];
+          } finally {
+            comparison = previous;
+          }
+        });
       }
 
       function withSavedSettings(item, callback) {
@@ -1903,7 +2002,10 @@
           } else {
             const previous = comparison;
             try {
-              comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: item.countries };
+              comparison = {
+                amount: item.amount, mode: item.mode, period: item.period, countries: item.countries,
+                countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
+              };
               item.countries.map(code => ({ code, result: calculateComparison(code) }))
                 .sort((a, b) => b.result.net - a.result.net)
                 .forEach(({ code, result }) => lines.push(
@@ -1927,6 +2029,8 @@
         $('lbl-tabSaved').textContent = $('saved-heading').textContent = t.saved;
         $('compare-add-label').textContent = t.addCountry;
         $('compare-picker-title').textContent = t.selectCountries;
+        $('country-adjustment-done').textContent = t.done;
+        $('country-adjustment-empty').textContent = t.noQuickAdjustments;
         $('compare-picker-done').textContent = t.done;
         $('compare-base-title').textContent = t.baseAmount;
         $('compare-base-done').textContent = t.done;
@@ -1962,21 +2066,30 @@
         const topNet = ranked[0]?.result.net || 0;
         ranked.forEach(({ code, result }) => {
             const card = scenarioElement('div', undefined, 'card card-outline compare-card');
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', `${getCountryLabel(code)} · ${t.breakdown}`);
+            card.setAttribute('role', 'group');
+            card.setAttribute('aria-label', getCountryLabel(code));
             const openBreakdown = () => {
               prepareBreakdownSheet(code, result, comparison.period);
               app.sheet.open('.breakdown-sheet');
             };
-            card.addEventListener('click', openBreakdown);
-            card.addEventListener('keydown', event => {
+            const menu = scenarioElement('button', undefined, 'compare-card-menu');
+            menu.type = 'button';
+            menu.setAttribute('aria-label', `${t.optionsSection}: ${getCountryLabel(code)}`);
+            menu.setAttribute('aria-haspopup', 'dialog');
+            menu.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>';
+            menu.addEventListener('click', () => openCountryAdjustmentSheet(code));
+            const content = scenarioElement('div', undefined, 'card-content card-content-padding compare-card-body');
+            const details = scenarioElement('div', undefined, 'compare-card-details');
+            details.setAttribute('role', 'button');
+            details.setAttribute('tabindex', '0');
+            details.setAttribute('aria-label', `${getCountryLabel(code)} · ${t.breakdown}`);
+            details.addEventListener('click', openBreakdown);
+            details.addEventListener('keydown', event => {
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
                 openBreakdown();
               }
             });
-            const content = scenarioElement('div', undefined, 'card-content card-content-padding');
             const netPct = result.gross > 0 ? Math.round(result.net / result.gross * 100) : 0;
             const taxPct = Math.max(0, 100 - netPct);
             const isLeader = ranked[0]?.code === code;
@@ -2003,7 +2116,8 @@
             const foot = scenarioElement('div', undefined, 'compare-card-foot');
             foot.append(scenarioElement('span', `${t.taxes}: ${taxPct}%`),
               scenarioElement('span', `${t.employerCost}: ${scenarioMoney(result.totalEmployerCost, code, comparison.period)}`));
-            content.append(head, track, foot);
+            details.append(head, track, foot);
+            content.append(details, menu);
             card.appendChild(content);
             results.appendChild(card);
           });
@@ -2025,9 +2139,13 @@
           checkbox.value = code;
           checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
-              if (comparison.countries.length < 5) comparison.countries.push(code);
+              if (comparison.countries.length < 5) {
+                comparison.countries.push(code);
+                getComparisonCountryOptions(code);
+              }
             } else if (comparison.countries.length > 1) {
               comparison.countries = comparison.countries.filter(item => item !== code);
+              if (comparison.countryOptions) delete comparison.countryOptions[code];
             }
             renderScenarioUI();
           });
@@ -2038,6 +2156,72 @@
           ul.appendChild(label);
         });
         list.appendChild(ul);
+      }
+
+      function openCountryAdjustmentSheet(code) {
+        const country = COUNTRIES[code];
+        const options = getComparisonCountryOptions(code);
+        const t = I18N[currentLang];
+        const list = $('country-adjustment-options');
+        list.replaceChildren();
+        $('country-adjustment-title').textContent = t.optionsSection;
+        $('country-adjustment-subtitle').textContent = `${getCountryFlag(code)} ${getCountryLabel(code)}`;
+
+        function addRow(labelText, control) {
+          const row = scenarioElement('li', undefined, 'item-content');
+          const inner = scenarioElement('div', undefined, 'item-inner');
+          inner.append(scenarioElement('div', labelText, 'item-title'));
+          const after = scenarioElement('div', undefined, 'item-after');
+          after.appendChild(control);
+          inner.appendChild(after);
+          row.appendChild(inner);
+          list.appendChild(row);
+        }
+
+        (country.quickAdjustments || []).forEach(adjustment => {
+          const source = quickTaxSettingsList.querySelector(
+            `[data-country="${code}"] [data-quick-adjustment="${adjustment.key}"]`,
+          );
+          if (!source) return;
+          const select = source.cloneNode(true);
+          select.removeAttribute('id');
+          select.value = source.value;
+          select.addEventListener('change', () => {
+            source.value = select.value;
+            source.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          addRow(t[adjustment.label], select);
+        });
+
+        if (country.taxBook) {
+          const toggle = document.createElement('input');
+          toggle.type = 'checkbox';
+          toggle.checked = options.taxBook;
+          toggle.setAttribute('aria-label', t[country.taxBookLabel || 'taxBook']);
+          toggle.addEventListener('change', () => {
+            options.taxBook = toggle.checked;
+            renderComparisonResults();
+          });
+          addRow(t[country.taxBookLabel || 'taxBook'], toggle);
+        }
+
+        if (country.dependents) {
+          const select = dependentsSelect.cloneNode(true);
+          select.removeAttribute('id');
+          select.value = String(options.dependents);
+          select.setAttribute('aria-label', t.dependents);
+          select.addEventListener('change', () => {
+            options.dependents = Math.min(5, Math.max(0, Number(select.value) || 0));
+            renderComparisonResults();
+          });
+          addRow(t.dependents, select);
+        }
+
+        const empty = list.children.length === 0;
+        $('country-adjustment-empty').classList.toggle('display-none', !empty);
+        list.parentElement.classList.toggle('display-none', empty);
+        $('country-adjustment-done').textContent = t.done;
+        app.sheet.open('.country-adjustment-sheet');
       }
 
       function renderCompareBaseSheet() {
@@ -2080,7 +2264,13 @@
           selectPeriod(item.outputPeriod);
           app.tab.show('#tab-calculator');
         } else {
-          comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency };
+          comparison = {
+            amount: item.amount, mode: item.mode, period: item.period,
+            countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency,
+            countryOptions: item.countryOptions
+              ? JSON.parse(JSON.stringify(item.countryOptions))
+              : defaultCountryOptions(item.countries),
+          };
           recalc();
           renderScenarioUI();
           app.tab.show('#tab-compare');
@@ -2169,7 +2359,12 @@
           amount: inputs.amount, mode: inputs.mode, period: inputs.period,
           date: saveDate(),
           settings: snapshotSettings(codes),
-          ...(type === 'calculation' ? { country: currentCountry, outputPeriod: currentPeriod } : { countries: codes }),
+          ...(type === 'calculation' ? { country: currentCountry, outputPeriod: currentPeriod } : {
+            countries: codes,
+            countryOptions: Object.fromEntries(codes.map(code => [
+              code, { ...getComparisonCountryOptions(code) },
+            ])),
+          }),
         };
         if (type === 'calculation') {
           const result = savedResultForCalculation({ ...item, country: currentCountry });
