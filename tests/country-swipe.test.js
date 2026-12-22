@@ -86,9 +86,9 @@ test('tax settings country label follows the selected country and language', () 
   const elements = { 'settings-tax-country': {}, 'context-summary': {} };
   const context = {
     countryCurrent: {}, sourceModeCurrent: {}, inputPeriodCurrent: {}, langCurrent: {},
-    currentCountry: 'lv', currentLang: 'en', lastEdited: 'gross', inputPeriod: 2,
+    currentCountry: 'lv', currentLang: 'en', currentTaxYear: '2026', lastEdited: 'gross', inputPeriod: 2,
     COUNTRIES: { lv: { currency: 'EUR' }, de: { currency: 'EUR' } },
-    I18N: { en: { periodMonthly: 'Monthly' }, de: { periodMonthly: 'Monatlich' } },
+    I18N: { en: { periodMonthly: 'Monthly', taxYearUnavailable: 'No verified year' }, de: { periodMonthly: 'Monatlich' } },
     document: { querySelectorAll: () => [] },
     $: id => elements[id],
     getCountryFlag: country => country.toUpperCase(),
@@ -99,9 +99,16 @@ test('tax settings country label follows the selected country and language', () 
   vm.runInNewContext(html.slice(start, end), context);
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'LV Latvia');
+  assert.equal(elements['context-summary'].textContent, 'LV Latvia · 2026 · Gross · Monthly');
   context.currentCountry = 'de';
+  context.currentTaxYear = '2027';
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'DE Germany');
+  assert.equal(elements['context-summary'].textContent, 'DE Germany · 2027 · Gross · Monthly');
+  context.currentTaxYear = '';
+  context.syncSelectionLabels();
+  assert.equal(elements['context-summary'].textContent, 'DE Germany · No verified year · Gross · Monthly');
+  context.currentTaxYear = '2027';
   context.currentLang = 'de';
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'DE Deutschland');

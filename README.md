@@ -34,7 +34,7 @@ calculations.
 
 Salary inputs can be entered as hourly, daily, monthly (default), or yearly
 rates. Open the calculator's context pill to choose the country, input mode,
-and input period. The quick amount chips show example amounts in the selected currency,
+input period, and available tax year. The quick amount chips show example amounts in the selected currency,
 converted from monthly to the selected input period; they apply to the current input mode.
 Tax calculations are normalized to monthly amounts. The results tabs
 display hourly, daily, monthly (default), or yearly estimates; swipe across the
@@ -67,7 +67,7 @@ for the saved countries. Copied summaries use those saved settings without
 changing the current settings. Storage is local to the browser and may be
 cleared with its site data. Results remain estimates, not official payroll calculations.
 
-Choose a tax year in the calculator when a source-backed year profile is
+Choose a tax year in the calculator's context sheet when a source-backed year profile is
 available. Official references are listed in Settings for every country.
 Year profiles cite published inputs, not a complete determination of every
 country-specific payroll rule; all results remain estimates. Countries without

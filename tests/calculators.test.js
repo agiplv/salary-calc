@@ -116,6 +116,15 @@ test('static application assets use cache-busting versions', () => {
   assert.match(html, /id="tax-source-list"/);
 });
 
+test('tax year selector is located in the calculator context sheet', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const contextSheet = html.indexOf('<div class="sheet-modal salary-sheet context-sheet"');
+  const nextSheet = html.indexOf('<div class="sheet-modal salary-sheet breakdown-sheet"', contextSheet);
+  const selector = html.indexOf('id="tax-year-select"');
+  assert.ok(contextSheet !== -1 && selector > contextSheet && selector < nextSheet);
+  assert.equal(html.indexOf('id="tax-year-select"', selector + 1), -1);
+});
+
 test('tax-book control is enabled only for calculators that use it', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="tax-book-row"/);
