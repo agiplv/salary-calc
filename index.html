@@ -441,6 +441,48 @@
       .salary-sheet .sheet-content .segmented .button.button-active {
         background: var(--salary-pill-active); border-color: var(--f7-theme-color); color: var(--f7-theme-color);
       }
+      .context-sheet .sheet-content { padding: 16px; }
+      .context-sheet { height: 82vh; max-height: 82vh; }
+      .context-sheet .sheet-modal-inner { height: 100%; max-height: 82vh; }
+      .context-sheet .sheet-content { flex: 1 1 auto; }
+      .context-sheet .context-block-title, .compare-base-sheet .context-block-title {
+        margin: 0 0 8px;
+        color: var(--salary-muted);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+      .context-sheet .context-block + .context-block, .compare-base-sheet .context-block + .context-block { margin-top: 20px; }
+      .context-sheet .segmented, .compare-base-sheet .segmented { gap: 8px; }
+      .compare-base-sheet .context-block { margin-top: 20px; }
+      .context-sheet .segmented .button {
+        min-height: 48px;
+        border-radius: 16px;
+        background: var(--salary-pill-bg);
+        color: var(--salary-muted);
+        font-size: 15px;
+      }
+      .context-sheet .segmented .button.button-active {
+        background: var(--salary-pill-active);
+        border-color: var(--f7-theme-color);
+        color: var(--f7-theme-color);
+      }
+      .context-country-list { border: 1px solid var(--salary-card-border); border-radius: 20px; overflow: hidden; background: var(--salary-surface); }
+      .context-country-list .context-country-button {
+        display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px;
+        border: 0; border-bottom: 1px solid var(--salary-card-border);
+        background: transparent; color: var(--f7-text-color); padding: 0 16px;
+        font: inherit; text-align: left;
+      }
+      .context-country-list li:last-child .context-country-button { border-bottom: 0; }
+      .context-country-list .context-country-button:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -4px; }
+      .context-country-list .context-country-name { flex: 1; font-size: 16px; }
+      .context-country-list .context-country-check {
+        width: 20px; height: 20px; color: transparent;
+      }
+      .context-country-list li.is-active .context-country-check { color: var(--f7-theme-color); }
+      .context-country-list li.is-active .context-country-name { font-weight: 700; }
       .toolbar.tabbar.toolbar-bottom .toolbar-inner {
         border: 1px solid var(--salary-card-border); border-radius: 999px;
         background: var(--salary-glass); backdrop-filter: blur(28px) saturate(180%);
@@ -1014,7 +1056,31 @@
                 <a href="#" class="link sheet-close">Done</a>
               </div>
               <div class="page-content sheet-content">
-                <div class="list list-strong list-dividers inset"><ul id="context-options"></ul></div>
+                <div id="context-options">
+                  <div class="context-block">
+                    <div class="context-block-title" id="context-mode-label"></div>
+                    <div class="segmented" id="context-mode-options" role="radiogroup">
+                      <button type="button" class="button" data-mode="gross" role="radio"></button>
+                      <button type="button" class="button" data-mode="net" role="radio"></button>
+                      <button type="button" class="button" data-mode="employer" role="radio"></button>
+                    </div>
+                  </div>
+                  <div class="context-block">
+                    <div class="context-block-title" id="context-period-label"></div>
+                    <div class="segmented" id="context-period-options" role="radiogroup">
+                      <button type="button" class="button" data-period="0" role="radio"></button>
+                      <button type="button" class="button" data-period="1" role="radio"></button>
+                      <button type="button" class="button" data-period="2" role="radio"></button>
+                      <button type="button" class="button" data-period="3" role="radio"></button>
+                    </div>
+                  </div>
+                  <div class="context-block">
+                    <div class="context-block-title" id="context-country-label"></div>
+                    <div class="list context-country-list">
+                      <ul id="context-country-options"></ul>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1058,10 +1124,14 @@
                     </li>
                   </ul>
                 </div>
-                <div class="block-title" id="compare-base-mode-label"></div>
-                <div class="segmented segmented-strong inset" id="compare-base-mode"></div>
-                <div class="block-title" id="compare-base-period-label"></div>
-                <div class="segmented segmented-strong inset" id="compare-base-period"></div>
+                <div class="context-block">
+                  <div class="context-block-title" id="compare-base-mode-label"></div>
+                  <div class="segmented" id="compare-base-mode" role="radiogroup"></div>
+                </div>
+                <div class="context-block">
+                  <div class="context-block-title" id="compare-base-period-label"></div>
+                  <div class="segmented" id="compare-base-period" role="radiogroup"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1154,7 +1224,7 @@
       const contextOptions = document.getElementById('context-options');
       document.querySelectorAll('.salary-inputs-list > ul > li > .smart-select').forEach(select => {
         select.dataset.openIn = 'popup';
-        contextOptions.appendChild(select.parentElement);
+        select.parentElement.classList.add('display-none');
       });
       document.getElementById('period-results').after(document.getElementById('adjustments-section'));
       document.getElementById('breakdown-sheet-content').appendChild(document.getElementById('breakdown-content'));
@@ -1214,6 +1284,26 @@
           select.value = adjustment.default;
           quickTaxSettingsList.appendChild(row);
         });
+      });
+
+      const contextCountryOptions = document.getElementById('context-country-options');
+      Object.values(COUNTRIES).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)).forEach(config => {
+        const li = document.createElement('li');
+        li.dataset.contextCountry = config.code;
+        li.innerHTML = `
+          <button type="button" class="context-country-button" data-context-country="${config.code}">
+            <span class="flag" aria-hidden="true">${getCountryFlag(config.code)}</span>
+            <span class="context-country-name"></span>
+            <svg class="context-country-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+          </button>`;
+        li.querySelector('.context-country-name').textContent = I18N.en[config.nameKey];
+        li.querySelector('.context-country-button').addEventListener('click', event => {
+          event.preventDefault();
+          applyCountry(config.code);
+        });
+        contextCountryOptions.appendChild(li);
       });
 
       // ── Framework7 app ────────────────────────────────────────────────────────
@@ -1404,6 +1494,25 @@
         });
         langCurrent.textContent = getLanguageLabel(currentLang);
         $('context-summary').textContent = `${countryCurrent.textContent} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
+        syncContextOptions();
+      }
+
+      function syncContextOptions() {
+        document.querySelectorAll('#context-mode-options [data-mode]').forEach(button => {
+          const active = button.dataset.mode === lastEdited;
+          button.classList.toggle('button-active', active);
+          button.setAttribute('aria-checked', String(active));
+        });
+        document.querySelectorAll('#context-period-options [data-period]').forEach(button => {
+          const active = Number(button.dataset.period) === inputPeriod;
+          button.classList.toggle('button-active', active);
+          button.setAttribute('aria-checked', String(active));
+        });
+        document.querySelectorAll('#context-country-options li[data-context-country]').forEach(li => {
+          const active = li.dataset.contextCountry === currentCountry;
+          li.classList.toggle('is-active', active);
+          li.querySelector('button').setAttribute('aria-pressed', String(active));
+        });
       }
 
       function updateSalaryPresets() {
@@ -1477,7 +1586,10 @@
         const t = I18N[currentLang];
         document.title = t.title;
         $('settings-heading').textContent = t.tabSettings;
-        $('context-title').textContent = t.inputModeSection;
+        $('context-title').textContent = t.calculationParameters || t.inputModeSection;
+        $('context-mode-label').textContent = t.inputModeSection;
+        $('context-period-label').textContent = t.inputPeriod;
+        $('context-country-label').textContent = t.country;
         $('breakdown-title').textContent = t.breakdown;
         $('info-title').textContent = t.estimateNoteTitle;
         document.querySelectorAll('.salary-sheet .sheet-close').forEach(button => { button.textContent = t.done; });
@@ -1504,10 +1616,20 @@
         sourceModeSelect.querySelector('option[value="gross"]').textContent = t.grossTab;
         sourceModeSelect.querySelector('option[value="net"]').textContent = t.netTab;
         sourceModeSelect.querySelector('option[value="employer"]').textContent = t.employerTab;
+        document.querySelector('#context-mode-options [data-mode="gross"]').textContent = t.grossTab;
+        document.querySelector('#context-mode-options [data-mode="net"]').textContent = t.netTab;
+        document.querySelector('#context-mode-options [data-mode="employer"]').textContent = t.employerTab;
         inputPeriodSelect.querySelector('option[value="hourly"]').textContent = t.periodHourly;
         inputPeriodSelect.querySelector('option[value="daily"]').textContent = t.periodDaily;
         inputPeriodSelect.querySelector('option[value="monthly"]').textContent = t.periodMonthly;
         inputPeriodSelect.querySelector('option[value="yearly"]').textContent = t.periodYearly;
+        ['hourly', 'daily', 'monthly', 'yearly'].forEach((period, index) => {
+          document.querySelector(`#context-period-options [data-period="${index}"]`).textContent =
+            t[`period${period[0].toUpperCase()}${period.slice(1)}`];
+        });
+        document.querySelectorAll('#context-country-options [data-context-country]').forEach(button => {
+          button.querySelector('.context-country-name').textContent = getCountryLabel(button.dataset.contextCountry);
+        });
         inputPeriodSelect.value = ['hourly', 'daily', 'monthly', 'yearly'][inputPeriod];
         [...dependentsSelect.options].forEach(option => {
           const count = Number(option.value);
@@ -1787,6 +1909,18 @@
       });
       sourceModeSelect.addEventListener('change', () => {
         activateSalaryInput(sourceModeSelect.value, { focus: true, sync: true });
+      });
+      document.querySelectorAll('#context-mode-options [data-mode]').forEach(button => {
+        button.addEventListener('click', () => {
+          activateSalaryInput(button.dataset.mode, { focus: true, sync: true });
+        });
+      });
+      document.querySelectorAll('#context-period-options [data-period]').forEach(button => {
+        button.addEventListener('click', () => {
+          const period = Number(button.dataset.period);
+          inputPeriodSelect.value = ['hourly', 'daily', 'monthly', 'yearly'][period];
+          inputPeriodSelect.dispatchEvent(new Event('change'));
+        });
       });
 
       Object.values(COUNTRIES).forEach(config => {
@@ -2378,7 +2512,10 @@
         modes.forEach(mode => {
           const button = scenarioElement('button', getModeLabel(mode), 'button');
           button.type = 'button';
-          button.classList.toggle('button-active', comparison.mode === mode);
+          const active = comparison.mode === mode;
+          button.classList.toggle('button-active', active);
+          button.setAttribute('role', 'radio');
+          button.setAttribute('aria-checked', String(active));
           button.addEventListener('click', () => {
             comparison.mode = mode;
             renderScenarioUI();
@@ -2390,7 +2527,10 @@
         periods.forEach((period, index) => {
           const button = scenarioElement('button', t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][index]], 'button');
           button.type = 'button';
-          button.classList.toggle('button-active', comparison.period === index);
+          const active = comparison.period === index;
+          button.classList.toggle('button-active', active);
+          button.setAttribute('role', 'radio');
+          button.setAttribute('aria-checked', String(active));
           button.addEventListener('click', () => {
             comparison.period = index;
             renderScenarioUI();
