@@ -377,6 +377,9 @@
       .compare-card-foot span:last-child { text-align: right; }
       .calculator-header .save-button { width: 40px; flex-shrink: 0; font-size: 20px; }
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
+      .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
+      .settings-tax-heading .item-title { white-space: normal; overflow-wrap: anywhere; }
+      .settings-tax-country { margin-top: 4px; color: var(--salary-muted); font-size: 14px; overflow-wrap: anywhere; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
         box-sizing: border-box; border-radius: 999px;
       }
@@ -972,11 +975,12 @@
                 </ul>
               </div>
 
-              <div class="list list-strong list-dividers inset" id="tax-settings-section">
+              <div class="list list-strong list-dividers inset" id="tax-settings-section" role="region" aria-labelledby="lbl-taxSettings settings-tax-country">
                 <ul>
                   <li class="item-content">
-                    <div class="item-inner">
+                    <div class="item-inner settings-tax-heading">
                       <div class="item-title" id="lbl-taxSettings">Tax Settings</div>
+                      <div class="settings-tax-country" id="settings-tax-country"></div>
                     </div>
                   </li>
 
@@ -1376,6 +1380,7 @@
 
       function syncSelectionLabels() {
         countryCurrent.textContent = `${getCountryFlag(currentCountry)} ${getCountryLabel(currentCountry)}`;
+        $('settings-tax-country').textContent = countryCurrent.textContent;
         sourceModeCurrent.textContent = getModeLabel(lastEdited);
         inputPeriodCurrent.textContent = I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][inputPeriod]];
         document.querySelectorAll('.salary-unit').forEach(unit => {
