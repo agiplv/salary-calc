@@ -82,3 +82,31 @@ test('failed storage writes do not update the in-memory saved list', () => {
   assert.equal(vm.runInContext("persistScenarios([{ title: 'Test' }])", context), false);
   assert.equal(vm.runInContext('savedScenarios.length', context), 0);
 });
+
+test('saved summaries use stored tax settings without changing current settings', () => {
+  const context = createContext();
+  vm.runInContext(`
+    I18N.en = { periodMonthly: 'Monthly', summaryGross: 'Gross', netLabel: 'Net', totalEmployer: 'Employer' };
+    const round2 = value => Math.round(value * 100) / 100;
+    const getModeLabel = mode => mode;
+    const getCountryFlag = code => code.toUpperCase();
+    const getCountryLabel = code => code.toUpperCase();
+    const calc = { type: 'calculation', title: 'Offer', amount: 4000, mode: 'gross', period: 2,
+      outputPeriod: 2, country: 'lv', settings: snapshotSettings(['lv']) };
+    const comp = { type: 'comparison', title: 'Comparison', amount: 4000, mode: 'gross', period: 2,
+      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']) };
+    const initialCalcSummary = savedSummary(calc);
+    const initialCompSummary = savedSummary(comp);
+    COUNTRIES.lv.rates.iin = 0.5;
+    taxBookToggle.checked = false;
+  `, context);
+  assert.equal(vm.runInContext('savedSummary(calc)', context), vm.runInContext('initialCalcSummary', context));
+  assert.equal(vm.runInContext('savedSummary(comp)', context), vm.runInContext('initialCompSummary', context));
+  assert.match(vm.runInContext('savedSummary(calc)', context), /Gross:.*\nNet:.*\nEmployer:/);
+  assert.match(vm.runInContext('savedSummary(comp)', context), /LV.*Net:.*\nDE.*Net:|DE.*Net:.*\nLV.*Net:/);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.5);
+  assert.equal(vm.runInContext('taxBookToggle.checked', context), false);
+  assert.throws(() => vm.runInContext("withSavedSettings(calc, () => { throw new Error('test'); })", context), /test/);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.5);
+  assert.equal(vm.runInContext('taxBookToggle.checked', context), false);
+});
