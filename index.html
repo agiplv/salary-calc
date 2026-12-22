@@ -426,16 +426,16 @@
         box-shadow: 0 14px 40px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);
       }
       .ios .toolbar.tabbar.toolbar-bottom .toolbar-pane {
-        background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+        padding: 3px; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
       }
       .toolbar.tabbar.toolbar-bottom .tab-link-highlight { display: none; }
       .toolbar.tabbar.toolbar-bottom .tabbar-label {
         max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         font-size: clamp(9px, 2.8vw, 11px);
       }
-      .toolbar.tabbar.toolbar-bottom .tab-link { border-radius: 999px; }
+      .toolbar.tabbar.toolbar-bottom .tab-link { border-radius: 999px; color: var(--salary-muted); }
       .toolbar.tabbar.toolbar-bottom .tab-link.tab-link-active {
-        background: var(--salary-pill-active); color: var(--f7-theme-color);
+        background: var(--f7-tabbar-link-highlight-bg-color); color: var(--f7-text-color);
       }
       #tab-saved .saved-segments {
         display: flex; gap: 3px; padding: 3px; border: 1px solid var(--salary-card-border);
@@ -448,8 +448,7 @@
         font-size: 13px; font-weight: 600; box-shadow: none;
       }
       #tab-saved .saved-segments .button.button-active {
-        background: var(--salary-pill-active); color: var(--f7-theme-color);
-        box-shadow: 0 2px 8px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.12);
+        background: var(--f7-tabbar-link-highlight-bg-color); color: var(--f7-text-color);
       }
       .country-adjustment-sheet .item-content, #quick-tax-settings-list .item-content { min-height: 56px; padding-left: 16px; }
       .country-adjustment-sheet .item-inner, #quick-tax-settings-list .item-inner {
