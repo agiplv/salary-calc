@@ -298,6 +298,7 @@
         display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         padding: 0 8px !important; border-radius: 999px !important; font-size: 14px; white-space: nowrap;
       }
+      .compare-base-pill span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .scenario-card { margin: 12px 0; }
       .saved-card-title { margin: 0; font-size: 19px; font-weight: 700; }
       .saved-card-net { color: var(--f7-color-green); font-size: 22px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -345,7 +346,7 @@
       .compare-card { margin: 10px 0; }
       .compare-card { position: relative; }
       .compare-card-body { cursor: pointer; }
-      .compare-card-body:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; border-radius: 16px; }
+      .compare-card-details:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; border-radius: 16px; }
       .compare-card-menu {
         position: absolute; top: 12px; right: 12px; z-index: 2;
         display: flex; align-items: center; justify-content: center;
@@ -355,18 +356,22 @@
       }
       .compare-card-menu svg { width: 17px; height: 17px; }
       .compare-card-menu:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
-      .compare-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .compare-card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
       .compare-country-name { display: grid; grid-template-columns: 28px max-content; align-items: center; column-gap: 10px; min-width: 0; font-size: 24px; font-weight: 700; }
       .compare-country-name .flag { font-size: 23px; }
-      .compare-net { min-width: 128px; text-align: right; }
-      .compare-card .compare-net { padding-right: 28px; }
-      .compare-net strong { display: block; color: #30d158; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+      .compare-net { min-width: 0; max-width: min(48vw, 190px); padding-top: 32px; text-align: right; }
+      .compare-net strong { display: block; color: #30d158; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
       .compare-net span { color: var(--salary-muted); font-size: 15px; }
-      .compare-rank { grid-column: 2; justify-self: start; display: inline-block; margin-top: 5px; font-size: 12px; }
+      .compare-rank {
+        grid-column: 1 / -1; justify-self: start; display: inline-block; max-width: 100%; height: auto;
+        margin-top: 5px; font-size: 12px; line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
+      }
       .compare-card .ratio-track { height: 12px; display: flex; gap: 2px; margin: 18px 0 12px; border-radius: 999px; overflow: hidden; background: rgba(118,118,128,.18); }
       .compare-card .ratio-net { background: #0a84ff; }
       .compare-card .ratio-tax { background: #ff6961; }
       .compare-card-foot { display: flex; justify-content: space-between; gap: 12px; color: var(--salary-muted); font-size: 15px; }
+      .compare-card-foot span:first-child { white-space: nowrap; }
+      .compare-card-foot span:last-child { text-align: right; }
       .calculator-header .save-button { width: 40px; flex-shrink: 0; font-size: 20px; }
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
@@ -376,6 +381,7 @@
         height: auto; max-height: 82%; border-radius: 28px 28px 0 0;
         background: var(--salary-background); backdrop-filter: none; -webkit-backdrop-filter: none;
       }
+      .ios .salary-sheet { box-shadow: none; }
       .ios .salary-sheet:not(.saved-actions-sheet) { backdrop-filter: none; -webkit-backdrop-filter: none; }
       .popup.smart-select-popup.modal-in { z-index: 13000; }
       .salary-sheet .sheet-modal-inner { display: flex; flex-direction: column; height: auto; max-height: 82vh; overflow: hidden; }
@@ -419,6 +425,14 @@
         -webkit-backdrop-filter: blur(28px) saturate(180%);
         box-shadow: 0 14px 40px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.16);
       }
+      .ios .toolbar.tabbar.toolbar-bottom .toolbar-pane {
+        background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+      }
+      .toolbar.tabbar.toolbar-bottom .tab-link-highlight { display: none; }
+      .toolbar.tabbar.toolbar-bottom .tabbar-label {
+        max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: clamp(9px, 2.8vw, 11px);
+      }
       .toolbar.tabbar.toolbar-bottom .tab-link { border-radius: 999px; }
       .toolbar.tabbar.toolbar-bottom .tab-link.tab-link-active {
         background: var(--salary-pill-active); color: var(--f7-theme-color);
@@ -437,9 +451,29 @@
         background: var(--salary-pill-active); color: var(--f7-theme-color);
         box-shadow: 0 2px 8px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.12);
       }
-      .country-adjustment-sheet .item-content { min-height: 56px; padding-left: 16px; }
-      .country-adjustment-sheet .item-title { white-space: normal; }
+      .country-adjustment-sheet .item-content, #quick-tax-settings-list .item-content { min-height: 56px; padding-left: 16px; }
+      .country-adjustment-sheet .item-inner, #quick-tax-settings-list .item-inner {
+        display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 12px;
+      }
+      .country-adjustment-sheet .item-title, #quick-tax-settings-list .item-title { min-width: 0; white-space: normal; font-size: 15px; }
+      .country-adjustment-sheet .item-after, #quick-tax-settings-list .item-after { width: 100%; max-width: none; margin: 0; }
+      .country-adjustment-sheet .adjustment-toggle .item-inner { flex-direction: row; align-items: center; }
+      .country-adjustment-sheet .adjustment-toggle .item-after { width: auto; margin-left: auto; }
+      .country-adjustment-sheet select, #quick-tax-settings-list select {
+        display: block; width: 100%; max-width: 100%; min-height: 40px; padding: 8px 26px 8px 10px;
+        border: 0; border-radius: 12px; background: var(--salary-pill-bg);
+        color: var(--f7-text-color); font: inherit; font-size: 14px;
+        text-overflow: ellipsis; appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, var(--salary-muted) 50%),
+          linear-gradient(135deg, var(--salary-muted) 50%, transparent 50%);
+        background-position: right 13px center, right 9px center;
+        background-size: 4px 4px; background-repeat: no-repeat;
+      }
+      .country-adjustment-sheet select:focus-visible, #quick-tax-settings-list select:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
+      #adjustments-content > .list { margin: 0 16px 12px; }
       .country-adjustment-empty { padding: 20px; color: var(--salary-muted); text-align: center; }
+      .info-sheet .country-estimate-note .item-link { display: none; }
+      .info-sheet .country-estimate-note .accordion-item-content .block { padding: 16px; }
       #breakdown-content .item-title { white-space: normal; color: var(--salary-muted); }
       #breakdown-content .item-after { flex-shrink: 0; max-width: none; color: var(--f7-text-color); font-weight: 600; }
       /* Keep the input centered above the result stack, while allowing short screens to scroll. */
@@ -452,7 +486,7 @@
       #tab-calculator > .period-results { flex: 0 0 auto; }
       #tab-calculator > #adjustments-section { flex: 0 0 auto; margin-top: 12px; }
       #breakdown-section { margin-bottom: 0; }
-      .salary-presets { justify-content: center; }
+      .salary-presets { justify-content: flex-start; justify-content: safe center; }
       .salary-inputs-list .salary-field input { caret-color: #0a84ff; }
       .calculator-header .save-button { color: #0a84ff; }
       .calculator-header .save-button svg { display: block; }
@@ -467,20 +501,28 @@
       .salary-summary-details .item-after { font-size: 18px; }
       .scenario-header { min-height: 48px; }
       .scenario-header h1, #saved-heading, .settings-heading { font-size: 26px; }
-      .scenario-add-button { height: 38px !important; min-width: 0 !important; padding: 0 12px !important; }
+      .scenario-header .scenario-add-button { height: 38px !important; min-width: 0 !important; padding: 0 12px !important; font-size: 14px; }
       .compare-base-pill { min-height: 44px; padding: 0 16px; font-size: 14px; }
       .compare-card, .scenario-card { border-radius: 22px; background: var(--salary-surface); border-color: var(--salary-card-border); box-shadow: none; }
       .compare-card .card-content-padding { padding: 16px; }
       .compare-country-name { grid-template-columns: 24px minmax(0, 1fr); font-size: 16px; }
       .compare-country-name .flag { font-size: 22px; }
       .compare-net { min-width: 0; }
-      .compare-net strong { color: var(--f7-text-color); font-size: 20px; }
+      .compare-net strong { color: var(--f7-text-color); font-size: clamp(16px, 5vw, 20px); }
       .compare-net span, .compare-card-foot { font-size: 12px; }
       .compare-card .ratio-track { height: 7px; margin: 12px 0 8px; }
       .compare-card .ratio-net, .compare-card .ratio-tax { border-radius: 999px; }
       .saved-card-title { font-size: 16px; }
       .saved-segments { border-radius: 999px; }
-      .salary-sheet { border-top: 1px solid var(--salary-card-border); }
+      .salary-sheet:not(.saved-actions-sheet) { border-top: 1px solid var(--salary-card-border); }
+      @media (max-width: 360px) {
+        .salary-presets { gap: 4px; padding-left: 0; padding-right: 0; }
+        .salary-presets .chip { padding: 0 6px; font-size: 12px; }
+        .scenario-header .scenario-add-button { width: 38px !important; padding: 0 !important; }
+        .scenario-add-button #compare-add-label { display: none; }
+        .compare-net { max-width: 44vw; padding-top: 32px; }
+        .compare-net strong { font-size: 15px; }
+      }
       @media (min-width: 500px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
         body {
           display: flex; align-items: center; justify-content: center;
@@ -698,7 +740,7 @@
                             </a>
                           </li>
                         </ul>
-                        <ul id="quick-tax-settings-list" class="list list-strong list-dividers inset"></ul>
+                        <ul id="quick-tax-settings-list"></ul>
                       </div>
                     </div>
                   </li>
@@ -979,17 +1021,17 @@
                 <div class="segmented segmented-strong inset" id="compare-base-period"></div>
               </div>
             </div>
-            <div class="sheet-modal salary-sheet country-adjustment-sheet" data-backdrop="true" data-swipe-to-close="true">
-              <div class="sheet-modal-inner">
-                <div class="sheet-swipe-handle" aria-hidden="true"></div>
-                <div class="sheet-header">
-                  <div class="sheet-heading"><strong id="country-adjustment-title"></strong><span id="country-adjustment-subtitle"></span></div>
-                  <a href="#" class="link sheet-close" id="country-adjustment-done"></a>
-                </div>
-                <div class="page-content sheet-content">
-                  <div class="list list-strong list-dividers"><ul id="country-adjustment-options"></ul></div>
-                  <div class="country-adjustment-empty display-none" id="country-adjustment-empty"></div>
-                </div>
+          </div>
+          <div class="sheet-modal salary-sheet country-adjustment-sheet" data-backdrop="true" data-swipe-to-close="true">
+            <div class="sheet-modal-inner">
+              <div class="sheet-swipe-handle" aria-hidden="true"></div>
+              <div class="sheet-header">
+                <div class="sheet-heading"><strong id="country-adjustment-title"></strong><span id="country-adjustment-subtitle"></span></div>
+                <a href="#" class="link sheet-close" id="country-adjustment-done"></a>
+              </div>
+              <div class="page-content sheet-content">
+                <div class="list list-strong list-dividers"><ul id="country-adjustment-options"></ul></div>
+                <div class="country-adjustment-empty display-none" id="country-adjustment-empty"></div>
               </div>
             </div>
           </div>
@@ -2028,6 +2070,7 @@
         $('lbl-tabCompare').textContent = $('compare-heading').textContent = t.compare;
         $('lbl-tabSaved').textContent = $('saved-heading').textContent = t.saved;
         $('compare-add-label').textContent = t.addCountry;
+        $('open-country-picker').setAttribute('aria-label', t.addCountry);
         $('compare-picker-title').textContent = t.selectCountries;
         $('country-adjustment-done').textContent = t.done;
         $('country-adjustment-empty').textContent = t.noQuickAdjustments;
@@ -2091,14 +2134,16 @@
               }
             });
             const netPct = result.gross > 0 ? Math.round(result.net / result.gross * 100) : 0;
-            const taxPct = Math.max(0, 100 - netPct);
+            const taxPct = result.gross > 0 ? Math.max(0, 100 - netPct) : 0;
             const isLeader = ranked[0]?.code === code;
             const head = scenarioElement('div', undefined, 'compare-card-head');
             const name = scenarioElement('div', undefined, 'compare-country-name');
             name.append(scenarioElement('span', getCountryFlag(code), 'flag'), scenarioElement('span', getCountryLabel(code)));
-            name.append(scenarioElement('span',
-              isLeader ? t.leader : `−${scenarioMoney(topNet - result.net, code, comparison.period)}`,
-              isLeader ? 'badge color-green compare-rank' : 'badge color-red compare-rank'));
+            if (topNet > 0) {
+              name.append(scenarioElement('span',
+                isLeader ? t.leader : `−${scenarioMoney(topNet - result.net, code, comparison.period)}`,
+                isLeader ? 'badge color-green compare-rank' : 'badge color-red compare-rank'));
+            }
             const net = scenarioElement('div', undefined, 'compare-net');
             net.append(scenarioElement('strong', scenarioMoney(result.net, code, comparison.period)), scenarioElement('span', t.netLabel));
             head.append(name, net);
@@ -2114,8 +2159,8 @@
             taxSegment.style.width = taxPct + '%';
             track.append(netSegment, taxSegment);
             const foot = scenarioElement('div', undefined, 'compare-card-foot');
-            foot.append(scenarioElement('span', `${t.taxes}: ${taxPct}%`),
-              scenarioElement('span', `${t.employerCost}: ${scenarioMoney(result.totalEmployerCost, code, comparison.period)}`));
+            foot.append(scenarioElement('span', `${t.taxes}: ${result.gross > 0 ? `${taxPct}%` : '—'}`),
+              scenarioElement('span', `${t.employerTab}: ${scenarioMoney(result.totalEmployerCost, code, comparison.period)}`));
             details.append(head, track, foot);
             content.append(details, menu);
             card.appendChild(content);
@@ -2167,8 +2212,8 @@
         $('country-adjustment-title').textContent = t.optionsSection;
         $('country-adjustment-subtitle').textContent = `${getCountryFlag(code)} ${getCountryLabel(code)}`;
 
-        function addRow(labelText, control) {
-          const row = scenarioElement('li', undefined, 'item-content');
+        function addRow(labelText, control, className = '') {
+          const row = scenarioElement('li', undefined, `item-content ${className}`);
           const inner = scenarioElement('div', undefined, 'item-inner');
           inner.append(scenarioElement('div', labelText, 'item-title'));
           const after = scenarioElement('div', undefined, 'item-after');
@@ -2202,7 +2247,9 @@
             options.taxBook = toggle.checked;
             renderComparisonResults();
           });
-          addRow(t[country.taxBookLabel || 'taxBook'], toggle);
+          const toggleLabel = scenarioElement('label', undefined, 'toggle color-blue');
+          toggleLabel.append(toggle, scenarioElement('span', undefined, 'toggle-icon'));
+          addRow(t[country.taxBookLabel || 'taxBook'], toggleLabel, 'adjustment-toggle');
         }
 
         if (country.dependents) {

@@ -69,6 +69,39 @@ test('comparison applies saved country options independently and restores global
   assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
 });
 
+test('empty comparison does not show a leader or a 100% tax rate', () => {
+  const context = createContext();
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function renderComparisonResults() {');
+  const end = html.indexOf('      function renderComparePicker()', start);
+  assert.ok(start !== -1 && end !== -1);
+  vm.runInContext(`
+    const makeElement = tag => ({
+      tag, children: [], style: {}, attrs: {}, textContent: '', className: '',
+      append(...nodes) { this.children.push(...nodes); },
+      appendChild(node) { this.children.push(node); },
+      replaceChildren() { this.children = []; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+      addEventListener() {},
+    });
+    const results = makeElement('div');
+    const document = { createElement: makeElement };
+    const $ = () => results;
+    const getCountryLabel = code => code;
+    const getCountryFlag = () => '';
+    const round2 = value => Math.round(value * 100) / 100;
+    I18N.en = { taxes: 'Taxes', netLabel: 'Net', employerTab: 'Employer', optionsSection: 'Adjustments' };
+    comparison = { amount: 0, mode: 'gross', period: 2, countries: ['lv'] };
+  ` + html.slice(start, end) + `
+    renderComparisonResults();
+    const descendants = node => [node, ...node.children.flatMap(descendants)];
+    const rendered = descendants(results);
+  `, context);
+  assert.equal(vm.runInContext("rendered.some(node => node.className.includes('compare-rank'))", context), false);
+  assert.equal(vm.runInContext("rendered.find(node => node.className === 'ratio-tax').style.width", context), '0%');
+  assert.equal(vm.runInContext("rendered.some(node => node.textContent === 'Taxes: —')", context), true);
+});
+
 test('saved settings restore independent rate snapshots and adjustments', () => {
   const context = createContext();
   vm.runInContext(`
