@@ -77,3 +77,32 @@ test('short, vertical, cancelled and multi-touch gestures do not change country'
   dispatch('touchend', [], [touch(20, 100)]);
   assert.deepEqual(applied, []);
 });
+
+test('tax settings country label follows the selected country and language', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function syncSelectionLabels() {');
+  const end = html.indexOf('      function updateSalaryPresets()', start);
+  assert.ok(start !== -1 && end !== -1);
+  const elements = { 'settings-tax-country': {}, 'context-summary': {} };
+  const context = {
+    countryCurrent: {}, sourceModeCurrent: {}, inputPeriodCurrent: {}, langCurrent: {},
+    currentCountry: 'lv', currentLang: 'en', lastEdited: 'gross', inputPeriod: 2,
+    COUNTRIES: { lv: { currency: 'EUR' }, de: { currency: 'EUR' } },
+    I18N: { en: { periodMonthly: 'Monthly' }, de: { periodMonthly: 'Monatlich' } },
+    document: { querySelectorAll: () => [] },
+    $: id => elements[id],
+    getCountryFlag: country => country.toUpperCase(),
+    getCountryLabel: country => ({ en: { lv: 'Latvia', de: 'Germany' }, de: { lv: 'Lettland', de: 'Deutschland' } })[context.currentLang][country],
+    getModeLabel: () => 'Gross',
+    getLanguageLabel: lang => lang,
+  };
+  vm.runInNewContext(html.slice(start, end), context);
+  context.syncSelectionLabels();
+  assert.equal(elements['settings-tax-country'].textContent, 'LV Latvia');
+  context.currentCountry = 'de';
+  context.syncSelectionLabels();
+  assert.equal(elements['settings-tax-country'].textContent, 'DE Germany');
+  context.currentLang = 'de';
+  context.syncSelectionLabels();
+  assert.equal(elements['settings-tax-country'].textContent, 'DE Deutschland');
+});

@@ -40,7 +40,8 @@ The summary bar shows net and employee deductions as shares of gross salary
 (100%), with employer contributions shown separately beyond gross.
 Select the summary card to open the detailed breakdown, or its three-dot menu
 to adjust the calculator's country-specific options. Country estimate notes
-also open in sheets.
+also open in sheets. Settings identifies the selected country above its tax
+settings; change countries in the calculator's context pill.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
