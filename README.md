@@ -122,6 +122,13 @@ parameters; Spain, Portugal, and Greece use representative national estimates.
 The interface is available in German, French, Spanish, Portuguese, Italian, and
 Greek in addition to the existing languages. Netherlands and Belgium provide
 simplified 2026 estimates, and the interface includes a Dutch translation.
+The Dutch estimate assumes a full year below state pension age, applies the
+2026 combined income-tax and national-insurance bands and general and labour
+credits, and treats the salary as the only income. The optional expat facility
+is modeled as a tax-free portion of the entered gross salary, subject to the
+salary floor and annual cap. Pension premiums, other income, other personal
+credits, and contract-specific costs are excluded; employer contributions use
+an editable approximation.
 
 Sources: [VMI 2026 income-tax changes](https://www.vmi.lt/evmi/gyventoju-pajamu-mokescio-pakeitimai-nuo-2026-m.),
 [VMI NPD amounts](https://www.vmi.lt/evmi/documents/20142/391008/NPD%20dyd%C5%BEiai.pdf/8ddb3f8e-4628-1e17-9711-40d377742105),

@@ -213,9 +213,12 @@
   },
   "nl": {
     "sources": [
-      { "title": "Dutch Tax Administration: income-tax brackets", "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/hoeveel-inkomstenbelasting-betalen" }
+      { "title": "Dutch Tax Administration: 2026 wage tax and national insurance brackets", "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-1-brackets-wage-tax-national-insurance-contributions-2026" },
+      { "title": "Dutch Tax Administration: 2026 tax credits", "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2026/table-2a-2b-tax-credits-2026" },
+      { "title": "Dutch Tax Administration: expat scheme and 2026 cap", "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/etraterritorial_costs_and_the_30percent-facility/content_of_the_facility/content_of_the_facility" },
+      { "title": "Dutch Tax Administration: expat scheme salary requirements", "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/etraterritorial_costs_and_the_30percent-facility/conditions_attached_to_the_30percent-facility/expertise_requirement" }
     ],
-    "years": { "2026": { "sources": [0] } }
+    "years": { "2026": { "sources": [0, 1, 2, 3] } }
   },
   "no": {
     "sources": [

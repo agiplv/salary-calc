@@ -1,32 +1,30 @@
 const NL_RATES = {
-  employeeSocial: 0.2765,
   employerSocial: 0.2500,
-  incomeTaxAllowance: 11700,
-  generalTaxCredit: 3070,
+  generalTaxCredit: 3115,
   rulingEligible: 0,
   rulingRate: 0.30,
   rulingExemptionCap: 78600,
   rulingMinimumTaxableSalary: 48013,
-  incomeTaxBrackets: [
-    { limit: 38441, rate: 0.3582 },
-    { limit: 76817, rate: 0.3748 },
-    { limit: Infinity, rate: 0.4950 },
-  ],
 };
 
 function nlIncomeTax(annualTaxableIncome) {
-  let tax = 0;
-  let previous = 0;
-  for (const band of NL_RATES.incomeTaxBrackets) {
-    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
-    previous = band.limit;
-  }
-  return Math.max(0, tax - NL_RATES.generalTaxCredit);
+  const income = Math.max(0, annualTaxableIncome);
+  const tax = Math.min(income, 38883) * 0.3575
+    + Math.max(0, Math.min(income, 78426) - 38883) * 0.3756
+    + Math.max(0, income - 78426) * 0.495;
+  const generalCredit = Math.max(0, NL_RATES.generalTaxCredit - Math.max(0, income - 29736) * 0.06398);
+  let labourCredit;
+  // Keep the published rounded credit amounts continuous at bracket boundaries.
+  if (income <= 11965) labourCredit = income * 0.08324;
+  else if (income <= 25845) labourCredit = Math.min(5300, 11965 * 0.08324 + (income - 11965) * 0.31009);
+  else if (income <= 45592) labourCredit = Math.min(5685, 5300 + (income - 25845) * 0.0195);
+  else labourCredit = Math.max(0, 5685 - (income - 45592) * 0.0651);
+  const credits = Math.min(tax, generalCredit + labourCredit);
+  return { tax: tax - credits, credits };
 }
 
 function nlBreakdownFromGross(gross) {
   const annualGross = gross * 12;
-  const employeeSocial = gross * NL_RATES.employeeSocial;
   const rulingExemption = NL_RATES.rulingEligible
     ? Math.min(
       annualGross * NL_RATES.rulingRate,
@@ -34,19 +32,18 @@ function nlBreakdownFromGross(gross) {
       Math.max(0, annualGross - NL_RATES.rulingMinimumTaxableSalary),
     )
     : 0;
-  const taxableAnnualGross = annualGross - rulingExemption;
-  const taxableBase = Math.max(0, taxableAnnualGross - NL_RATES.incomeTaxAllowance);
-  const incomeTax = nlIncomeTax(taxableBase) / 12;
+  const taxableBase = Math.max(0, annualGross - rulingExemption);
+  const tax = nlIncomeTax(taxableBase);
+  const incomeTax = tax.tax / 12;
   const employerContributions = gross * NL_RATES.employerSocial;
   const totalEmployerCost = gross + employerContributions;
-  const net = gross - employeeSocial - incomeTax;
+  const net = gross - incomeTax;
   return {
     gross,
     net,
-    employeeSocial,
     incomeTax,
     employerContributions,
-    deductions: NL_RATES.incomeTaxAllowance / 12,
+    deductions: tax.credits / 12,
     taxableBase: taxableBase / 12,
     totalEmployerCost,
   };
@@ -103,15 +100,12 @@ registerCountry({
     },
   ],
   breakdown: [
-    { label: 'nlEmployeeSocial', value: 'employeeSocial' },
-    { label: 'nlIncomeTax', value: 'incomeTax' },
+    { label: 'nlCombinedTax', value: 'incomeTax' },
     { label: 'nlEmployerSocial', value: 'employerContributions' },
-    { label: 'nlDeductions', value: 'deductions' },
+    { label: 'nlAppliedCredits', value: 'deductions' },
   ],
   settings: [
-    { label: 'settingNlEmployeeSocial', rate: 'employeeSocial', percent: true },
     { label: 'settingNlEmployerSocial', rate: 'employerSocial', percent: true },
-    { label: 'settingNlIncomeTaxAllowance', rate: 'incomeTaxAllowance' },
     { label: 'settingNlTaxCredit', rate: 'generalTaxCredit' },
   ],
 });
