@@ -122,13 +122,13 @@ test('saved settings restore independent rate snapshots and adjustments', () => 
   const context = createContext();
   vm.runInContext(`
     const savedSettings = snapshotSettings(['lv', 'de']);
-    COUNTRIES.lv.rates.iin = 0.5;
+    COUNTRIES.lv.rates.incomeTaxLow = 0.5;
     COUNTRIES.de.rates.pensionRate = 0.7;
     taxBookToggle.checked = false;
     dependentsSelect.value = '0';
     restoreSettings(savedSettings);
   `, context);
-  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.255);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.incomeTaxLow', context), 0.255);
   assert.equal(vm.runInContext('COUNTRIES.de.rates.pensionRate', context), 0.093);
   assert.equal(vm.runInContext('taxBookToggle.checked', context), true);
   assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
@@ -145,6 +145,22 @@ test('saved scenarios reject mismatched currencies and unexpected rate countries
   assert.equal(vm.runInContext("validScenario({ ...item, countries: ['lv', 'no'] })", context), false);
   assert.equal(vm.runInContext("validScenario({ ...item, settings: { ...item.settings, rates: { ...item.settings.rates, no: {} } } })", context), false);
   assert.equal(vm.runInContext("validScenario({ ...item, countryOptions: { ...item.countryOptions, lv: { taxBook: 'yes', dependents: 2 } } })", context), false);
+});
+
+test('saved scenarios accept only tax years supported by every included country', () => {
+  const context = createContext();
+  vm.runInContext(`
+    const calculation = {
+      type: 'calculation', title: '2027 Latvia', amount: 4000, mode: 'gross', period: 2,
+      country: 'lv', outputPeriod: 2, taxYear: '2027',
+      settings: { rates: { lv: { ...COUNTRIES.lv.rates } }, taxBook: true, dependents: 0 },
+    };
+  `, context);
+  assert.equal(vm.runInContext('validScenario(calculation)', context), true);
+  assert.equal(vm.runInContext(
+    "validScenario({ ...calculation, country: 'de', settings: { ...calculation.settings, rates: { de: { ...COUNTRIES.de.rates } } } })",
+    context,
+  ), false);
 });
 
 test('failed storage writes do not update the in-memory saved list', () => {
@@ -169,16 +185,16 @@ test('saved summaries use stored tax settings without changing current settings'
       countryOptions: { lv: { taxBook: false, dependents: 0 }, de: { taxBook: false, dependents: 2 } } };
     const initialCalcSummary = savedSummary(calc);
     const initialCompSummary = savedSummary(comp);
-    COUNTRIES.lv.rates.iin = 0.5;
+    COUNTRIES.lv.rates.incomeTaxLow = 0.5;
     taxBookToggle.checked = false;
   `, context);
   assert.equal(vm.runInContext('savedSummary(calc)', context), vm.runInContext('initialCalcSummary', context));
   assert.equal(vm.runInContext('savedSummary(comp)', context), vm.runInContext('initialCompSummary', context));
   assert.match(vm.runInContext('savedSummary(calc)', context), /Gross:.*\nNet:.*\nEmployer:/);
   assert.match(vm.runInContext('savedSummary(comp)', context), /LV.*Net:.*\nDE.*Net:|DE.*Net:.*\nLV.*Net:/);
-  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.5);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.incomeTaxLow', context), 0.5);
   assert.equal(vm.runInContext('taxBookToggle.checked', context), false);
   assert.throws(() => vm.runInContext("withSavedSettings(calc, () => { throw new Error('test'); })", context), /test/);
-  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.5);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.incomeTaxLow', context), 0.5);
   assert.equal(vm.runInContext('taxBookToggle.checked', context), false);
 });
