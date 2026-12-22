@@ -1,5 +1,11 @@
 I18N.fr = {
   ...I18N.en,
+  compare: 'Comparer', saved: 'Enregistrés', saveScenario: 'Enregistrer', saveCalculation: 'Enregistrer le calcul', saveComparison: 'Enregistrer la comparaison',
+  amount: 'Montant', currency: 'Devise', compareNote: 'Le même montant et la même devise sont utilisés sans conversion. Les estimations utilisent les paramètres fiscaux actuels.',
+  chooseCountries: 'Choisissez 1 à 5 pays.', useCalculator: 'Utiliser les données du calculateur', savedNote: 'Enregistré sur cet appareil avec les paramètres fiscaux utilisés.',
+  nothingSaved: 'Aucun élément enregistré.', openScenario: 'Ouvrir', renameScenario: 'Renommer', deleteScenario: 'Supprimer', scenarioName: 'Nom',
+  storageError: 'Lecture ou enregistrement impossible. Vérifiez le stockage du navigateur.', enterAmount: 'Saisissez un salaire supérieur à zéro.',
+  scenarioSaved: 'Enregistré sur cet appareil.', calculation: 'Calcul', comparison: 'Comparaison',
   employerContributions: "Cotisations employeur",
   swipeCountry: "↔ Balayez le salaire pour changer de pays",
   title: "Calculateur de salaire",

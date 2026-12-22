@@ -1,5 +1,11 @@
 I18N.it = {
   ...I18N.en,
+  compare: 'Confronta', saved: 'Salvati', saveScenario: 'Salva', saveCalculation: 'Salva calcolo', saveComparison: 'Salva confronto',
+  amount: 'Importo', currency: 'Valuta', compareNote: 'Si usano lo stesso importo e la stessa valuta senza conversione. Le stime usano le impostazioni fiscali correnti.',
+  chooseCountries: 'Seleziona da 1 a 5 paesi.', useCalculator: 'Usa i dati del calcolatore', savedNote: 'Salvato su questo dispositivo con le impostazioni fiscali utilizzate.',
+  nothingSaved: 'Nessun elemento salvato.', openScenario: 'Apri', renameScenario: 'Rinomina', deleteScenario: 'Elimina', scenarioName: 'Nome',
+  storageError: 'Impossibile leggere o salvare i dati. Controlla la memoria del browser.', enterAmount: 'Inserisci uno stipendio superiore a zero.',
+  scenarioSaved: 'Salvato su questo dispositivo.', calculation: 'Calcolo', comparison: 'Confronto',
   employerContributions: "Contributi del datore di lavoro",
   swipeCountry: "↔ Scorri sullo stipendio per cambiare paese",
   title: "Calcolatore dello stipendio",

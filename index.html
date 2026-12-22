@@ -281,6 +281,55 @@
       .salary-summary-row .item-after { margin-top: 4px; font-size: 15px; }
       #breakdown-section { margin-top: 12px; }
       #tab-settings { padding-top: calc(18px + var(--f7-safe-area-top)); }
+      #tab-compare, #tab-saved { padding: calc(8px + var(--f7-safe-area-top)) 18px 110px; }
+      .scenario-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; margin: 0 2px 8px; }
+      .scenario-header h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(24px, 6.6vw, 32px); letter-spacing: -.04em; }
+      .scenario-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .scenario-header .button {
+        width: 40px; height: 40px; min-width: 40px; padding: 0;
+        border-radius: 999px; border: 1px solid var(--salary-card-border);
+        background: var(--salary-glass); color: #0a84ff;
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        font-size: 19px;
+      }
+      .scenario-add-button {
+        height: 48px !important; width: auto !important; min-width: 112px !important;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 0 8px !important; border-radius: 999px !important; font-size: 14px; white-space: nowrap;
+      }
+      .scenario-card { margin: 12px 0; }
+      .saved-card-title { margin: 0; font-size: 19px; font-weight: 700; }
+      .saved-card-net { color: var(--f7-color-green); font-size: 22px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .saved-card-meta { color: var(--salary-muted); font-size: 13px; overflow-wrap: anywhere; }
+      .saved-card-countries { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .saved-card-countries .chip { margin: 0; }
+      .saved-card-actions { display: flex; justify-content: space-around; gap: 8px; }
+      .saved-card-actions > * { min-width: 0; white-space: normal; text-align: center; }
+      .saved-card-actions .button { width: auto; min-height: 40px; padding: 0 12px; font-size: 13px; flex: 0 1 auto; }
+      .scenario-message { color: var(--salary-muted); font-size: 13px; }
+      .saved-segments { margin: 12px 0; }
+      .compare-base-pill { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; margin: 2px 0 10px; padding: 0 20px; border: 1px solid var(--salary-card-border); border-radius: 999px; background: var(--salary-glass); color: var(--f7-text-color); font-size: 16px; font-weight: 700; }
+      .compare-card { margin: 10px 0; }
+      .compare-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .compare-country-name { display: grid; grid-template-columns: 28px max-content; align-items: center; column-gap: 10px; min-width: 0; font-size: 24px; font-weight: 700; }
+      .compare-country-name .flag { font-size: 23px; }
+      .compare-net { min-width: 128px; text-align: right; }
+      .compare-net strong { display: block; color: #30d158; font-size: clamp(24px, 7vw, 34px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+      .compare-net span { color: var(--salary-muted); font-size: 15px; }
+      .compare-rank { grid-column: 2; justify-self: start; display: inline-block; margin-top: 5px; font-size: 12px; }
+      .compare-card .ratio-track { height: 12px; display: flex; gap: 2px; margin: 18px 0 12px; border-radius: 999px; overflow: hidden; background: rgba(118,118,128,.18); }
+      .compare-card .ratio-net { background: #0a84ff; }
+      .compare-card .ratio-tax { background: #ff6961; }
+      .compare-card-foot { display: flex; justify-content: space-between; gap: 12px; color: var(--salary-muted); font-size: 15px; }
+      .compare-country-sheet { max-height: 84%; }
+      .compare-country-sheet .sheet-modal-inner { max-height: 84vh; }
+      .compare-country-sheet .sheet-content { padding: 0 0 calc(18px + var(--f7-safe-area-bottom)); }
+      .compare-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 4px 12px; }
+      .compare-picker-header strong { font-size: 24px; letter-spacing: -.03em; }
+      .compare-picker-header span { color: var(--salary-muted); font-size: 13px; }
+      .compare-picker-header a { color: #0a84ff; font-weight: 700; }
+      .calculator-header .save-button { width: 40px; flex-shrink: 0; font-size: 20px; }
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
         box-sizing: border-box; border-radius: 999px;
@@ -335,6 +384,14 @@
                   </i>
                   <span class="tabbar-label" id="lbl-tabCalculator">Calculator</span>
                 </a>
+                <a href="#tab-compare" class="tab-link">
+                  <i class="icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20v-6M12 20V4M19 20V9"></path></svg></i>
+                  <span class="tabbar-label" id="lbl-tabCompare">Compare</span>
+                </a>
+                <a href="#tab-saved" class="tab-link">
+                  <i class="icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4z"></path></svg></i>
+                  <span class="tabbar-label" id="lbl-tabSaved">Saved</span>
+                </a>
                 <a href="#tab-settings" class="tab-link">
                   <i class="icon" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
@@ -361,6 +418,7 @@
                   <a href="#" class="button sheet-open context-button" data-sheet=".context-sheet">
                     <span id="context-summary"></span><span aria-hidden="true">⌄</span>
                   </a>
+                  <button type="button" class="button save-button" id="save-calculation">☆</button>
                   <a href="#" class="button sheet-open info-button" data-sheet=".info-sheet" id="info-button">ⓘ</a>
                 </div>
                 <div class="list list-strong list-dividers inset salary-inputs-list">
@@ -643,6 +701,29 @@
                 </div>
                 <div class="block"></div>
               </div>
+              <div class="page-content tab" id="tab-compare">
+                <div class="scenario-header">
+                  <h1 id="compare-heading"></h1>
+                  <div class="scenario-header-actions">
+                    <button type="button" class="button" id="save-comparison" aria-label="Save comparison"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button>
+                    <button type="button" class="button scenario-add-button" id="open-country-picker"><span aria-hidden="true">＋</span><span id="compare-add-label"></span></button>
+                  </div>
+                </div>
+                <button type="button" class="button button-outline compare-base-pill" id="open-compare-base">
+                  <span id="compare-base-text"></span>
+                  <span aria-hidden="true">⌄</span>
+                </button>
+                <div id="compare-results"></div>
+                <p class="block-footer" id="compare-note"></p>
+              </div>
+              <div class="page-content tab" id="tab-saved">
+                <h1 id="saved-heading"></h1>
+                <div class="segmented segmented-strong saved-segments" role="tablist">
+                  <button type="button" class="button button-active" id="saved-calculations" role="tab" aria-selected="true"></button>
+                  <button type="button" class="button" id="saved-comparisons" role="tab" aria-selected="false"></button>
+                </div>
+                <div id="saved-results"></div>
+              </div>
               <div class="page-content tab" id="tab-settings">
                 <h1 class="settings-heading" id="settings-heading">Settings</h1>
                 <div class="list list-strong list-dividers inset">
@@ -731,6 +812,43 @@
               <div class="page-content sheet-content" id="breakdown-sheet-content"></div>
             </div>
           </div>
+          <div class="sheet-modal salary-sheet compare-country-sheet" data-backdrop="true" data-swipe-to-close="true" id="compare-country-sheet">
+            <div class="sheet-modal-inner">
+              <div class="sheet-swipe-handle" aria-hidden="true"></div>
+              <div class="page-content sheet-content">
+                <div class="compare-picker-header">
+                  <div><strong id="compare-picker-title"></strong><br><span id="compare-picker-count"></span></div>
+                  <a href="#" class="link sheet-close" id="compare-picker-done"></a>
+                </div>
+                <div class="list list-strong list-dividers inset compare-country-list" id="compare-country-list"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sheet-modal salary-sheet compare-base-sheet" data-backdrop="true" data-swipe-to-close="true" id="compare-base-sheet">
+            <div class="sheet-modal-inner">
+              <div class="sheet-swipe-handle" aria-hidden="true"></div>
+              <div class="toolbar"><div class="toolbar-inner">
+                <strong id="compare-base-title"></strong>
+                <a href="#" class="link sheet-close" id="compare-base-done"></a>
+              </div></div>
+              <div class="page-content sheet-content">
+                <div class="list list-strong list-dividers inset">
+                  <ul>
+                    <li class="item-content item-input item-input-outline">
+                      <div class="item-inner">
+                        <div class="item-title item-label" id="compare-base-amount-label"></div>
+                        <div class="item-input-wrap"><input id="compare-base-amount" type="number" min="0" step="any" inputmode="decimal"></div>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div class="block-title" id="compare-base-mode-label"></div>
+                <div class="segmented segmented-strong inset" id="compare-base-mode"></div>
+                <div class="block-title" id="compare-base-period-label"></div>
+                <div class="segmented segmented-strong inset" id="compare-base-period"></div>
+              </div>
+            </div>
+          </div>
           <div class="sheet-modal salary-sheet info-sheet" data-backdrop="true" data-swipe-to-close="true">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
@@ -745,20 +863,20 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary2"></script>
-    <script src="translations/lv.js?v=salary2"></script>
-    <script src="translations/ru.js?v=salary2"></script>
-    <script src="translations/fi.js?v=salary2"></script>
-    <script src="translations/sv.js?v=salary2"></script>
-    <script src="translations/no.js?v=salary2"></script>
-    <script src="translations/lt.js?v=salary2"></script>
-    <script src="translations/de.js?v=salary2"></script>
-    <script src="translations/fr.js?v=salary2"></script>
-    <script src="translations/es.js?v=salary2"></script>
-    <script src="translations/pt.js?v=salary2"></script>
-    <script src="translations/it.js?v=salary2"></script>
-    <script src="translations/el.js?v=salary2"></script>
-    <script src="translations/nl.js?v=salary2"></script>
+    <script src="translations/en.js?v=salary6"></script>
+    <script src="translations/lv.js?v=salary6"></script>
+    <script src="translations/ru.js?v=salary6"></script>
+    <script src="translations/fi.js?v=salary6"></script>
+    <script src="translations/sv.js?v=salary6"></script>
+    <script src="translations/no.js?v=salary6"></script>
+    <script src="translations/lt.js?v=salary6"></script>
+    <script src="translations/de.js?v=salary6"></script>
+    <script src="translations/fr.js?v=salary6"></script>
+    <script src="translations/es.js?v=salary6"></script>
+    <script src="translations/pt.js?v=salary6"></script>
+    <script src="translations/it.js?v=salary6"></script>
+    <script src="translations/el.js?v=salary6"></script>
+    <script src="translations/nl.js?v=salary6"></script>
     <script src="translations/countries.js?v=salary2"></script>
     <script src="countries.generated.js?v=771b23a"></script>
     <script>
@@ -1178,6 +1296,7 @@
         document.documentElement.lang = lang;
         initializeLabels();
         recalc();
+        renderScenarioUI();
       }
 
       function bindTaxInput(input, onChange) {
@@ -1431,6 +1550,493 @@
         });
       });
 
+      // Comparison uses the same monthly calculators and settings as the main view.
+      const scenarioStorageKey = 'salary-calc-scenarios-v1';
+      const periods = ['hourly', 'daily', 'monthly', 'yearly'];
+      const modes = ['gross', 'net', 'employer'];
+      let comparison = null;
+      let savedScenarios = [];
+      let savedScenarioType = 'calculation';
+      let storageAvailable = true;
+
+      function snapshotSettings(countries) {
+        return {
+          rates: Object.fromEntries(countries.map(code => [code, JSON.parse(JSON.stringify(COUNTRIES[code].rates))])),
+          quick: Object.fromEntries(countries.map(code => [code, Object.fromEntries(
+            Array.from(quickTaxSettingsList.querySelectorAll(`[data-country="${code}"] select`))
+              .map(select => [select.dataset.quickAdjustment, select.value]),
+          )])),
+          taxBook: taxBookToggle.checked,
+          dependents: getDependents(),
+        };
+      }
+
+      function restoreSettings(settings) {
+        // Keep the rate objects referenced by the country calculators intact.
+        function restoreRates(target, source) {
+          Object.keys(target).forEach(key => {
+            if (typeof target[key] === 'number' && typeof source?.[key] === 'number' && Number.isFinite(source[key])) {
+              target[key] = source[key];
+            } else if (target[key] && typeof target[key] === 'object' && source?.[key] && typeof source[key] === 'object') {
+              restoreRates(target[key], source[key]);
+            }
+          });
+        }
+        Object.entries(settings.rates).forEach(([code, rates]) => {
+          const config = COUNTRIES[code];
+          restoreRates(config.rates, rates);
+          config.settings.forEach(setting => setTaxInputValue(setting.input, config.rates[setting.rate], setting.percent));
+          quickTaxSettingsList.querySelectorAll(`[data-country="${code}"] select`).forEach(select => {
+            const value = settings.quick?.[code]?.[select.dataset.quickAdjustment];
+            if (Array.from(select.options).some(option => option.value === value)) select.value = value;
+          });
+        });
+        taxBookToggle.checked = settings.taxBook;
+        dependentsSelect.value = String(settings.dependents);
+        dependentsValue.textContent = dependentsSelect.value;
+      }
+
+      function validScenario(item) {
+        const codes = item?.type === 'calculation' ? [item.country] : item?.countries;
+        return (item?.type === 'calculation' || item?.type === 'comparison')
+          && typeof item.title === 'string' && Number.isFinite(item.amount) && item.amount > 0
+          && modes.includes(item.mode) && Number.isInteger(item.period) && item.period >= 0 && item.period < 4
+          && Array.isArray(codes) && codes.length > 0 && codes.length <= 5 && new Set(codes).size === codes.length
+          && codes.every(code => typeof code === 'string' && Object.hasOwn(COUNTRIES, code))
+          && codes.every(code => COUNTRIES[code].currency === COUNTRIES[codes[0]].currency)
+          && item.settings && typeof item.settings.rates === 'object' && item.settings.rates !== null
+          && Object.keys(item.settings.rates).every(code => codes.includes(code))
+          && codes.every(code => Object.hasOwn(item.settings.rates, code) && item.settings.rates[code] && typeof item.settings.rates[code] === 'object')
+          && typeof item.settings.taxBook === 'boolean' && Number.isInteger(item.settings.dependents)
+          && item.settings.dependents >= 0 && item.settings.dependents <= 5
+          && (item.type !== 'calculation' || (Number.isInteger(item.outputPeriod) && item.outputPeriod >= 0 && item.outputPeriod < 4));
+      }
+
+      function loadScenarios() {
+        try {
+          const raw = localStorage.getItem(scenarioStorageKey);
+          if (!raw) {
+            const compCodes = ['lv', 'ee', 'de'].filter(code => VALID_COUNTRIES.includes(code));
+            const sampleComparison = {
+                type: 'comparison',
+                title: I18N[currentLang].sampleComparisonTitle,
+                amount: 4000,
+                mode: 'gross',
+                period: 2,
+                countries: compCodes,
+                date: saveDate(),
+                settings: snapshotSettings(compCodes),
+              };
+            const sampleCalculation = {
+                type: 'calculation',
+                title: I18N[currentLang].sampleCalculationTitle,
+                amount: 4000,
+                mode: 'gross',
+                period: 2,
+                country: 'de',
+                outputPeriod: 2,
+                date: saveDate(),
+                settings: snapshotSettings(['de']),
+              };
+            const sampleLeader = savedNetForComparison(sampleComparison);
+            const sampleResult = savedResultForCalculation(sampleCalculation);
+            sampleComparison.leader = sampleLeader?.code;
+            sampleComparison.savedNet = sampleLeader?.net;
+            sampleComparison.savedGross = sampleLeader?.gross;
+            sampleCalculation.savedNet = sampleResult.net;
+            sampleCalculation.savedGross = sampleResult.gross;
+            savedScenarios = [sampleComparison, sampleCalculation];
+            persistScenarios(savedScenarios);
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.every(validScenario)) throw new Error('Invalid saved scenarios');
+          savedScenarios = parsed;
+        } catch (error) {
+          storageAvailable = false;
+          console.error('Unable to read saved scenarios:', error);
+          alert(I18N[currentLang].storageError);
+        }
+      }
+
+      function persistScenarios(next) {
+        if (!storageAvailable) {
+          alert(I18N[currentLang].storageError);
+          return false;
+        }
+        try {
+          localStorage.setItem(scenarioStorageKey, JSON.stringify(next));
+          savedScenarios = next;
+          return true;
+        } catch (error) {
+          console.error('Unable to save scenarios:', error);
+          alert(I18N[currentLang].storageError);
+          return false;
+        }
+      }
+
+      function calculatorInputs() {
+        return { amount: parseAmount(getInputByMode(lastEdited).value), mode: lastEdited, period: inputPeriod };
+      }
+
+      function useCalculatorForComparison() {
+        const currency = COUNTRIES[currentCountry].currency;
+        const countries = comparison?.currency === currency ? comparison.countries
+          : [currentCountry, ...['lv', 'ee', 'de'].filter(code =>
+            code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency),
+          ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code) && COUNTRIES[code].currency === currency)].slice(0, 3);
+        comparison = { ...calculatorInputs(), currency, countries };
+        renderScenarioUI();
+      }
+
+      function calculateComparison(code) {
+        const calculator = COUNTRIES[code].calculator;
+        const amount = comparison.amount / periodFactor(comparison.period);
+        if (!amount) return { gross: 0, net: 0, totalEmployerCost: 0 };
+        const gross = comparison.mode === 'net' ? calculator.grossFromNet(amount)
+          : comparison.mode === 'employer' ? calculator.grossFromEmployerCost(amount) : amount;
+        return calculator.breakdownFromGross(gross);
+      }
+
+      function scenarioMoney(value, code, period) {
+        return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
+      }
+
+      function scenarioElement(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text !== undefined) element.textContent = text;
+        if (className) element.className = className;
+        return element;
+      }
+
+      function scenarioButton(text, handler) {
+        const button = scenarioElement('button', text, 'button');
+        button.type = 'button';
+        button.addEventListener('click', handler);
+        return button;
+      }
+
+      function savedResultForCalculation(item) {
+        const calculator = COUNTRIES[item.country].calculator;
+        const input = item.amount / periodFactor(item.period);
+        const gross = item.mode === 'net' ? calculator.grossFromNet(input)
+          : item.mode === 'employer' ? calculator.grossFromEmployerCost(input) : input;
+        return calculator.breakdownFromGross(gross);
+      }
+
+      function savedNetForComparison(item) {
+        const previous = comparison;
+        comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries] };
+        try {
+          return item.countries.map(code => ({ code, ...calculateComparison(code) }))
+            .sort((a, b) => b.net - a.net)[0];
+        } finally {
+          comparison = previous;
+        }
+      }
+
+      function saveDate() {
+        return new Date().toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function renderScenarioUI() {
+        const t = I18N[currentLang];
+        $('lbl-tabCompare').textContent = $('compare-heading').textContent = t.compare;
+        $('lbl-tabSaved').textContent = $('saved-heading').textContent = t.saved;
+        $('compare-add-label').textContent = t.addCountry;
+        $('compare-picker-title').textContent = t.selectCountries;
+        $('compare-picker-done').textContent = t.done;
+        $('compare-base-title').textContent = t.baseAmount;
+        $('compare-base-done').textContent = t.done;
+        $('compare-base-amount-label').textContent = `${t.amount} (${comparison?.currency || COUNTRIES[currentCountry].currency})`;
+        $('compare-base-mode-label').textContent = t.inputModeSection;
+        $('compare-base-period-label').textContent = t.inputPeriod;
+        $('compare-note').textContent = t.compareNote;
+        $('save-calculation').setAttribute('aria-label', t.saveCalculation);
+        $('save-calculation').title = t.saveCalculation;
+        $('save-comparison').setAttribute('aria-label', t.saveComparison);
+        $('saved-calculations').textContent = t.savedCalcsTab;
+        $('saved-comparisons').textContent = t.savedCompsTab;
+        $('saved-calculations').classList.toggle('button-active', savedScenarioType === 'calculation');
+        $('saved-comparisons').classList.toggle('button-active', savedScenarioType === 'comparison');
+        $('saved-calculations').setAttribute('aria-selected', String(savedScenarioType === 'calculation'));
+        $('saved-comparisons').setAttribute('aria-selected', String(savedScenarioType === 'comparison'));
+        renderSavedScenarios();
+        if (!comparison) return;
+
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        renderComparePicker();
+        renderCompareBaseSheet();
+        renderComparisonResults();
+      }
+
+      function renderComparisonResults() {
+        if (!comparison) return;
+        const t = I18N[currentLang];
+        const results = $('compare-results');
+        results.replaceChildren();
+        const ranked = comparison.countries.map(code => ({ code, result: calculateComparison(code) }))
+          .sort((a, b) => b.result.net - a.result.net);
+        const topNet = ranked[0]?.result.net || 0;
+        ranked.forEach(({ code, result }) => {
+            const card = scenarioElement('div', undefined, 'card card-outline compare-card');
+            const content = scenarioElement('div', undefined, 'card-content card-content-padding');
+            const netPct = result.gross > 0 ? Math.round(result.net / result.gross * 100) : 0;
+            const taxPct = Math.max(0, 100 - netPct);
+            const isLeader = ranked[0]?.code === code;
+            const head = scenarioElement('div', undefined, 'compare-card-head');
+            const name = scenarioElement('div', undefined, 'compare-country-name');
+            name.append(scenarioElement('span', getCountryFlag(code), 'flag'), scenarioElement('span', getCountryLabel(code)));
+            name.append(scenarioElement('span',
+              isLeader ? t.leader : `−${scenarioMoney(topNet - result.net, code, comparison.period)}`,
+              isLeader ? 'badge color-green compare-rank' : 'badge color-red compare-rank'));
+            const net = scenarioElement('div', undefined, 'compare-net');
+            net.append(scenarioElement('strong', scenarioMoney(result.net, code, comparison.period)), scenarioElement('span', t.netLabel));
+            head.append(name, net);
+            const track = scenarioElement('div', undefined, 'ratio-track');
+            track.setAttribute('role', 'progressbar');
+            track.setAttribute('aria-valuemin', '0');
+            track.setAttribute('aria-valuemax', '100');
+            track.setAttribute('aria-valuenow', String(netPct));
+            track.setAttribute('aria-valuetext', `${t.netLabel} ${netPct}%`);
+            const netSegment = scenarioElement('div', undefined, 'ratio-net');
+            netSegment.style.width = netPct + '%';
+            const taxSegment = scenarioElement('div', undefined, 'ratio-tax');
+            taxSegment.style.width = taxPct + '%';
+            track.append(netSegment, taxSegment);
+            const foot = scenarioElement('div', undefined, 'compare-card-foot');
+            foot.append(scenarioElement('span', `${t.taxes}: ${taxPct}%`),
+              scenarioElement('span', `${t.employerCost}: ${scenarioMoney(result.totalEmployerCost, code, comparison.period)}`));
+            content.append(head, track, foot);
+            card.appendChild(content);
+            results.appendChild(card);
+          });
+      }
+
+      function renderComparePicker() {
+        if (!comparison) return;
+        const t = I18N[currentLang];
+        $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries}`;
+        const list = $('compare-country-list');
+        list.replaceChildren();
+        const ul = document.createElement('ul');
+        VALID_COUNTRIES.filter(code => COUNTRIES[code].currency === comparison.currency).forEach(code => {
+          const label = scenarioElement('label', undefined, 'item-checkbox item-content');
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = comparison.countries.includes(code);
+          checkbox.disabled = checkbox.checked ? comparison.countries.length === 1 : comparison.countries.length >= 5;
+          checkbox.value = code;
+          checkbox.addEventListener('change', () => {
+            if (checkbox.checked) {
+              if (comparison.countries.length < 5) comparison.countries.push(code);
+            } else if (comparison.countries.length > 1) {
+              comparison.countries = comparison.countries.filter(item => item !== code);
+            }
+            renderScenarioUI();
+          });
+          const checkboxIcon = scenarioElement('i', undefined, 'icon icon-checkbox');
+          const inner = scenarioElement('div', undefined, 'item-inner');
+          inner.appendChild(scenarioElement('div', `${getCountryFlag(code)} ${getCountryLabel(code)}`, 'item-title'));
+          label.append(checkbox, checkboxIcon, inner);
+          ul.appendChild(label);
+        });
+        list.appendChild(ul);
+      }
+
+      function renderCompareBaseSheet() {
+        if (!comparison) return;
+        const t = I18N[currentLang];
+        const modeContainer = $('compare-base-mode');
+        modeContainer.replaceChildren();
+        modes.forEach(mode => {
+          const button = scenarioElement('button', getModeLabel(mode), 'button');
+          button.type = 'button';
+          button.classList.toggle('button-active', comparison.mode === mode);
+          button.addEventListener('click', () => {
+            comparison.mode = mode;
+            renderScenarioUI();
+          });
+          modeContainer.appendChild(button);
+        });
+        const periodContainer = $('compare-base-period');
+        periodContainer.replaceChildren();
+        periods.forEach((period, index) => {
+          const button = scenarioElement('button', t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][index]], 'button');
+          button.type = 'button';
+          button.classList.toggle('button-active', comparison.period === index);
+          button.addEventListener('click', () => {
+            comparison.period = index;
+            renderScenarioUI();
+          });
+          periodContainer.appendChild(button);
+        });
+      }
+
+      function renderSavedScenarios() {
+        const t = I18N[currentLang];
+        const container = $('saved-results');
+        container.replaceChildren();
+        const visible = savedScenarios.filter(item => item.type === savedScenarioType);
+        if (!visible.length) {
+          container.appendChild(scenarioElement('p', t.nothingSaved, 'scenario-message'));
+          return;
+        }
+        visible.forEach(item => {
+          const index = savedScenarios.indexOf(item);
+          const codes = item.type === 'calculation' ? [item.country] : item.countries;
+          const currency = COUNTRIES[codes[0]].currency;
+          const card = scenarioElement('div', undefined, 'card card-outline scenario-card');
+          const header = scenarioElement('div', undefined, 'card-header');
+          const title = scenarioElement('strong', item.title, 'saved-card-title');
+          let net;
+          let result;
+          if (item.type === 'calculation') {
+            result = savedResultForCalculation(item);
+            net = item.savedNet ?? result.net;
+          } else {
+            const leader = savedNetForComparison(item);
+            net = item.savedNet ?? leader?.net;
+          }
+          header.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, codes[0], item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
+          const content = scenarioElement('div', undefined, 'card-content card-content-padding');
+          const metadata = scenarioElement('div', undefined, 'saved-card-meta');
+          if (item.type === 'calculation') {
+            const grossForCard = item.savedGross ?? result.gross;
+            const netForCard = item.savedNet ?? result.net;
+            const rate = grossForCard > 0 ? 100 - Math.round(netForCard / grossForCard * 100) : 0;
+            metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${rate}%`;
+          } else {
+            const leader = item.leader || savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
+            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.date ? ` · ${item.date}` : ''}${leader ? ` · ${getCountryFlag(leader)} ${t.leader}` : ''}`;
+          }
+          content.append(metadata);
+          const badges = scenarioElement('div', undefined, 'saved-card-countries');
+          codes.forEach(code => {
+            const chip = scenarioElement('div', undefined, 'chip');
+            chip.append(scenarioElement('div', getCountryFlag(code), 'chip-media'), scenarioElement('div', code.toUpperCase(), 'chip-label'));
+            badges.appendChild(chip);
+          });
+          if (item.type === 'comparison') content.appendChild(badges);
+          const actions = scenarioElement('div', undefined, 'card-footer saved-card-actions');
+          actions.append(
+            scenarioButton(item.type === 'calculation' ? t.openScenario : t.openScenario, () => {
+              restoreSettings(item.settings);
+              if (item.type === 'calculation') {
+                inputPeriod = item.period;
+                inputPeriodSelect.value = periods[inputPeriod];
+                activateSalaryInput(item.mode);
+                setInputValue(getInputByMode(item.mode), String(item.amount));
+                applyCountry(item.country);
+                selectPeriod(item.outputPeriod);
+                app.tab.show('#tab-calculator');
+              } else {
+                comparison = { amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency };
+                recalc();
+                renderScenarioUI();
+                app.tab.show('#tab-compare');
+              }
+            }),
+          );
+          const copyButton = scenarioElement('button', t.copy, 'button button-fill');
+          copyButton.type = 'button';
+          copyButton.addEventListener('click', () => {
+            const text = `${item.title}\n${item.amount} ${COUNTRIES[codes[0]].currency} · ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+            else {
+              const textarea = document.createElement('textarea');
+              textarea.value = text;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand('copy');
+              textarea.remove();
+            }
+            app.toast.create({ text: t.copied || 'Copied', closeTimeout: 1800 }).open();
+          });
+          actions.append(copyButton);
+          if (item.type === 'calculation') actions.append(
+            scenarioButton(t.renameScenario, () => {
+              app.dialog.prompt(t.scenarioName, t.renameScenario, title => {
+                if (!title.trim()) return;
+                if (persistScenarios(savedScenarios.map((entry, i) => i === index ? { ...entry, title: title.trim() } : entry))) renderSavedScenarios();
+              }, undefined, item.title);
+            })
+          );
+          const deleteButton = scenarioButton(t.deleteScenario, () => app.dialog.confirm(
+            t.deleteConfirmation, t.deleteScenario, () => {
+              if (persistScenarios(savedScenarios.filter((entry, i) => i !== index))) renderSavedScenarios();
+            },
+          ));
+          deleteButton.classList.add('color-red');
+          actions.append(deleteButton);
+          card.append(header, content, actions);
+          container.appendChild(card);
+        });
+      }
+
+      function saveScenario(type) {
+        const inputs = type === 'calculation' ? calculatorInputs() : comparison;
+        if (!inputs.amount) {
+          alert(I18N[currentLang].enterAmount);
+          return;
+        }
+        const codes = type === 'calculation' ? [currentCountry] : [...comparison.countries];
+        const item = {
+          type, title: `${I18N[currentLang][type]} · ${codes.map(getCountryLabel).join(' / ')}`,
+          amount: inputs.amount, mode: inputs.mode, period: inputs.period,
+          date: saveDate(),
+          settings: snapshotSettings(codes),
+          ...(type === 'calculation' ? { country: currentCountry, outputPeriod: currentPeriod } : { countries: codes }),
+        };
+        if (type === 'calculation') {
+          const result = savedResultForCalculation({ ...item, country: currentCountry });
+          item.savedNet = result.net;
+          item.savedGross = result.gross;
+        } else {
+          const leader = savedNetForComparison({ ...item, countries: codes });
+          item.savedNet = leader?.net;
+          item.savedGross = leader?.gross;
+          item.leader = leader?.code;
+        }
+        if (persistScenarios([item, ...savedScenarios])) {
+          renderSavedScenarios();
+          app.toast.create({ text: I18N[currentLang].scenarioSaved, closeTimeout: 2500 }).open();
+        }
+      }
+
+      $('open-country-picker').addEventListener('click', () => {
+        if (!comparison) useCalculatorForComparison();
+        renderComparePicker();
+        app.sheet.open('.compare-country-sheet');
+      });
+      $('open-compare-base').addEventListener('click', () => {
+        if (!comparison) useCalculatorForComparison();
+        $('compare-base-amount').value = comparison.amount || '';
+        renderCompareBaseSheet();
+        app.sheet.open('.compare-base-sheet');
+      });
+      $('compare-base-amount').addEventListener('input', event => {
+        const amount = Number(event.target.value);
+        comparison.amount = Number.isFinite(amount) && amount > 0 ? amount : 0;
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency} · ${I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        renderComparisonResults();
+      });
+      $('save-calculation').addEventListener('click', () => saveScenario('calculation'));
+      $('save-comparison').addEventListener('click', () => saveScenario('comparison'));
+      $('saved-calculations').addEventListener('click', () => {
+        savedScenarioType = 'calculation';
+        renderScenarioUI();
+      });
+      $('saved-comparisons').addEventListener('click', () => {
+        savedScenarioType = 'comparison';
+        renderScenarioUI();
+      });
+      $('tab-compare').addEventListener('tab:show', () => {
+        if (!comparison) useCalculatorForComparison();
+        else renderScenarioUI();
+      });
+      $('tab-saved').addEventListener('tab:show', renderScenarioUI);
+
       // ── Init ──────────────────────────────────────────────────────────────────
       document.documentElement.lang = currentLang;
       const savedDarkPref = localStorage.getItem('darkMode');
@@ -1446,6 +2052,7 @@
         colorSchemeMedia.addListener(applySystemTheme);
       }
       applyCountry(currentCountry);
+      loadScenarios();
       applyLanguage(currentLang);
       activateSalaryInput(lastEdited);
       dependentsValue.textContent = dependentsSelect.value || '0';

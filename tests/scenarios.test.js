@@ -1,0 +1,84 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+function createContext() {
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('      function snapshotSettings(countries) {');
+  const end = html.indexOf('      function renderScenarioUI()', start);
+  assert.ok(start !== -1 && end !== -1);
+  const storage = new Map();
+  const context = vm.createContext({
+    taxBookToggle: { checked: true },
+    dependentsSelect: { value: '2' },
+    dependentsValue: {},
+    getDependents: () => 2,
+    quickTaxSettingsList: { querySelectorAll: () => [] },
+    setTaxInputValue: () => {},
+    periodFactor: period => [12 / 2080, 12 / 260, 1, 12][period],
+    localStorage: {
+      getItem: key => storage.get(key) || null,
+      setItem: (key, value) => storage.set(key, value),
+    },
+    console, alert: () => {},
+    I18N: { en: { storageError: 'Storage error' } }, currentLang: 'en',
+  });
+  vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
+  vm.runInContext(`
+    const modes = ['gross', 'net', 'employer'];
+    const scenarioStorageKey = 'test';
+    let comparison = null;
+    let savedScenarios = [];
+    let storageAvailable = true;
+  ` + html.slice(start, end), context);
+  return context;
+}
+
+test('comparison uses country calculators, periods, and source modes', () => {
+  const context = createContext();
+  vm.runInContext("comparison = { amount: 48000, mode: 'gross', period: 3 }", context);
+  const result = vm.runInContext("calculateComparison('lv')", context);
+  const expected = vm.runInContext('COUNTRIES.lv.calculator.breakdownFromGross(4000)', context);
+  assert.equal(result.net, expected.net);
+  vm.runInContext("comparison = { amount: 3000, mode: 'net', period: 2 }", context);
+  assert.ok(Math.abs(vm.runInContext("calculateComparison('de').net", context) - 3000) < 0.0001);
+  vm.runInContext("comparison = { amount: 0, mode: 'employer', period: 2 }", context);
+  assert.equal(vm.runInContext("calculateComparison('lv').totalEmployerCost", context), 0);
+});
+
+test('saved settings restore independent rate snapshots and adjustments', () => {
+  const context = createContext();
+  vm.runInContext(`
+    const savedSettings = snapshotSettings(['lv', 'de']);
+    COUNTRIES.lv.rates.iin = 0.5;
+    COUNTRIES.de.rates.pensionRate = 0.7;
+    taxBookToggle.checked = false;
+    dependentsSelect.value = '0';
+    restoreSettings(savedSettings);
+  `, context);
+  assert.equal(vm.runInContext('COUNTRIES.lv.rates.iin', context), 0.255);
+  assert.equal(vm.runInContext('COUNTRIES.de.rates.pensionRate', context), 0.093);
+  assert.equal(vm.runInContext('taxBookToggle.checked', context), true);
+  assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
+});
+
+test('saved scenarios reject mismatched currencies and unexpected rate countries', () => {
+  const context = createContext();
+  vm.runInContext(`
+    const item = { type: 'comparison', title: 'Test', amount: 4000, mode: 'gross', period: 2,
+      countries: ['lv', 'de'], settings: snapshotSettings(['lv', 'de']) };
+  `, context);
+  assert.equal(vm.runInContext('validScenario(item)', context), true);
+  assert.equal(vm.runInContext("validScenario({ ...item, countries: ['lv', 'no'] })", context), false);
+  assert.equal(vm.runInContext("validScenario({ ...item, settings: { ...item.settings, rates: { ...item.settings.rates, no: {} } } })", context), false);
+});
+
+test('failed storage writes do not update the in-memory saved list', () => {
+  const context = createContext();
+  vm.runInContext("localStorage.setItem = () => { throw new Error('full'); }; console = { error() {} };", context);
+  assert.equal(vm.runInContext("persistScenarios([{ title: 'Test' }])", context), false);
+  assert.equal(vm.runInContext('savedScenarios.length', context), 0);
+});
