@@ -46,6 +46,7 @@ I18N.en = {
   "swipeCountry": "↔ Swipe salary to change country",
   "title": "Salary Calculator",
   "estimateNoteTitle": "Calculation note (2026)",
+  "calculationParameters": "Calculation parameters",
   "inputModeSection": "Salary Input",
   "inputPeriod": "Salary rate",
   "grossTab": "Gross",
