@@ -64,7 +64,7 @@ I18N.lv = {
   "employerUnemployment": "Darba devēja bezdarba apdrošināšana (0.8%)",
   "nonTaxMin": "Neapliekamais minimums",
   "taxableBase": "Apliekamā bāze",
-  "grossLabel": "Brutto",
+  "grossLabel": "Bruto",
   "netLabel": "Netto",
   "taxes": "Nodokļi",
   "darkMode": "Tumšais",

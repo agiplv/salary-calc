@@ -372,9 +372,25 @@
       .compare-card .ratio-track { height: 12px; display: flex; gap: 2px; margin: 18px 0 12px; border-radius: 999px; overflow: hidden; background: rgba(118,118,128,.18); }
       .compare-card .ratio-net { background: #0a84ff; }
       .compare-card .ratio-tax { background: #ff6961; }
-      .compare-card-foot { display: flex; justify-content: space-between; gap: 12px; color: var(--salary-muted); font-size: 15px; }
-      .compare-card-foot span:first-child { white-space: nowrap; }
-      .compare-card-foot span:last-child { text-align: right; }
+      .compare-card .ratio-employer { background: #af52de; }
+      .compare-card-foot { display: grid; gap: 8px; color: var(--salary-muted); font-size: 15px; }
+      .compare-card-foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .compare-card-foot-row strong { color: var(--f7-text-color); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .compare-card-stat { display: flex; align-items: baseline; min-width: 0; gap: 7px; }
+      .compare-card-stat:last-child { justify-content: flex-end; text-align: right; }
+      .compare-card-dot { width: 13px; height: 13px; flex: 0 0 13px; border-radius: 50%; }
+      .compare-card-dot.tax { background: #ff6961; }
+      .compare-card-dot.employer { background: #af52de; }
+      .compare-card-stat.tax::before,
+      .compare-card-stat.employer::before {
+        content: '';
+        width: 13px;
+        height: 13px;
+        flex: 0 0 13px;
+        border-radius: 50%;
+      }
+      .compare-card-stat.tax::before { background: #ff6961; }
+      .compare-card-stat.employer::before { background: #af52de; }
       .calculator-header .save-button { width: 40px; flex-shrink: 0; font-size: 20px; }
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
       .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
@@ -2174,6 +2190,12 @@
             });
             const netPct = result.gross > 0 ? Math.round(result.net / result.gross * 100) : 0;
             const taxPct = result.gross > 0 ? Math.max(0, 100 - netPct) : 0;
+            const employerExtra = Math.max(0, (result.totalEmployerCost || 0) - (result.gross || 0));
+            const employerPct = result.gross > 0 ? employerExtra / result.gross * 100 : 0;
+            const totalBar = Math.max(0, result.gross + employerExtra);
+            const netBarPct = totalBar > 0 ? result.net / totalBar * 100 : 0;
+            const taxBarPct = totalBar > 0 ? Math.max(0, result.gross - result.net) / totalBar * 100 : 0;
+            const employerBarPct = totalBar > 0 ? employerExtra / totalBar * 100 : 0;
             const isLeader = ranked[0]?.code === code;
             const head = scenarioElement('div', undefined, 'compare-card-head');
             const name = scenarioElement('div', undefined, 'compare-country-name');
@@ -2193,13 +2215,32 @@
             track.setAttribute('aria-valuenow', String(netPct));
             track.setAttribute('aria-valuetext', `${t.netLabel} ${netPct}%`);
             const netSegment = scenarioElement('div', undefined, 'ratio-net');
-            netSegment.style.width = netPct + '%';
+            netSegment.style.width = netBarPct + '%';
             const taxSegment = scenarioElement('div', undefined, 'ratio-tax');
-            taxSegment.style.width = taxPct + '%';
-            track.append(netSegment, taxSegment);
+            taxSegment.style.width = taxBarPct + '%';
+            const employerSegment = scenarioElement('div', undefined, 'ratio-employer');
+            employerSegment.style.width = employerBarPct + '%';
+            track.append(netSegment, taxSegment, employerSegment);
             const foot = scenarioElement('div', undefined, 'compare-card-foot');
-            foot.append(scenarioElement('span', `${t.taxes}: ${result.gross > 0 ? `${taxPct}%` : '—'}`),
-              scenarioElement('span', `${t.employerTab}: ${scenarioMoney(result.totalEmployerCost, code, comparison.period)}`));
+            const firstRow = scenarioElement('div', undefined, 'compare-card-foot-row');
+            const taxStat = scenarioElement('span',
+              `${t.taxes}: ${result.gross > 0 ? `${taxPct}%` : '—'}`,
+              'compare-card-stat tax');
+            const employerStat = scenarioElement('span', undefined, 'compare-card-stat');
+            employerStat.className = 'compare-card-stat employer';
+            employerStat.append(scenarioElement('span',
+              `+${scenarioMoney(employerExtra, code, comparison.period)} (+${round2(employerPct).toLocaleString(currentLang, { maximumFractionDigits: 1 })}%)`));
+            firstRow.append(taxStat, employerStat);
+
+            const secondRow = scenarioElement('div', undefined, 'compare-card-foot-row');
+            const grossStat = scenarioElement('span', undefined, 'compare-card-stat');
+            grossStat.append(scenarioElement('span', `${t.grossLabel}: `));
+            grossStat.append(scenarioElement('strong', scenarioMoney(result.gross, code, comparison.period)));
+            const employerCostStat = scenarioElement('span', undefined, 'compare-card-stat');
+            employerCostStat.append(scenarioElement('span', `${t.employerTab}: `));
+            employerCostStat.append(scenarioElement('strong', scenarioMoney(result.totalEmployerCost, code, comparison.period)));
+            secondRow.append(grossStat, employerCostStat);
+            foot.append(firstRow, secondRow);
             details.append(head, track, foot);
             content.append(details, menu);
             card.appendChild(content);
