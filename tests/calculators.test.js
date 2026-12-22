@@ -185,6 +185,41 @@ test('Lithuanian second-pillar option deducts the elected contribution', () => {
   lithuania.rates.pensionPillarRate = 0;
 });
 
+test('Dutch 2026 tax includes national insurance once and applies income-dependent credits', () => {
+  const netherlands = countries.nl;
+  const originalRates = JSON.parse(JSON.stringify(netherlands.rates));
+  try {
+    Object.assign(netherlands.rates, JSON.parse(JSON.stringify(netherlands.baseRates)));
+    for (const [annualGross, annualTax] of [
+      [10000, 0],
+      [30000, 2245.86822],
+      [50000, 10859.66922],
+      [100000, 37289.1141],
+      [150000, 64182.1533],
+    ]) {
+      const result = netherlands.calculator.breakdownFromGross(annualGross / 12);
+      assert.ok(Math.abs(result.incomeTax * 12 - annualTax) < 0.001, `${annualGross} tax`);
+      assert.ok(Math.abs(result.net * 12 - (annualGross - annualTax)) < 0.001, `${annualGross} net`);
+      assert.equal(result.taxableBase * 12, annualGross);
+    }
+
+    for (const boundary of [11965, 25845, 45592]) {
+      const before = netherlands.calculator.breakdownFromGross((boundary - 0.01) / 12);
+      const after = netherlands.calculator.breakdownFromGross((boundary + 0.01) / 12);
+      assert.ok(after.net >= before.net, `net increases at ${boundary}`);
+      assert.ok(Math.abs(netherlands.calculator.grossFromNet(after.net) - after.gross) < 1e-8);
+    }
+
+    netherlands.rates.rulingEligible = 1;
+    assert.ok(Math.abs(netherlands.calculator.breakdownFromGross(50000 / 12).taxableBase * 12 - 48013) < 1e-8);
+    assert.equal(netherlands.calculator.breakdownFromGross(40000 / 12).taxableBase * 12, 40000);
+    netherlands.rates.rulingMinimumTaxableSalary = 36497;
+    assert.ok(Math.abs(netherlands.calculator.breakdownFromGross(50000 / 12).taxableBase * 12 - 36497) < 1e-8);
+  } finally {
+    Object.assign(netherlands.rates, originalRates);
+  }
+});
+
 test('French family quotient is capped and Dutch ruling observes its annual cap', () => {
   const france = countries.fr;
   const gross = 20000;

@@ -7,7 +7,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Aptuvens 2026. gada aprēķins darbiniekam vispārējā sociālās apdrošināšanas režīmā. Nerezidenta opcija piemēro vienkāršotu 25% ienākuma nodokļa likmi; personīgie atvieglojumi un reģionālās atšķirības nav modelētas.',
     itEstimateNote: 'Aptuvens 2026. gada aprēķins privātā sektora darbiniekam. Vietējie nodokļi ir vidējie; personīgie atvieglojumi nav iekļauti.',
     grEstimateNote: 'Aptuvens 2026. gada aprēķins vispārējā apdrošināšanas režīmā. Personīgie un ģimenes nodokļu atvieglojumi nav iekļauti.',
-    nlEstimateNote: 'Aptuvens 2026. gada Nīderlandes aprēķins. 30% režīma opcija ir paredzēta tikai atbilstošiem darbiniekiem un ietver algas minimumu un gada ierobežojumu; individuālie atvieglojumi nav modelēti.',
     beEstimateNote: 'Aptuvens 2026. gada Beļģijas aprēķins, izmantojot valsts sociālās apdrošināšanas likmes un ienākuma nodokli. Pašvaldības nodoklis, pabalsti un personīgie atskaitījumi nav iekļauti.',
     quickEeBasicExemption: 'Piemērot ikmēneša pamata neapliekamo minimumu',
     quickLtPensionPillar: 'Lietuvas otrā pensiju līmeņa uzkrājums',
@@ -108,7 +107,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Примерная оценка на 2026 год для работника по общей системе соцстрахования. Для нерезидента применяется упрощённая единая ставка подоходного налога 25%; личные вычеты и региональные различия не моделируются.',
     itEstimateNote: 'Примерная оценка на 2026 год для работника частного сектора. Местные налоги усреднены; личные вычеты не учитываются.',
     grEstimateNote: 'Примерная оценка на 2026 год по общей системе страхования. Личные и семейные налоговые льготы не учитываются.',
-    nlEstimateNote: 'Примерная оценка на 2026 год для Нидерландов. Опция 30% ruling рассчитана только на имеющих право работников и учитывает порог зарплаты и годовой лимит; личные льготы не моделируются.',
     beEstimateNote: 'Примерная оценка на 2026 год для Бельгии по общим ставкам социального страхования и подоходного налога. Муниципальный налог и индивидуальные вычеты не учитываются.',
     quickEeBasicExemption: 'Применять ежемесячный необлагаемый минимум',
     quickLtPensionPillar: 'Накопления во второй пенсионной ступени Литвы',
@@ -209,7 +207,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Manner-Portugalille yleisessä sosiaaliturvajärjestelmässä. Henkilökohtaiset vähennykset eivät sisälly.',
     itEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yksityisen sektorin työntekijälle. Paikallisverot ovat keskiarvoja; henkilökohtaiset vähennykset eivät sisälly.',
     grEstimateNote: 'Suuntaa-antava vuoden 2026 arvio yleisessä vakuutusjärjestelmässä. Henkilökohtaiset ja perhekohtaiset veroedut eivät sisälly.',
-    nlEstimateNote: 'Suuntaa-antava vuoden 2026 arvio tavalliselle Alankomaiden työntekijälle. Henkilökohtaisia veroetuja, tukia ja sopimuskohtaisia maksuja ei huomioida.',
     beEstimateNote: 'Suuntaa-antava vuoden 2026 arvio Belgian kansallisilla sosiaalivakuutus- ja tuloveroasteilla. Kunnallisveroja ja henkilökohtaisia vähennyksiä ei huomioida.'
   },
   sv: {
@@ -220,7 +217,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Ungefärlig uppskattning för 2026 för Portugals fastland enligt det allmänna socialförsäkringssystemet. Personliga avdrag ingår inte.',
     itEstimateNote: 'Ungefärlig uppskattning för 2026 för en privatanställd. Lokala skatter är genomsnitt; personliga avdrag ingår inte.',
     grEstimateNote: 'Ungefärlig uppskattning för 2026 enligt det allmänna försäkringssystemet. Personliga skatteförmåner och familjeförmåner ingår inte.',
-    nlEstimateNote: 'Ungefärlig uppskattning för 2026 för en vanlig nederländsk anställd. Individuella skatteavdrag, förmåner och avtalsbaserade avgifter ingår inte.',
     beEstimateNote: 'Ungefärlig uppskattning för 2026 med Belgiens nationella socialförsäkrings- och inkomstskattesatser. Kommunalskatt, förmåner och personliga avdrag ingår inte.'
   },
   no: {
@@ -231,7 +227,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Omtrentlig 2026-beregning for det portugisiske fastlandet i den generelle trygdeordningen. Personlige fradrag er ikke inkludert.',
     itEstimateNote: 'Omtrentlig 2026-beregning for en privatansatt. Lokale skatter er gjennomsnitt; personlige fradrag er ikke inkludert.',
     grEstimateNote: 'Omtrentlig 2026-beregning etter den generelle forsikringsordningen. Personlige skattefordeler og familiefradrag er ikke inkludert.',
-    nlEstimateNote: 'Omtrentlig 2026-beregning for en vanlig nederlandsk arbeidstaker. Individuelle skattefradrag, ytelser og kontraktspesifikke bidrag er ikke inkludert.',
     beEstimateNote: 'Omtrentlig 2026-beregning med belgiske nasjonale satser for trygd og inntektsskatt. Kommuneskatt, ytelser og personlige fradrag er ikke inkludert.'
   },
   lt: {
@@ -242,7 +237,6 @@ const countryTranslationOverrides = {
     ptEstimateNote: 'Apytikslis 2026 m. įvertis žemyninei Portugalijai pagal bendrąjį socialinio draudimo režimą. Asmeninės lengvatos neįtrauktos.',
     itEstimateNote: 'Apytikslis 2026 m. įvertis privataus sektoriaus darbuotojui. Vietiniai mokesčiai vidutiniai; asmeninės lengvatos neįtrauktos.',
     grEstimateNote: 'Apytikslis 2026 m. įvertis pagal bendrąjį draudimo režimą. Asmeninės ir šeimos mokesčių lengvatos neįtrauktos.',
-    nlEstimateNote: 'Apytikslis 2026 m. įvertis standartiniam Nyderlandų darbuotojui. Asmeniniai mokesčių kreditai, išmokos ir sutartiniai įmokų tarifai neįtraukti.',
     beEstimateNote: 'Apytikslis 2026 m. Belgijos įvertis pagal nacionalinius socialinio draudimo ir pajamų mokesčio tarifus. Savivaldybės mokestis, išmokos ir individualios lengvatos neįtraukti.'
   }
 };

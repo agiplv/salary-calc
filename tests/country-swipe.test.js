@@ -113,3 +113,31 @@ test('tax settings country label follows the selected country and language', () 
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'DE Deutschland');
 });
+
+test('official tax source links bypass Framework7 routing', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function updateTaxSources(country) {');
+  const end = html.indexOf('      function activateTaxYear(', start);
+  assert.ok(start !== -1 && end !== -1);
+  const element = () => ({
+    children: [],
+    appendChild(child) { this.children.push(child); },
+    replaceChildren() { this.children = []; },
+  });
+  const list = element();
+  const status = element();
+  const context = {
+    COUNTRIES: { nl: { taxData: { sources: [{ title: 'Source', url: 'https://example.com' }], years: { 2026: { sources: [0] } } } } },
+    currentTaxYear: '2026', currentLang: 'en',
+    I18N: { en: { taxYearSourceStatus: 'Sources for {year}' } },
+    document: { createElement: element },
+    $: id => id === 'tax-source-list' ? list : status,
+  };
+  vm.runInNewContext(html.slice(start, end), context);
+  context.updateTaxSources('nl');
+  const link = list.children[0].children[0];
+  assert.equal(link.className, 'external');
+  assert.equal(link.href, 'https://example.com');
+  assert.equal(link.target, '_blank');
+  assert.equal(link.rel, 'noopener noreferrer');
+});

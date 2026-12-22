@@ -1246,7 +1246,7 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary8"></script>
+    <script src="translations/en.js?v=salary9"></script>
     <script src="translations/lv.js?v=salary8"></script>
     <script src="translations/ru.js?v=salary8"></script>
     <script src="translations/fi.js?v=salary6"></script>
@@ -1259,7 +1259,7 @@
     <script src="translations/pt.js?v=salary6"></script>
     <script src="translations/it.js?v=salary6"></script>
     <script src="translations/el.js?v=salary6"></script>
-    <script src="translations/nl.js?v=salary6"></script>
+    <script src="translations/nl.js?v=salary9"></script>
     <script src="translations/et.js?v=salary8"></script>
     <script src="translations/da.js?v=salary8"></script>
     <script src="translations/pl.js?v=salary8"></script>
@@ -1279,8 +1279,8 @@
     <script src="translations/mk.js?v=salary8"></script>
     <script src="translations/bs.js?v=salary8"></script>
     <script src="translations/tr.js?v=salary8"></script>
-    <script src="translations/countries.js?v=salary2"></script>
-    <script src="countries.generated.js?v=771b23a"></script>
+    <script src="translations/countries.js?v=salary9"></script>
+    <script src="countries.generated.js?v=salary9"></script>
     <script>
       if (typeof window.Framework7 !== 'function') {
         throw new Error('Framework7 library is required but was not loaded. Verify vendor/framework7/framework7-bundle.min.js exists and is included before this script.');
@@ -1704,6 +1704,7 @@
           const source = config.taxData.sources[index];
           const item = document.createElement('li');
           const link = document.createElement('a');
+          link.className = 'external';
           link.href = source.url;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
