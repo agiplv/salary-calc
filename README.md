@@ -38,7 +38,9 @@ results to change tabs. Swipe left or right on the salary amount, or on the
 country selector in the context sheet, to move to the next or previous country.
 The summary bar shows net and employee deductions as shares of gross salary
 (100%), with employer contributions shown separately beyond gross.
-The detailed breakdown and country estimate notes open in sheets.
+Select the summary card to open the detailed breakdown, or its three-dot menu
+to adjust the calculator's country-specific options. Country estimate notes
+also open in sheets.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
@@ -49,6 +51,8 @@ and period. Only countries with the selected currency can be compared; no
 exchange rates are applied. Comparisons use the current tax settings and the
 calculator's tax-book and dependent selections where applicable. Use “Use
 calculator inputs” to copy the current salary into a comparison.
+Each country card opens its breakdown; its three-dot menu provides quick
+adjustments and removal. At least one country must remain in the comparison.
 
 Save calculations and comparisons on the device, then open them from Saved or
 use their three-dot menu to open, rename, copy a summary, or delete them.
