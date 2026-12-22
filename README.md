@@ -3,14 +3,18 @@
 Translations are in `translations/<language>.js`; each language must provide
 all keys from `translations/en.js`. Country-specific calculation rates,
 thresholds, calculation functions, and display configuration are in
-`countries/<country>.js`. The site runs as static files, including from
-`file://`; Node.js is only needed when changing country files.
+`countries/<country>.js`. Official source links and verified tax-year profiles
+are in `tax-data.json`; add sources and any independently verified year-specific
+rate overrides there. The site runs as static files, including from `file://`;
+Node.js is only needed when changing country files or tax data.
 
 To add a country, create `countries/<code>.js` and call `registerCountry`
 as shown in the existing files. Define a unique code, name translation key,
 currency and symbol, rates, the three calculator functions, breakdown fields
 (translation key and result property), and editable settings (translation key,
-rate property, and optional `percent: true`). The calculation result must also
+rate property, and optional `percent: true`). Add the country's official
+references and only the verified tax years to `tax-data.json`; a year profile's
+`rates` object overrides matching country defaults. The calculation result must also
 include `gross`, `net`, `taxableBase`, and `totalEmployerCost`. Optional
 `taxBook`, `dependents`, `taxBookLabel`, and `estimateNote` control
 country-specific adjustment controls and the estimate note. Tax-book controls
@@ -22,7 +26,7 @@ available in Tax Settings. These quick profiles are simplified estimates, not
 official payroll determinations; check each country's estimate note.
 Add any new translation keys to every language file.
 
-Run `node scripts/build-countries.js` after adding or editing a country, and
+Run `node scripts/build-countries.js` after adding or editing a country or tax data, and
 include the regenerated `countries.generated.js` in the change. The page
 discovers all registered countries from this bundle; `index.html` does not
 need country-specific edits. Run `node --test` to check the bundle and
@@ -62,6 +66,32 @@ one restores those settings in the calculator, replacing the current settings
 for the saved countries. Copied summaries use those saved settings without
 changing the current settings. Storage is local to the browser and may be
 cleared with its site data. Results remain estimates, not official payroll calculations.
+
+Choose a tax year in the calculator when a source-backed year profile is
+available. Official references are listed in Settings for every country.
+Year profiles cite published inputs, not a complete determination of every
+country-specific payroll rule; all results remain estimates. Countries without
+a verified profile keep their existing estimate model and clearly indicate
+that a tax year is unverified. Comparisons include only countries that have a
+profile for the selected year. At present, 2027 profiles are available for
+Latvia and Denmark.
+There are currently 38 source-backed 2026 profiles. Tax-year profiles are not
+verified for Andorra, Albania, Austria, Bulgaria, Spain, Montenegro, Serbia,
+Vatican City, or Kosovo; those calculators still show their official source
+links and label their year as unverified.
+
+Latvia's estimate uses monthly withholding, 10.5% employee and 23.59% employer
+social insurance, progressive 25.5%/33% income-tax rates, an annual €105,300
+income-tax threshold and social-contribution cap, €250 monthly dependent relief,
+and a €0.36 monthly employer risk duty. Its basic allowance is €550 monthly in
+2026 and €570 in 2027. Annual contribution reconciliation, solidarity-tax
+settlement, and individual circumstances may change the final amount. Official
+sources include the [State Revenue Service social-insurance rates](https://www.vid.gov.lv/lv/valsts-socialas-apdrosinasanas-obligato-iemaksu-likmes),
+[income-tax rates](https://www.vid.gov.lv/lv/iedzivotaju-ienakuma-nodokla-likmes),
+[the 2027 basic-allowance amendment](https://likumi.lv/ta/id/357026),
+[the social-contribution cap](https://www.vid.gov.lv/lv/solidaritates-nodoklis),
+[dependent relief](https://www.vid.gov.lv/lv/par-apgadiba-esosam-personam),
+and [2027 employer risk duty](https://likumi.lv/ta/id/370836).
 
 Lithuania's defaults reflect 2026 payroll parameters: 19.5% employee social
 insurance, 1.77% employer contributions, 20%/25%/32% income-tax bands, and the

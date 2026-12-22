@@ -1,18 +1,20 @@
 const LV_RATES = {
   employeeVsaoi: 0.105,
   employerVsaoi: 0.2359,
-  iin: 0.255,
+  incomeTaxLow: 0.255,
+  incomeTaxHigh: 0.33,
+  incomeTaxThreshold: 105300,
+  socialContributionCap: 105300,
   nonTaxMin: 550,
   depAllowance: 250,
   riskDuty: 0.36,
 };
 
-function lvNetCoeff() {
-  return (1 - LV_RATES.employeeVsaoi) * (1 - LV_RATES.iin);
-}
-
-function lvNetWithoutIinCoeff() {
-  return 1 - LV_RATES.employeeVsaoi;
+function lvIncomeTax(annualTaxableIncome) {
+  const taxable = Math.max(0, annualTaxableIncome);
+  const threshold = LV_RATES.incomeTaxThreshold;
+  return Math.min(taxable, threshold) * LV_RATES.incomeTaxLow
+    + Math.max(0, taxable - threshold) * LV_RATES.incomeTaxHigh;
 }
 
 function lvAllowanceTotal() {
@@ -21,12 +23,13 @@ function lvAllowanceTotal() {
 }
 
 function lvBreakdownFromGross(gross) {
-  const employeeSocial = gross * LV_RATES.employeeVsaoi;
+  const contributionBase = Math.min(gross, LV_RATES.socialContributionCap / 12);
+  const employeeSocial = contributionBase * LV_RATES.employeeVsaoi;
   const allowance = lvAllowanceTotal();
   const taxableBase = Math.max(0, gross - employeeSocial - allowance);
-  const iin = taxableBase * LV_RATES.iin;
+  const iin = lvIncomeTax(taxableBase * 12) / 12;
   const net = gross - employeeSocial - iin;
-  const employerSocial = gross * LV_RATES.employerVsaoi;
+  const employerSocial = contributionBase * LV_RATES.employerVsaoi;
   const totalEmployerCost = gross + employerSocial + LV_RATES.riskDuty;
 
   return { gross, net, employeeSocial, iin, employerSocial, riskDuty: LV_RATES.riskDuty, allowance, taxableBase, totalEmployerCost };
@@ -34,25 +37,24 @@ function lvBreakdownFromGross(gross) {
 
 function lvGrossFromNet(targetNet) {
   if (targetNet <= 0) return 0;
-  const allowance = lvAllowanceTotal();
-  const withoutIinCoeff = lvNetWithoutIinCoeff();
-  const netCoeff = lvNetCoeff();
-  let gross;
-  if (targetNet <= allowance) {
-    gross = withoutIinCoeff > 0 ? targetNet / withoutIinCoeff : 0;
-  } else {
-    gross = netCoeff > 0 ? (targetNet - LV_RATES.iin * allowance) / netCoeff : 0;
-    const boundaryGross = withoutIinCoeff > 0 ? allowance / withoutIinCoeff : 0;
-    if (gross < boundaryGross) gross = boundaryGross;
+  let low = 0, high = targetNet * 4 + 10000;
+  for (let i = 0; i < 64; i++) {
+    const middle = (low + high) / 2;
+    if (lvBreakdownFromGross(middle).net < targetNet) low = middle;
+    else high = middle;
   }
-  if (!Number.isFinite(gross) || gross < 0) return 0;
-  return gross;
+  return (low + high) / 2;
 }
 
 function lvGrossFromEmployerCost(employerCost) {
   if (employerCost < LV_RATES.riskDuty) return 0;
-  const gross = (employerCost - LV_RATES.riskDuty) / (1 + LV_RATES.employerVsaoi);
-  return gross > 0 ? gross : 0;
+  let low = 0, high = employerCost;
+  for (let i = 0; i < 64; i++) {
+    const middle = (low + high) / 2;
+    if (lvBreakdownFromGross(middle).totalEmployerCost < employerCost) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
 }
 
 registerCountry({
@@ -77,7 +79,10 @@ registerCountry({
   settings: [
     { label: 'settingLvEmployeeVsaoi', rate: 'employeeVsaoi', percent: true },
     { label: 'settingLvEmployerVsaoi', rate: 'employerVsaoi', percent: true },
-    { label: 'settingLvIin', rate: 'iin', percent: true },
+    { label: 'settingLvIncomeTaxLow', rate: 'incomeTaxLow', percent: true },
+    { label: 'settingLvIncomeTaxHigh', rate: 'incomeTaxHigh', percent: true },
+    { label: 'settingLvIncomeTaxThreshold', rate: 'incomeTaxThreshold' },
+    { label: 'settingLvSocialContributionCap', rate: 'socialContributionCap' },
     { label: 'settingLvNonTaxMin', rate: 'nonTaxMin' },
     { label: 'settingLvDepAllowance', rate: 'depAllowance' },
     { label: 'settingLvRiskDuty', rate: 'riskDuty' },

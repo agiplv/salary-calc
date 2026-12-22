@@ -396,6 +396,9 @@
       .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
       .settings-tax-heading .item-title { white-space: normal; overflow-wrap: anywhere; }
       .settings-tax-country { margin-top: 4px; color: var(--salary-muted); font-size: 14px; overflow-wrap: anywhere; }
+      .tax-source-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .tax-source-list a { font-size: 13px; overflow-wrap: anywhere; }
+      .tax-source-status { margin-top: 8px; color: var(--salary-muted); font-size: 12px; }
       .toolbar.tabbar.toolbar-bottom .toolbar-pane {
         box-sizing: border-box; border-radius: 999px;
       }
@@ -687,6 +690,12 @@
                         </div>
                       </div>
                     </a>
+                  </li>
+                  <li class="item-content item-input item-input-outline">
+                    <div class="item-inner">
+                      <div class="item-title item-label" id="lbl-taxYear">Tax year</div>
+                      <div class="item-input-wrap"><select id="tax-year-select" aria-labelledby="lbl-taxYear"></select></div>
+                    </div>
                   </li>
                   <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select salary rate">
@@ -1063,6 +1072,11 @@
 
                 </ul>
                </div>
+               <div class="block inset" id="tax-source-block">
+                 <div class="block-title" id="lbl-taxSources">Official sources</div>
+                 <ul class="tax-source-list" id="tax-source-list"></ul>
+                 <div class="tax-source-status" id="tax-source-status"></div>
+               </div>
                <div class="block"></div>
              </div>
             </div>
@@ -1364,6 +1378,7 @@
       const inputPeriodCurrent = $('input-period-current');
       const periodContent = $('period-content');
       const countrySelect = $('country-select');
+      const taxYearSelect = $('tax-year-select');
       const countryCurrent = $('country-current');
       const taxBookToggle = $('tax-book-toggle');
       const dependentsSelect = $('dependents-select');
@@ -1376,6 +1391,8 @@
 
       const LABEL_MAP = {
         'lbl-country': 'country',
+        'lbl-taxYear': 'taxYear',
+        'lbl-taxSources': 'officialTaxSources',
         'lbl-lang': 'lang',
         'lbl-inputModeSection': 'inputModeSection',
         'lbl-inputPeriod': 'inputPeriod',
@@ -1417,6 +1434,13 @@
       const VALID_LANGS = Object.keys(I18N);
       const savedCountry = localStorage.getItem('country');
       let currentCountry = VALID_COUNTRIES.includes(savedCountry) ? savedCountry : 'lv';
+      const selectedTaxYears = {};
+      let currentTaxYear = '';
+      let yearRateSnapshots = {};
+      let yearQuickSnapshots = {};
+      Object.values(COUNTRIES).forEach(config => {
+        if (Object.hasOwn(config.taxData.years, '2026')) selectedTaxYears[config.code] = '2026';
+      });
       const savedLang = localStorage.getItem('lang');
       let currentLang = VALID_LANGS.includes(savedLang) ? savedLang : 'en';
       const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1598,10 +1622,17 @@
       });
 
       // ── Country ───────────────────────────────────────────────────────────────
-      function applyCountry(country) {
+      function applyCountry(country, preferredTaxYear) {
         currentCountry = country;
         const config = COUNTRIES[country];
         countrySelect.value = country;
+        const availableYears = Object.keys(config.taxData.years).sort();
+        const requestedYear = preferredTaxYear
+          || localStorage.getItem(`tax-year:${country}`)
+          || selectedTaxYears[country];
+        const fallbackYear = availableYears.includes('2026') ? '2026' : availableYears.at(-1);
+        const preferredYear = availableYears.includes(requestedYear) ? requestedYear : fallbackYear || '';
+        activateTaxYear(country, preferredYear);
         document.querySelectorAll('[data-country]').forEach(el => {
           el.classList.toggle('display-none', el.dataset.country !== country);
         });
@@ -1617,6 +1648,108 @@
         updateCurrencyDependentLabels();
         syncSelectionLabels();
         recalc();
+      }
+
+      function updateTaxYearOptions(country) {
+        const config = COUNTRIES[country];
+        const years = Object.keys(config.taxData.years).sort();
+        taxYearSelect.replaceChildren();
+        if (years.length) {
+          years.forEach(year => {
+            const option = document.createElement('option');
+            option.value = year;
+            option.textContent = year;
+            taxYearSelect.appendChild(option);
+          });
+          taxYearSelect.disabled = years.length === 1;
+          taxYearSelect.value = currentTaxYear;
+        } else {
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = I18N[currentLang].taxYearUnavailable;
+          taxYearSelect.appendChild(option);
+          taxYearSelect.disabled = true;
+        }
+      }
+
+      function updateTaxSources(country) {
+        const config = COUNTRIES[country];
+        const list = $('tax-source-list');
+        list.replaceChildren();
+        const profile = currentTaxYear && config.taxData.years[currentTaxYear];
+        const indexes = profile?.sources || config.taxData.sources.map((_, index) => index);
+        indexes.forEach(index => {
+          const source = config.taxData.sources[index];
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = source.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = source.title;
+          item.appendChild(link);
+          list.appendChild(item);
+        });
+        $('tax-source-status').textContent = profile
+          ? I18N[currentLang].taxYearSourceStatus.replace('{year}', currentTaxYear)
+          : I18N[currentLang].taxYearUnavailableStatus;
+      }
+
+      function activateTaxYear(country, year) {
+        const config = COUNTRIES[country];
+        const profile = config.taxData.years[year];
+        const previousYear = selectedTaxYears[country];
+        if (profile && previousYear === year) {
+          currentTaxYear = year;
+          taxYearSelect.value = year;
+          config.settings.forEach(setting => setTaxInputValue(
+            setting.input, config.rates[setting.rate], setting.percent,
+          ));
+          updateTaxYearOptions(country);
+          updateTaxSources(country);
+          return true;
+        }
+        if (previousYear && previousYear !== year) {
+          yearRateSnapshots[country] ||= {};
+          yearRateSnapshots[country][previousYear] = JSON.parse(JSON.stringify(config.rates));
+          yearQuickSnapshots[country] ||= {};
+          yearQuickSnapshots[country][previousYear] = Object.fromEntries(
+            (config.quickAdjustments || []).map(adjustment => [
+              adjustment.key,
+              quickTaxSettingsList.querySelector(
+                `[data-country="${country}"] [data-quick-adjustment="${adjustment.key}"]`,
+              )?.value || adjustment.default,
+            ]),
+          );
+        }
+        if (!profile) {
+          currentTaxYear = '';
+          updateTaxYearOptions(country);
+          updateTaxSources(country);
+          return false;
+        }
+
+        const rates = yearRateSnapshots[country]?.[year]
+          || { ...config.baseRates, ...(profile.rates || {}) };
+        Object.assign(config.rates, JSON.parse(JSON.stringify(rates)));
+        (config.quickAdjustments || []).forEach(adjustment => {
+          const select = quickTaxSettingsList.querySelector(
+            `[data-country="${country}"] [data-quick-adjustment="${adjustment.key}"]`,
+          );
+          if (!select) return;
+          const value = yearQuickSnapshots[country]?.[year]?.[adjustment.key] || adjustment.default;
+          select.value = value;
+          const option = adjustment.options.find(item => item.value === value);
+          Object.assign(config.rates, option?.changes || {});
+        });
+        selectedTaxYears[country] = year;
+        currentTaxYear = year;
+        localStorage.setItem(`tax-year:${country}`, year);
+        config.settings.forEach(setting => setTaxInputValue(
+          setting.input, config.rates[setting.rate], setting.percent,
+        ));
+        updateTaxYearOptions(country);
+        updateTaxSources(country);
+        return true;
       }
 
       // ── Language ──────────────────────────────────────────────────────────────
@@ -1689,6 +1822,10 @@
         langSelect.value = currentLang;
         updateCurrencyDependentLabels();
         updateCountryEstimateNote();
+        $('lbl-taxYear').textContent = t.taxYear;
+        $('lbl-taxSources').textContent = t.officialTaxSources;
+        updateTaxYearOptions(currentCountry);
+        updateTaxSources(currentCountry);
         syncSelectionLabels();
       }
 
@@ -1705,10 +1842,16 @@
       function updateCountryEstimateNote() {
         const note = $('country-estimate-note');
         const translationKey = COUNTRIES[currentCountry].estimateNote;
+        const noteTitle = I18N[currentLang].estimateNoteTitle
+          .replace('2026', currentTaxYear || I18N[currentLang].taxYearUnavailable);
         note.classList.toggle('display-none', !translationKey);
         $('info-button').classList.toggle('display-none', !translationKey);
+        $('info-title').textContent = noteTitle;
+        $('lbl-estimateNote').textContent = noteTitle;
+        $('info-button').setAttribute('aria-label', noteTitle);
         if (translationKey) {
-          $('country-estimate-copy').textContent = I18N[currentLang][translationKey];
+          $('country-estimate-copy').textContent = I18N[currentLang][translationKey]
+            .replaceAll('2026', currentTaxYear || 'selected tax year');
         }
       }
 
@@ -1905,6 +2048,25 @@
       });
 
       countrySelect.addEventListener('change', () => applyCountry(countrySelect.value));
+      taxYearSelect.addEventListener('change', () => {
+        if (activateTaxYear(currentCountry, taxYearSelect.value)) {
+          updateCountryEstimateNote();
+          syncSelectionLabels();
+          recalc();
+          if (comparison) {
+            comparison.taxYear = currentTaxYear;
+            const previousCountries = comparison.countries;
+            comparison.countries = previousCountries.filter(code =>
+              COUNTRIES[code].currency === comparison.currency
+              && Object.hasOwn(COUNTRIES[code].taxData.years, currentTaxYear));
+            if (!comparison.countries.length) comparison.countries = [currentCountry];
+            comparison.countryOptions = Object.fromEntries(
+              Object.entries(comparison.countryOptions || {}).filter(([code]) => comparison.countries.includes(code)),
+            );
+            renderScenarioUI();
+          }
+        }
+      });
       function bindCountrySwipe(element) {
         let countryTouchStart = null;
         element.addEventListener('touchstart', event => {
@@ -2048,6 +2210,9 @@
           && Array.isArray(codes) && codes.length > 0 && codes.length <= 5 && new Set(codes).size === codes.length
           && codes.every(code => typeof code === 'string' && Object.hasOwn(COUNTRIES, code))
           && codes.every(code => COUNTRIES[code].currency === COUNTRIES[codes[0]].currency)
+          && (item.taxYear === undefined || item.taxYear === null
+            || (typeof item.taxYear === 'string'
+              && codes.every(code => Object.hasOwn(COUNTRIES[code].taxData.years, item.taxYear))))
           && item.settings && typeof item.settings.rates === 'object' && item.settings.rates !== null
           && Object.keys(item.settings.rates).every(code => codes.includes(code))
           && codes.every(code => Object.hasOwn(item.settings.rates, code) && item.settings.rates[code] && typeof item.settings.rates[code] === 'object')
@@ -2068,6 +2233,7 @@
                 amount: 4000,
                 mode: 'gross',
                 period: 2,
+                  taxYear: '2026',
                 countries: compCodes,
                 countryOptions: defaultCountryOptions(compCodes),
                 date: saveDate(),
@@ -2079,6 +2245,7 @@
                 amount: 4000,
                 mode: 'gross',
                 period: 2,
+                taxYear: '2026',
                 country: 'de',
                 outputPeriod: 2,
                 date: saveDate(),
@@ -2127,12 +2294,15 @@
 
       function useCalculatorForComparison() {
         const currency = COUNTRIES[currentCountry].currency;
+        const taxYear = currentTaxYear || null;
+        const supportsYear = code => !taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, taxYear);
         const countries = comparison?.currency === currency ? comparison.countries
           : [currentCountry, ...['lv', 'ee', 'de'].filter(code =>
-            code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency),
-          ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code) && COUNTRIES[code].currency === currency)].slice(0, 3);
+            code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency && supportsYear(code)),
+          ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code)
+            && COUNTRIES[code].currency === currency && supportsYear(code))].slice(0, 3);
         comparison = {
-          ...calculatorInputs(), currency, countries,
+          ...calculatorInputs(), currency, countries, taxYear,
           countryOptions: comparison?.currency === currency
             ? comparison.countryOptions || defaultCountryOptions(countries)
             : defaultCountryOptions(countries),
@@ -2157,7 +2327,11 @@
       }
 
       function calculateComparison(code) {
-        const calculator = COUNTRIES[code].calculator;
+        const country = COUNTRIES[code];
+        const calculator = country.calculator;
+        const year = comparison.taxYear;
+        const profile = year && country.taxData.years[year];
+        if (year && !profile) return { gross: 0, net: 0, totalEmployerCost: 0, unavailable: true };
         const previousTaxBook = taxBookToggle.checked;
         const previousDependents = dependentsSelect.value;
         const options = comparison.countryOptions?.[code];
@@ -2181,12 +2355,12 @@
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
       }
 
-      function prepareBreakdownSheet(code, result, period) {
+      function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {
         const t = I18N[currentLang];
         const country = COUNTRIES[code];
         $('breakdown-title').textContent = t.breakdown;
         $('breakdown-subtitle').textContent =
-          `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`;
+          `${getCountryFlag(code)} ${getCountryLabel(code)}${taxYear ? ` · ${t.taxYear} ${taxYear}` : ''} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`;
         $('r-taxable-base').textContent = scenarioMoney(result.taxableBase ?? 0, code, period);
         $('r-gross').textContent = scenarioMoney(result.gross ?? 0, code, period);
         $('r-net').textContent = scenarioMoney(result.net ?? 0, code, period);
@@ -2221,6 +2395,7 @@
           const previous = comparison;
           comparison = {
             amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries],
+            taxYear: item.taxYear || null,
             countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
           };
           try {
@@ -2248,7 +2423,7 @@
         const periodLabel = t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]];
         const lines = [
           item.title,
-          `${item.amount.toLocaleString(currentLang)} ${COUNTRIES[item.type === 'calculation' ? item.country : item.countries[0]].currency} · ${getModeLabel(item.mode)} · ${periodLabel}`,
+          `${item.amount.toLocaleString(currentLang)} ${COUNTRIES[item.type === 'calculation' ? item.country : item.countries[0]].currency} · ${getModeLabel(item.mode)} · ${periodLabel}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}`,
         ];
         return withSavedSettings(item, () => {
           if (item.type === 'calculation') {
@@ -2263,6 +2438,7 @@
             try {
               comparison = {
                 amount: item.amount, mode: item.mode, period: item.period, countries: item.countries,
+                taxYear: item.taxYear || null,
                 countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
               };
               item.countries.map(code => ({ code, result: calculateComparison(code) }))
@@ -2321,6 +2497,7 @@
         if (!comparison) return;
 
         $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        if (comparison.taxYear) $('compare-base-text').textContent += ` · ${t.taxYear} ${comparison.taxYear}`;
         renderComparePicker();
         renderCompareBaseSheet();
         renderComparisonResults();
@@ -2339,7 +2516,7 @@
             card.setAttribute('role', 'group');
             card.setAttribute('aria-label', getCountryLabel(code));
             const openBreakdown = () => {
-              prepareBreakdownSheet(code, result, comparison.period);
+              prepareBreakdownSheet(code, result, comparison.period, comparison.taxYear);
               app.sheet.open('.breakdown-sheet');
             };
             const menu = scenarioElement('button', undefined, 'compare-card-menu');
@@ -2427,7 +2604,8 @@
         const list = $('compare-country-list');
         list.replaceChildren();
         const ul = document.createElement('ul');
-        VALID_COUNTRIES.filter(code => COUNTRIES[code].currency === comparison.currency).forEach(code => {
+        VALID_COUNTRIES.filter(code => COUNTRIES[code].currency === comparison.currency
+          && (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear))).forEach(code => {
           const label = scenarioElement('label', undefined, 'item-checkbox item-content');
           const checkbox = document.createElement('input');
           checkbox.type = 'checkbox';
@@ -2578,19 +2756,21 @@
       }
 
       function loadSavedScenario(item) {
-        restoreSettings(item.settings);
         if (item.type === 'calculation') {
           inputPeriod = item.period;
           inputPeriodSelect.value = periods[inputPeriod];
           activateSalaryInput(item.mode);
           setInputValue(getInputByMode(item.mode), String(item.amount));
-          applyCountry(item.country);
+          applyCountry(item.country, item.taxYear || '2026');
+          restoreSettings(item.settings);
           selectPeriod(item.outputPeriod);
           app.tab.show('#tab-calculator');
         } else {
+          restoreSettings(item.settings);
           comparison = {
             amount: item.amount, mode: item.mode, period: item.period,
             countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency,
+            taxYear: item.taxYear || null,
             countryOptions: item.countryOptions
               ? JSON.parse(JSON.stringify(item.countryOptions))
               : defaultCountryOptions(item.countries),
@@ -2653,10 +2833,10 @@
             const grossForCard = item.savedGross ?? result.gross;
             const netForCard = item.savedNet ?? result.net;
             const rate = grossForCard > 0 ? 100 - Math.round(netForCard / grossForCard * 100) : 0;
-            metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${rate}%`;
+            metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${rate}%`;
           } else {
             const leader = item.leader || savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
-            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.date ? ` · ${item.date}` : ''}${leader ? ` · ${getCountryFlag(leader)} ${t.leader}` : ''}`;
+            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''}${leader ? ` · ${getCountryFlag(leader)} ${t.leader}` : ''}`;
           }
           open.append(metadata);
           const badges = scenarioElement('div', undefined, 'saved-card-countries');
@@ -2681,6 +2861,7 @@
         const item = {
           type, title: `${I18N[currentLang][type]} · ${codes.map(getCountryLabel).join(' / ')}`,
           amount: inputs.amount, mode: inputs.mode, period: inputs.period,
+          taxYear: type === 'calculation' ? (currentTaxYear || null) : (comparison.taxYear || null),
           date: saveDate(),
           settings: snapshotSettings(codes),
           ...(type === 'calculation' ? { country: currentCountry, outputPeriod: currentPeriod } : {

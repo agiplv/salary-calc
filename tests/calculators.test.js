@@ -19,6 +19,24 @@ test('country bundle includes every country file and is up to date', () => {
   assert.deepEqual(Object.keys(countries).sort(), files.map(file => path.basename(file, '.js')).sort());
 });
 
+test('every calculator has official sources and source-backed year profiles', () => {
+  for (const [country, config] of Object.entries(countries)) {
+    assert.ok(config.taxData.sources.length, `${country} sources`);
+    config.taxData.sources.forEach(source => {
+      assert.match(source.url, /^https:\/\/.+/);
+      assert.ok(source.title);
+    });
+    for (const [year, profile] of Object.entries(config.taxData.years)) {
+      assert.match(year, /^\d{4}$/);
+      assert.ok(profile.sources.length, `${country}/${year} sources`);
+      profile.sources.forEach(index => assert.ok(config.taxData.sources[index], `${country}/${year} source ${index}`));
+      for (const rate of Object.keys(profile.rates || {})) {
+        assert.equal(typeof config.baseRates[rate], 'number', `${country}/${year} rate ${rate}`);
+      }
+    }
+  }
+});
+
 for (const [country, config] of Object.entries(countries)) {
   test(`${country} calculator converts gross, net, and employer cost consistently`, () => {
     for (const gross of [500, 5000, 100000]) {
@@ -94,6 +112,8 @@ test('static application assets use cache-busting versions', () => {
   assert.match(html, /vendor\/framework7\/framework7-bundle\.min\.js\?v=[A-Za-z0-9_-]+/);
   assert.match(html, /translations\/en\.js\?v=[A-Za-z0-9_-]+/);
   assert.match(html, /countries\.generated\.js\?v=[A-Za-z0-9_-]+/);
+  assert.match(html, /id="tax-year-select"/);
+  assert.match(html, /id="tax-source-list"/);
 });
 
 test('tax-book control is enabled only for calculators that use it', () => {
@@ -112,6 +132,37 @@ test('Estonian 2026 basic exemption is a flat monthly amount', () => {
   estonia.rates.nonTaxMinEnabled = 0;
   assert.equal(estonia.calculator.breakdownFromGross(5000).nonTaxMin, 0);
   estonia.rates.nonTaxMinEnabled = 1;
+});
+
+test('Latvian 2026 and 2027 profiles use the progressive PIT scale and year-specific allowance', () => {
+  const latvia = countries.lv;
+  const originalRates = JSON.parse(JSON.stringify(latvia.rates));
+  const applyYear = year => Object.assign(
+    latvia.rates,
+    JSON.parse(JSON.stringify(latvia.baseRates)),
+    latvia.taxData.years[year].rates || {},
+  );
+  try {
+    applyYear('2026');
+    const gross = 12000;
+    const result2026 = latvia.calculator.breakdownFromGross(gross);
+    assert.equal(result2026.employeeSocial, 8775 * 0.105);
+    assert.equal(result2026.iin, (105300 * 0.255 + (123343.5 - 105300) * 0.33) / 12);
+    assert.equal(result2026.allowance, 800);
+
+    applyYear('2027');
+    const result2027 = latvia.calculator.breakdownFromGross(gross);
+    assert.equal(result2027.allowance, 820);
+    assert.ok(result2027.net > result2026.net);
+    assert.equal(latvia.rates.nonTaxMin, 570);
+  } finally {
+    Object.assign(latvia.rates, originalRates);
+  }
+});
+
+test('Danish official personal allowance differs by tax year', () => {
+  assert.equal(countries.dk.taxData.years['2026'].rates.personalAllowance, 54100);
+  assert.equal(countries.dk.taxData.years['2027'].rates.personalAllowance, 55700);
 });
 
 test('Lithuanian second-pillar option deducts the elected contribution', () => {
