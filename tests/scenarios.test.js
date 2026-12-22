@@ -69,6 +69,22 @@ test('comparison applies saved country options independently and restores global
   assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
 });
 
+test('removing a comparison country clears its options and preserves the final country', () => {
+  const context = createContext();
+  vm.runInContext(`
+    comparison = {
+      countries: ['lv', 'de'],
+      countryOptions: { lv: { dependents: 2 }, de: { dependents: 1 } },
+    };
+  `, context);
+  assert.equal(vm.runInContext("removeComparisonCountry('de')", context), true);
+  assert.equal(vm.runInContext("comparison.countries.join(',')", context), 'lv');
+  assert.equal(vm.runInContext("'de' in comparison.countryOptions", context), false);
+  assert.equal(vm.runInContext("removeComparisonCountry('lv')", context), false);
+  assert.equal(vm.runInContext("comparison.countries.join(',')", context), 'lv');
+  assert.equal(vm.runInContext("'lv' in comparison.countryOptions", context), true);
+});
+
 test('empty comparison does not show a leader or a 100% tax rate', () => {
   const context = createContext();
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
