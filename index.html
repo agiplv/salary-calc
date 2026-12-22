@@ -38,23 +38,6 @@
       .salary-inputs-list + #adjustments-section { margin-top: 8px; }
       .salary-inputs-list .smart-select .item-title { white-space: normal; overflow-wrap: anywhere; }
       .salary-inputs-list .smart-select .item-after { font-size: 14px; }
-      .salary-tax-year { display: flex; justify-content: center; padding: 0 12px; }
-      .tax-year-control {
-        display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
-        max-width: 100%; padding: 0 14px; border: 1px solid var(--salary-card-border);
-        border-radius: 999px; background: var(--salary-surface); font-size: 14px;
-      }
-      .tax-year-control > span:first-child { color: var(--salary-muted); }
-      .tax-year-select-wrap { display: flex; align-items: center; min-width: 0; gap: 6px; }
-      .salary-inputs-list .tax-year-control select {
-        width: auto; min-width: 0; height: 42px; padding: 0; border: 0;
-        background: transparent; color: var(--f7-text-color); font: inherit; font-weight: 600;
-        -webkit-appearance: none; appearance: none;
-      }
-      .tax-year-select-wrap svg { flex: 0 0 12px; color: var(--salary-muted); pointer-events: none; }
-      .tax-year-control select:disabled { opacity: 1; }
-      .tax-year-control select:disabled + svg { display: none; }
-      .tax-year-control:focus-within { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .salary-inputs-list .salary-field { padding: 14px 16px 0; }
       .salary-inputs-list .salary-field .item-inner { display: block; padding: 0; }
       .salary-inputs-list .salary-field .item-inner::after,
@@ -494,6 +477,20 @@
         border-color: var(--f7-theme-color);
         color: var(--f7-theme-color);
       }
+      .tax-year-control {
+        display: flex; align-items: center; gap: 8px; padding: 0 16px;
+        border: 1px solid var(--salary-card-border); border-radius: 16px;
+        background: var(--salary-surface);
+      }
+      .tax-year-control select {
+        flex: 1; min-width: 0; height: 48px; padding: 0; border: 0;
+        background: transparent; color: var(--f7-text-color); font: inherit; font-weight: 600;
+        -webkit-appearance: none; appearance: none;
+      }
+      .tax-year-control svg { flex: 0 0 12px; color: var(--salary-muted); pointer-events: none; }
+      .tax-year-control select:disabled { opacity: 1; }
+      .tax-year-control select:disabled + svg { display: none; }
+      .tax-year-control:focus-within { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .context-country-list { border: 1px solid var(--salary-card-border); border-radius: 20px; overflow: hidden; background: var(--salary-surface); }
       .context-country-list .context-country-button {
         display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px;
@@ -713,15 +710,6 @@
                         </div>
                       </div>
                     </a>
-                  </li>
-                  <li class="salary-tax-year">
-                    <label class="tax-year-control" for="tax-year-select">
-                      <span id="lbl-taxYear">Tax year</span>
-                      <span class="tax-year-select-wrap">
-                        <select id="tax-year-select" aria-labelledby="lbl-taxYear"></select>
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
-                      </span>
-                    </label>
                   </li>
                   <li>
                     <a href="#" class="item-link smart-select smart-select-init" data-open-in="page" data-close-on-select="true" aria-label="Select salary rate">
@@ -1131,6 +1119,13 @@
                       <button type="button" class="button" data-period="1" role="radio"></button>
                       <button type="button" class="button" data-period="2" role="radio"></button>
                       <button type="button" class="button" data-period="3" role="radio"></button>
+                    </div>
+                  </div>
+                  <div class="context-block">
+                    <div class="context-block-title" id="lbl-taxYear">Tax year</div>
+                    <div class="tax-year-control">
+                      <select id="tax-year-select" aria-labelledby="lbl-taxYear"></select>
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
                     </div>
                   </div>
                   <div class="context-block">
@@ -1581,7 +1576,8 @@
           unit.textContent = `${COUNTRIES[currentCountry].currency} / ${inputPeriodCurrent.textContent}`;
         });
         langCurrent.textContent = getLanguageLabel(currentLang);
-        $('context-summary').textContent = `${countryCurrent.textContent} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
+        const taxYear = currentTaxYear || I18N[currentLang].taxYearUnavailable;
+        $('context-summary').textContent = `${countryCurrent.textContent} · ${taxYear} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
         syncContextOptions();
       }
 
