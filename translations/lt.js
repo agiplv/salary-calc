@@ -1,5 +1,11 @@
 I18N.lt = {
   ...I18N.en,
+  compare: 'Palyginti', saved: 'Išsaugoti', saveScenario: 'Išsaugoti', saveCalculation: 'Išsaugoti skaičiavimą', saveComparison: 'Išsaugoti palyginimą',
+  amount: 'Suma', currency: 'Valiuta', compareNote: 'Naudojama ta pati suma ir valiuta, valiutos nekonvertuojamos. Apskaičiuojama pagal dabartinius mokesčių nustatymus.',
+  chooseCountries: 'Pasirinkite 1–5 šalis.', useCalculator: 'Naudoti skaičiuoklės duomenis', savedNote: 'Išsaugota šiame įrenginyje kartu su naudotais mokesčių nustatymais.',
+  nothingSaved: 'Dar nieko neišsaugota.', openScenario: 'Atidaryti', renameScenario: 'Pervadinti', deleteScenario: 'Ištrinti', scenarioName: 'Pavadinimas',
+  storageError: 'Nepavyko perskaityti ar išsaugoti duomenų. Patikrinkite naršyklės saugyklą.', enterAmount: 'Įveskite už nulį didesnį atlyginimą.',
+  scenarioSaved: 'Išsaugota šiame įrenginyje.', calculation: 'Skaičiavimas', comparison: 'Palyginimas',
   "employerContributions": "Darbdavio įmokos",
   "swipeCountry": "↔ Braukite per atlyginimą, kad pakeistumėte šalį",
   "title": "Atlyginimo skaičiuoklė",

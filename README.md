@@ -44,6 +44,18 @@ divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
 times eight hours).
 
+The Compare tab ranks up to five countries using the same amount, input mode,
+and period. Only countries with the selected currency can be compared; no
+exchange rates are applied. Comparisons use the current tax settings and the
+calculator's tax-book and dependent selections where applicable. Use “Use
+calculator inputs” to copy the current salary into a comparison.
+
+Save calculations and comparisons on the device, then open, rename, or delete
+them from Saved. Saved items include their tax settings and adjustments; opening
+one restores those settings in the calculator, replacing the current settings
+for the saved countries. Storage is local to the browser and may be cleared with
+its site data. Results remain estimates, not official payroll calculations.
+
 Lithuania's defaults reflect 2026 payroll parameters: 19.5% employee social
 insurance, 1.77% employer contributions, 20%/25%/32% income-tax bands, and the
 monthly NPD formula. Annual income-tax and social-insurance limits are converted
