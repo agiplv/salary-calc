@@ -174,6 +174,24 @@ test('Danish official personal allowance differs by tax year', () => {
   assert.equal(countries.dk.taxData.years['2027'].rates.personalAllowance, 55700);
 });
 
+test('Belgian 2026 brackets and personal allowance use official income-tax rates', () => {
+  const belgium = countries.be;
+  const originalRates = JSON.parse(JSON.stringify(belgium.rates));
+  try {
+    Object.assign(
+      belgium.rates,
+      JSON.parse(JSON.stringify(belgium.baseRates)),
+      belgium.taxData.years['2026'].rates || {},
+    );
+    assert.equal(belgium.rates.personalAllowance, 11550);
+    assert.equal(belgium.rates.incomeTaxLimit1, 16720);
+    assert.equal(belgium.rates.incomeTaxLimit2, 29510);
+    assert.equal(belgium.rates.incomeTaxLimit3, 51070);
+  } finally {
+    Object.assign(belgium.rates, originalRates);
+  }
+});
+
 test('Lithuanian second-pillar option deducts the elected contribution', () => {
   const lithuania = countries.lt;
   const gross = 3000;

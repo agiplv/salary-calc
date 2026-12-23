@@ -1,24 +1,25 @@
 const BE_RATES = {
   employeeSocial: 0.1307,
   employerSocial: 0.2500,
-  personalAllowance: 10670,
+  personalAllowance: 11550,
   dependentChildrenAllowance: 0,
+  incomeTaxLimit1: 16720,
+  incomeTaxLimit2: 29510,
+  incomeTaxLimit3: 51070,
   incomeTaxBrackets: [
-    { limit: 15200, rate: 0.25 },
-    { limit: 26830, rate: 0.40 },
-    { limit: 46440, rate: 0.45 },
+    { limit: 16720, rate: 0.25 },
+    { limit: 29510, rate: 0.40 },
+    { limit: 51070, rate: 0.45 },
     { limit: Infinity, rate: 0.50 },
   ],
 };
 
 function beIncomeTax(annualTaxableIncome) {
-  let tax = 0;
-  let previous = 0;
-  for (const band of BE_RATES.incomeTaxBrackets) {
-    tax += Math.max(0, Math.min(annualTaxableIncome, band.limit) - previous) * band.rate;
-    previous = band.limit;
-  }
-  return tax;
+  const taxable = Math.max(0, annualTaxableIncome);
+  return Math.min(taxable, BE_RATES.incomeTaxLimit1) * 0.25
+    + Math.max(0, Math.min(taxable, BE_RATES.incomeTaxLimit2) - BE_RATES.incomeTaxLimit1) * 0.40
+    + Math.max(0, Math.min(taxable, BE_RATES.incomeTaxLimit3) - BE_RATES.incomeTaxLimit2) * 0.45
+    + Math.max(0, taxable - BE_RATES.incomeTaxLimit3) * 0.50;
 }
 
 function beBreakdownFromGross(gross) {

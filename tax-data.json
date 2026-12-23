@@ -25,9 +25,22 @@
   },
   "be": {
     "sources": [
+      { "title": "Belgian FPS Finance: 2026 income-tax brackets and personal allowance", "url": "https://fin.belgium.be/en/private-individuals/tax-return/income/tax-rates" },
+      { "title": "Belgian FPS Finance: dependent-child tax allowances", "url": "https://fin.belgium.be/nl/particulieren/belastingaangifte/persoonlijke-situatie/personen-ten-laste/kinderen" },
+      { "title": "Belgian FPS Employment: employee social-security contribution", "url": "https://emploi.belgique.be/fr/themes/remuneration/salaire" },
       { "title": "Belgian Finance Ministry: payroll withholding calculation", "url": "https://finances.belgium.be/fr/entreprises/personnel_et_remuneration/precompte_professionnel/calcul" }
     ],
-    "years": { "2026": { "sources": [0] } }
+    "years": {
+      "2026": {
+        "sources": [0, 1, 2, 3],
+        "rates": {
+          "personalAllowance": 11550,
+          "incomeTaxLimit1": 16720,
+          "incomeTaxLimit2": 29510,
+          "incomeTaxLimit3": 51070
+        }
+      }
+    }
   },
   "bg": {
     "sources": [
