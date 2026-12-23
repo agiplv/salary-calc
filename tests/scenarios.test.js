@@ -53,7 +53,7 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
   const context = createContext();
   vm.runInContext(`
     const elements = {};
-    const $ = id => elements[id] ||= { textContent: '' };
+    const $ = id => elements[id] ||= { textContent: '', setAttribute(name, value) { this[name] = value; } };
     const round2 = value => Math.round(value * 100) / 100;
     const getCountryFlag = () => '';
     const getCountryLabel = code => code;
@@ -61,6 +61,7 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
     I18N.en = {
       breakdown: 'Details', taxYear: 'Year', periodMonthly: 'Monthly',
       breakdownShareOfGross: '{percent}% of gross',
+      breakdownShareOfTotal: '{percent}% of employer cost', breakdownInfo: 'Info',
       breakdownFrenchAllowance: 'Standard tax allowance',
       empSocial: 'Employee VSAOI (10.5%)', iin: 'PIT (25.5%)',
       employerSocial: 'Employer VSAOI (23.59%)', riskDuty: 'Risk Duty', allowance: 'Allowance',
@@ -81,10 +82,25 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
     prepareBreakdownSheet('lv', result, 2);
   `, context);
   assert.equal(vm.runInContext("rows[0].querySelector('.item-title').textContent", context), 'Employee VSAOI');
-  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '10.5% of gross');
-  assert.equal(vm.runInContext("rows[1].querySelector('.breakdown-share').textContent", context), '18.15% of gross');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '−10.5% of gross');
+  assert.equal(vm.runInContext("rows[1].querySelector('.breakdown-share').textContent", context), '−18.15% of gross');
   assert.equal(vm.runInContext("elements['share-total-employer'].textContent", context), '123.6% of gross');
-  assert.equal(vm.runInContext("rows[3].querySelector('.breakdown-share').textContent", context), '0.01% of gross');
+  assert.equal(vm.runInContext("rows[3].querySelector('.breakdown-share').textContent", context), '+0.01% of gross');
+  assert.equal(vm.runInContext("rows[2].querySelector('.breakdown-amount').textContent", context), '+707.70 EUR');
+  assert.equal(vm.runInContext("rows[4].querySelector('.breakdown-share').textContent", context), 'Info · 18.33% of gross');
+  assert.equal(vm.runInContext("elements['share-taxable-base'].textContent", context), 'Info · 71.17% of gross');
+  assert.equal(vm.runInContext("elements['flow-net-share'].textContent", context), '57.73% of employer cost');
+  assert.equal(vm.runInContext("elements['flow-deductions-amount'].textContent", context), '859.43 EUR');
+  assert.equal(vm.runInContext("elements['flow-employer-amount'].textContent", context), '708.06 EUR');
+  assert.equal(vm.runInContext("breakdownImpact('it', 'regionalTax')", context), 'info');
+  assert.equal(vm.runInContext("breakdownImpact('se', 'kommunalskatt')", context), 'info');
+  assert.equal(vm.runInContext("breakdownImpact('se', 'churchFee')", context), 'deduction');
+  assert.equal(vm.runInContext("breakdownImpact('fi', 'stateTax')", context), 'deduction');
+  assert.equal(vm.runInContext("breakdownSigned(-4, 'deduction')", context), '+');
+  assert.equal(vm.runInContext("breakdownFlow({ gross: 0, net: 0, totalEmployerCost: 0 })", context), null);
+  assert.equal(vm.runInContext("breakdownFlow({ gross: 100, net: -10, totalEmployerCost: 120 })", context), null);
+  assert.equal(vm.runInContext("breakdownFlow({ gross: 100, net: 110, totalEmployerCost: 120 })", context), null);
+  assert.equal(vm.runInContext("breakdownFlow({ gross: 100, net: 80, totalEmployerCost: 90 })", context), null);
   assert.equal(vm.runInContext("breakdownShare(0.001, 3000, I18N.en)", context), '<0.01% of gross');
   assert.equal(vm.runInContext("breakdownShare(0, 0, I18N.en)", context), '—');
   assert.equal(vm.runInContext("breakdownLabel('Standard 10% Tax Allowance', 'frDeductions', I18N.en)", context), 'Standard tax allowance');
@@ -93,10 +109,27 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
     prepareBreakdownSheet('lv', COUNTRIES.lv.calculator.breakdownFromGross(3000), 3);
   `, context);
   assert.equal(vm.runInContext("rows[0].querySelector('.item-title').textContent", context), 'Employee VSAOI');
-  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '20% of gross');
-  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-amount').textContent", context), '7,200.00 EUR');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '−20% of gross');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-amount').textContent", context), '−7,200.00 EUR');
   vm.runInContext("currentLang = 'de'; I18N.de = { breakdownShareOfGross: '{percent}% brutto' }", context);
   assert.equal(vm.runInContext("breakdownShare(10.5, 100, I18N.de)", context), '10,5% brutto');
+});
+
+test('signed country breakdown items reconcile with totals without counting intermediate figures', () => {
+  const context = createContext();
+  for (const gross of [100, 4000, 20000]) {
+    const results = vm.runInContext(`Object.values(COUNTRIES).map(country => {
+      const result = country.calculator.breakdownFromGross(${gross});
+      const sum = impact => country.breakdown.filter(item => breakdownImpact(country.code, item.value) === impact)
+        .reduce((total, item) => total + result[item.value], 0);
+      return { code: country.code, deductions: sum('deduction'), additions: sum('addition'), result };
+    })`, context);
+    for (const { code, deductions, additions, result } of results) {
+      assert.ok(Math.abs(additions - (result.totalEmployerCost - result.gross)) < 0.001, `${code} employer additions`);
+      // Swedish municipal and state figures are shown before the pension credit.
+      if (code !== 'se') assert.ok(Math.abs(deductions - (result.gross - result.net)) < 0.001, `${code} deductions`);
+    }
+  }
 });
 
 test('comparison applies saved country options independently and restores global selections', () => {

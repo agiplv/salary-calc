@@ -583,8 +583,29 @@
       #breakdown-content .breakdown-net .item-title { color: var(--f7-text-color); font-weight: 600; }
       .breakdown-section-heading { margin: 16px 0 8px; color: var(--f7-text-color); font-size: 14px; font-weight: 600; line-height: 1.3; }
       #breakdown-content .breakdown-section-heading:first-child { margin-top: 0; }
+      #breakdown-content [role="tabpanel"] .breakdown-section-heading:first-child { margin-top: 16px; }
       .breakdown-note { margin: 0 0 10px; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
       .breakdown-footnote { margin: 10px 0 0; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
+      .breakdown-flow { padding: 14px; border: 1px solid var(--salary-card-border); border-radius: 20px; background: var(--salary-surface); }
+      .breakdown-flow svg { display: block; width: 100%; height: 110px; }
+      .breakdown-flow-key { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+      .breakdown-flow-key li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: start; font-size: 14px; }
+      .breakdown-flow-dot { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; }
+      .breakdown-flow-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-value small { display: block; color: var(--salary-muted); font-size: 12px; font-weight: 400; }
+      .breakdown-flow-net { fill: #0a84ff; background: #0a84ff; }
+      .breakdown-flow-deductions { fill: #e58b24; background: #e58b24; }
+      .breakdown-flow-employer { fill: #af52de; background: #af52de; }
+      .breakdown-flow-source { fill: var(--salary-muted); }
+      .breakdown-flow-origin { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+      .breakdown-flow-origin span:first-child { min-width: 0; overflow-wrap: anywhere; }
+      .breakdown-flow-origin span:last-child { flex-shrink: 0; max-width: 58%; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .breakdown-view-switch { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: var(--salary-pill-bg); }
+      .breakdown-view-switch button { flex: 1; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--salary-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+      .breakdown-view-switch button[aria-selected="true"] { background: var(--salary-surface); color: var(--f7-text-color); box-shadow: 0 1px 5px rgba(0,0,0,.12); }
+      .breakdown-view-switch button:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -2px; }
+      #breakdown-content [role="tabpanel"][hidden] { display: none; }
+      .breakdown-flow[hidden], .breakdown-flow-unavailable[hidden] { display: none; }
       /* Keep the input centered above the result stack, while allowing short screens to scroll. */
       #tab-calculator.tab-active { display: flex; flex-direction: column; }
       #tab-calculator > .calculator-header { flex: 0 0 auto; }
@@ -956,6 +977,30 @@
                             </li>
                           </ul>
                         </div>
+                        <div class="breakdown-view-switch" role="tablist" aria-label="Breakdown view" id="breakdown-view-switch">
+                          <button type="button" role="tab" id="breakdown-flow-tab" aria-controls="breakdown-flow-panel" aria-selected="true"></button>
+                          <button type="button" role="tab" id="breakdown-list-tab" aria-controls="breakdown-list-panel" aria-selected="false" tabindex="-1"></button>
+                        </div>
+                        <div role="tabpanel" id="breakdown-flow-panel" aria-labelledby="breakdown-flow-tab">
+                        <h2 class="breakdown-section-heading" id="breakdown-flow-heading"></h2>
+                        <p class="breakdown-note" id="breakdown-flow-note"></p>
+                        <div class="breakdown-flow" id="breakdown-flow">
+                          <div class="breakdown-flow-origin"><span id="flow-origin-label"></span><span id="flow-origin-amount"></span></div>
+                          <svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
+                            <rect class="breakdown-flow-source" x="0" y="0" width="12" height="112" rx="4"></rect>
+                            <path id="flow-net-path" class="breakdown-flow-net"></path>
+                            <path id="flow-deductions-path" class="breakdown-flow-deductions"></path>
+                            <path id="flow-employer-path" class="breakdown-flow-employer"></path>
+                          </svg>
+                          <ul class="breakdown-flow-key">
+                            <li><span class="breakdown-flow-dot breakdown-flow-net" aria-hidden="true"></span><span id="flow-net-label"></span><span class="breakdown-flow-value"><span id="flow-net-amount"></span><small id="flow-net-share"></small></span></li>
+                            <li><span class="breakdown-flow-dot breakdown-flow-deductions" aria-hidden="true"></span><span id="flow-deductions-label"></span><span class="breakdown-flow-value"><span id="flow-deductions-amount"></span><small id="flow-deductions-share"></small></span></li>
+                            <li><span class="breakdown-flow-dot breakdown-flow-employer" aria-hidden="true"></span><span id="flow-employer-label"></span><span class="breakdown-flow-value"><span id="flow-employer-amount"></span><small id="flow-employer-share"></small></span></li>
+                          </ul>
+                        </div>
+                        <p class="breakdown-note breakdown-flow-unavailable" id="breakdown-flow-unavailable" hidden></p>
+                        </div>
+                        <div role="tabpanel" id="breakdown-list-panel" aria-labelledby="breakdown-list-tab" hidden>
                         <h2 class="breakdown-section-heading" id="breakdown-details-heading">Calculation details</h2>
                         <p class="breakdown-note" id="breakdown-note"></p>
                         <div class="list list-dividers">
@@ -969,6 +1014,7 @@
                           </ul>
                         </div>
                         <p class="breakdown-footnote" id="breakdown-footnote"></p>
+                        </div>
                       </div>
                     </li>
                   </ul>
@@ -1262,15 +1308,15 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary11"></script>
-    <script src="translations/lv.js?v=salary11"></script>
-    <script src="translations/ru.js?v=salary11"></script>
+    <script src="translations/en.js?v=salary12"></script>
+    <script src="translations/lv.js?v=salary12"></script>
+    <script src="translations/ru.js?v=salary12"></script>
     <script src="translations/fi.js?v=salary6"></script>
     <script src="translations/sv.js?v=salary6"></script>
     <script src="translations/no.js?v=salary6"></script>
     <script src="translations/lt.js?v=salary6"></script>
     <script src="translations/de.js?v=salary6"></script>
-    <script src="translations/fr.js?v=salary11"></script>
+    <script src="translations/fr.js?v=salary12"></script>
     <script src="translations/es.js?v=salary6"></script>
     <script src="translations/pt.js?v=salary6"></script>
     <script src="translations/it.js?v=salary6"></script>
@@ -1805,6 +1851,16 @@
         $('breakdown-details-heading').textContent = t.breakdownDetails;
         $('breakdown-note').textContent = t.breakdownShareNote;
         $('breakdown-footnote').textContent = t.breakdownFootnote;
+        $('breakdown-flow-heading').textContent = t.breakdownFlow;
+        $('breakdown-view-switch').setAttribute('aria-label', t.breakdownView);
+        $('breakdown-flow-tab').textContent = t.breakdownFlowTab;
+        $('breakdown-list-tab').textContent = t.breakdownListTab;
+        $('flow-origin-label').textContent = t.totalEmployer;
+        $('breakdown-flow-note').textContent = t.breakdownFlowNote;
+        $('breakdown-flow-unavailable').textContent = t.breakdownFlowUnavailable;
+        $('flow-net-label').textContent = t.inHand;
+        $('flow-deductions-label').textContent = t.breakdownEmployeeDeductions;
+        $('flow-employer-label').textContent = t.employerContributions;
         $('info-title').textContent = t.estimateNoteTitle;
         document.querySelectorAll('.salary-sheet .sheet-close').forEach(button => { button.textContent = t.done; });
         $('info-button').setAttribute('aria-label', t.estimateNoteTitle);
@@ -2412,6 +2468,51 @@
         return label.replace(/\s*\([^()]*\d[^()]*%[^()]*\)/g, '').trim();
       }
 
+      function breakdownImpact(code, value) {
+        // Italy's regional tax is already in local tax; Sweden's tax figures precede the pension credit.
+        if (code === 'it' && value === 'regionalTax') return 'info';
+        if (code === 'se' && ['kommunalskatt', 'stateTax'].includes(value)) return 'info';
+        if (['employerContributions', 'employerSocial', 'employerSocialTax', 'employerUnemployment', 'riskDuty'].includes(value)) return 'addition';
+        if (['employeeSocial', 'empUnemployment', 'pension', 'unemployment', 'health', 'care',
+          'incomeTax', 'iin', 'churchTax', 'employeePension', 'employeeUnemployment',
+          'healthContribution', 'stateTax', 'municipalTax', 'localTax', 'pensionPillar',
+          'socialSecurity', 'bracketTax', 'pensionFee', 'churchFee'].includes(value)) return 'deduction';
+        return 'info';
+      }
+
+      function breakdownSigned(value, impact) {
+        if (impact === 'info') return '';
+        const negative = impact === 'deduction' ? value >= 0 : value < 0;
+        return negative ? '−' : '+';
+      }
+
+      function breakdownFlow(result) {
+        const { gross, net, totalEmployerCost: total } = result;
+        if (![gross, net, total].every(Number.isFinite) || !(gross > 0) || net < 0 || net > gross || total < gross) return null;
+        return [net, gross - net, total - gross];
+      }
+
+      function renderBreakdownFlow(result, code, period, t) {
+        const values = breakdownFlow(result);
+        $('breakdown-flow').hidden = !values;
+        $('breakdown-flow-unavailable').hidden = !!values;
+        if (!values) return;
+        $('flow-origin-amount').textContent = scenarioMoney(result.totalEmployerCost, code, period);
+        let source = 0;
+        let destination = 0;
+        ['net', 'deductions', 'employer'].forEach((key, index) => {
+          const value = values[index];
+          const sourceHeight = value / result.totalEmployerCost * 112;
+          const targetHeight = value / result.totalEmployerCost * 82;
+          const path = value === 0 ? '' : `M 12 ${source} C 140 ${source}, 180 ${destination}, 308 ${destination} L 308 ${destination + targetHeight} C 180 ${destination + targetHeight}, 140 ${source + sourceHeight}, 12 ${source + sourceHeight} Z`;
+          $(`flow-${key}-path`).setAttribute('d', path);
+          $(`flow-${key}-amount`).textContent = scenarioMoney(value, code, period);
+          $(`flow-${key}-share`).textContent = breakdownShare(value, result.totalEmployerCost, { breakdownShareOfGross: t.breakdownShareOfTotal });
+          source += sourceHeight;
+          destination += targetHeight + 15;
+        });
+      }
+
       function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {
         const t = I18N[currentLang];
         const country = COUNTRIES[code];
@@ -2425,7 +2526,8 @@
         $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost ?? 0, code, period);
         $('share-net').textContent = breakdownShare(result.net, result.gross, t);
         $('share-total-employer').textContent = breakdownShare(result.totalEmployerCost, result.gross, t);
-        $('share-taxable-base').textContent = breakdownShare(result.taxableBase, result.gross, t);
+        $('share-taxable-base').textContent = `${t.breakdownInfo} · ${breakdownShare(result.taxableBase, result.gross, t)}`;
+        renderBreakdownFlow(result, code, period, t);
         document.querySelectorAll('#breakdown-content [data-country]').forEach(row => {
           const visible = row.dataset.country === code;
           row.classList.toggle('display-none', !visible);
@@ -2433,9 +2535,13 @@
             const item = country.breakdown.find(entry => entry.output === row.querySelector('.breakdown-amount'));
             if (item) {
               const value = result[item.value] ?? 0;
+              const impact = breakdownImpact(code, item.value);
+              const sign = breakdownSigned(value, impact);
               row.querySelector('.item-title').textContent = breakdownLabel(t[item.label], item.label, t);
-              item.output.textContent = scenarioMoney(value, code, period);
-              row.querySelector('.breakdown-share').textContent = breakdownShare(value, result.gross, t);
+              item.output.textContent = sign + scenarioMoney(Math.abs(value), code, period);
+              const share = breakdownShare(Math.abs(value), result.gross, t);
+              row.querySelector('.breakdown-share').textContent = impact === 'info'
+                ? `${t.breakdownInfo} · ${share}` : (share === '—' ? share : sign + share);
             }
           }
         });
@@ -3035,6 +3141,24 @@
         prepareBreakdownSheet(currentCountry, currentResult, currentPeriod);
         app.sheet.open('.breakdown-sheet');
       }
+      const breakdownTabs = [$('breakdown-flow-tab'), $('breakdown-list-tab')];
+      function selectBreakdownView(index, focus = false) {
+        breakdownTabs.forEach((tab, i) => {
+          const selected = i === index;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          $(tab.getAttribute('aria-controls')).hidden = !selected;
+        });
+        if (focus) breakdownTabs[index].focus();
+      }
+      breakdownTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectBreakdownView(index));
+        tab.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          selectBreakdownView(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
+        });
+      });
       $('calculator-breakdown').addEventListener('click', openCalculatorBreakdown);
       $('calculator-breakdown').addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === ' ') {

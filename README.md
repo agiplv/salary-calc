@@ -48,7 +48,12 @@ also open in sheets. Settings identifies the selected country above its tax
 settings; change countries in the calculator's context pill.
 The breakdown shows each amount as a share of gross salary, not as a statutory
 tax rate. Allowances and taxable bases are intermediate figures, not additional
-deductions; employer contributions are paid separately.
+deductions; employer contributions are paid separately. Signs distinguish
+deductions from gross (−), employer additions (+), and informational figures.
+The flow diagram instead shows net pay, total employee deductions and employer
+additions as shares of total employer cost; it excludes intermediate figures to
+avoid double-counting. Switch between Flow and List for the diagram or signed
+country-specific amounts. Unrepresentable negative flows are not drawn.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
