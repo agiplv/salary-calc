@@ -574,8 +574,17 @@
       .country-adjustment-empty { padding: 20px; color: var(--salary-muted); text-align: center; }
       .info-sheet .country-estimate-note .item-link { display: none; }
       .info-sheet .country-estimate-note .accordion-item-content .block { padding: 16px; }
-      #breakdown-content .item-title { white-space: normal; color: var(--salary-muted); }
-      #breakdown-content .item-after { flex-shrink: 0; max-width: none; color: var(--f7-text-color); font-weight: 600; }
+      #breakdown-content .item-title { min-width: 0; white-space: normal; overflow-wrap: anywhere; color: var(--salary-muted); font-size: 16px; line-height: 1.3; }
+      #breakdown-content .item-inner { gap: 12px; }
+      #breakdown-content .item-after { flex-shrink: 0; max-width: 52%; white-space: normal; overflow-wrap: anywhere; color: var(--f7-text-color); font-size: 16px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+      #breakdown-content .breakdown-value { display: flex; flex-direction: column; align-items: flex-end; white-space: normal; overflow-wrap: anywhere; }
+      #breakdown-content .breakdown-share { color: var(--salary-muted); font-size: 12px; font-weight: 400; }
+      #breakdown-content .breakdown-net { background: var(--salary-green-bg); }
+      #breakdown-content .breakdown-net .item-title { color: var(--f7-text-color); font-weight: 600; }
+      .breakdown-section-heading { margin: 16px 0 8px; color: var(--f7-text-color); font-size: 14px; font-weight: 600; line-height: 1.3; }
+      #breakdown-content .breakdown-section-heading:first-child { margin-top: 0; }
+      .breakdown-note { margin: 0 0 10px; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
+      .breakdown-footnote { margin: 10px 0 0; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
       /* Keep the input centered above the result stack, while allowing short screens to scroll. */
       #tab-calculator.tab-active { display: flex; flex-direction: column; }
       #tab-calculator > .calculator-header { flex: 0 0 auto; }
@@ -924,35 +933,42 @@
                         </div>
                       </a>
                       <div id="breakdown-content">
+                        <h2 class="breakdown-section-heading" id="breakdown-totals-heading">Salary totals</h2>
                         <div class="list list-dividers">
                           <ul>
-
-                            <li class="item-content">
-                             <div class="item-inner">
-                               <div class="item-title" id="lbl-taxableBase">Taxable Base</div>
-                                <div id="r-taxable-base" class="item-after">0.00 €</div>
-                              </div>
-                            </li>
                             <li class="item-content">
                               <div class="item-inner">
                                 <div class="item-title" id="lbl-grossLabel">Gross</div>
                                 <div id="r-gross" class="item-after">0.00 €</div>
                               </div>
                             </li>
-                            <li class="item-content">
+                            <li class="item-content breakdown-net">
                               <div class="item-inner">
                                 <div class="item-title" id="lbl-netLabel-breakdown">Net</div>
-                                <div id="r-net" class="item-after">0.00 €</div>
+                                <div class="item-after breakdown-value"><span id="r-net">0.00 €</span><span class="breakdown-share" id="share-net"></span></div>
                               </div>
                             </li>
                             <li class="item-content">
                               <div class="item-inner">
                                 <div class="item-title" id="lbl-totalEmployer2">Total Employer Cost</div>
-                                <div id="r-total-employer" class="item-after">0.00 €</div>
+                                <div class="item-after breakdown-value"><span id="r-total-employer">0.00 €</span><span class="breakdown-share" id="share-total-employer"></span></div>
                               </div>
                             </li>
                           </ul>
                         </div>
+                        <h2 class="breakdown-section-heading" id="breakdown-details-heading">Calculation details</h2>
+                        <p class="breakdown-note" id="breakdown-note"></p>
+                        <div class="list list-dividers">
+                          <ul>
+                            <li class="item-content">
+                              <div class="item-inner">
+                                <div class="item-title" id="lbl-taxableBase">Taxable Base</div>
+                                <div class="item-after breakdown-value"><span id="r-taxable-base">0.00 €</span><span class="breakdown-share" id="share-taxable-base"></span></div>
+                              </div>
+                            </li>
+                          </ul>
+                        </div>
+                        <p class="breakdown-footnote" id="breakdown-footnote"></p>
                       </div>
                     </li>
                   </ul>
@@ -1246,15 +1262,15 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary9"></script>
-    <script src="translations/lv.js?v=salary8"></script>
-    <script src="translations/ru.js?v=salary8"></script>
+    <script src="translations/en.js?v=salary11"></script>
+    <script src="translations/lv.js?v=salary11"></script>
+    <script src="translations/ru.js?v=salary11"></script>
     <script src="translations/fi.js?v=salary6"></script>
     <script src="translations/sv.js?v=salary6"></script>
     <script src="translations/no.js?v=salary6"></script>
     <script src="translations/lt.js?v=salary6"></script>
     <script src="translations/de.js?v=salary6"></script>
-    <script src="translations/fr.js?v=salary6"></script>
+    <script src="translations/fr.js?v=salary11"></script>
     <script src="translations/es.js?v=salary6"></script>
     <script src="translations/pt.js?v=salary6"></script>
     <script src="translations/it.js?v=salary6"></script>
@@ -1317,9 +1333,9 @@
           const row = document.createElement('li');
           row.className = 'item-content';
           row.dataset.country = config.code;
-          row.innerHTML = '<div class="item-inner"><div class="item-title"></div><div class="item-after"></div></div>';
+          row.innerHTML = '<div class="item-inner"><div class="item-title"></div><div class="item-after breakdown-value"><span class="breakdown-amount"></span><span class="breakdown-share"></span></div></div>';
           row.querySelector('.item-title').dataset.translation = item.label;
-          item.output = row.querySelector('.item-after');
+          item.output = row.querySelector('.breakdown-amount');
           breakdownList.before(row);
         });
 
@@ -1785,6 +1801,10 @@
         $('context-period-label').textContent = t.inputPeriod;
         $('context-country-label').textContent = t.country;
         $('breakdown-title').textContent = t.breakdown;
+        $('breakdown-totals-heading').textContent = t.breakdownTotals;
+        $('breakdown-details-heading').textContent = t.breakdownDetails;
+        $('breakdown-note').textContent = t.breakdownShareNote;
+        $('breakdown-footnote').textContent = t.breakdownFootnote;
         $('info-title').textContent = t.estimateNoteTitle;
         document.querySelectorAll('.salary-sheet .sheet-close').forEach(button => { button.textContent = t.done; });
         $('info-button').setAttribute('aria-label', t.estimateNoteTitle);
@@ -2378,9 +2398,24 @@
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
       }
 
+      function breakdownShare(value, gross, t) {
+        if (!(gross > 0) || !Number.isFinite(value)) return '—';
+        const share = value / gross * 100;
+        const percentage = share !== 0 && Math.abs(share) < 0.01
+          ? `${share < 0 ? '>-' : '<'}${(0.01).toLocaleString(currentLang, { minimumFractionDigits: 2 })}`
+          : share.toLocaleString(currentLang, { maximumFractionDigits: 2 });
+        return t.breakdownShareOfGross.replace('{percent}', percentage);
+      }
+
+      function breakdownLabel(label, key, t) {
+        if (key === 'frDeductions') return t.breakdownFrenchAllowance;
+        return label.replace(/\s*\([^()]*\d[^()]*%[^()]*\)/g, '').trim();
+      }
+
       function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {
         const t = I18N[currentLang];
         const country = COUNTRIES[code];
+        $('breakdown-sheet-content').scrollTop = 0;
         $('breakdown-title').textContent = t.breakdown;
         $('breakdown-subtitle').textContent =
           `${getCountryFlag(code)} ${getCountryLabel(code)}${taxYear ? ` · ${t.taxYear} ${taxYear}` : ''} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`;
@@ -2388,12 +2423,20 @@
         $('r-gross').textContent = scenarioMoney(result.gross ?? 0, code, period);
         $('r-net').textContent = scenarioMoney(result.net ?? 0, code, period);
         $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost ?? 0, code, period);
+        $('share-net').textContent = breakdownShare(result.net, result.gross, t);
+        $('share-total-employer').textContent = breakdownShare(result.totalEmployerCost, result.gross, t);
+        $('share-taxable-base').textContent = breakdownShare(result.taxableBase, result.gross, t);
         document.querySelectorAll('#breakdown-content [data-country]').forEach(row => {
           const visible = row.dataset.country === code;
           row.classList.toggle('display-none', !visible);
           if (visible) {
-            const item = country.breakdown.find(entry => entry.output === row.querySelector('.item-after'));
-            if (item) item.output.textContent = scenarioMoney(result[item.value] ?? 0, code, period);
+            const item = country.breakdown.find(entry => entry.output === row.querySelector('.breakdown-amount'));
+            if (item) {
+              const value = result[item.value] ?? 0;
+              row.querySelector('.item-title').textContent = breakdownLabel(t[item.label], item.label, t);
+              item.output.textContent = scenarioMoney(value, code, period);
+              row.querySelector('.breakdown-share').textContent = breakdownShare(value, result.gross, t);
+            }
           }
         });
       }
