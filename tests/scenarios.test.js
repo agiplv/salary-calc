@@ -49,6 +49,56 @@ test('comparison uses country calculators, periods, and source modes', () => {
   assert.equal(vm.runInContext("calculateComparison('lv').totalEmployerCost", context), 0);
 });
 
+test('breakdown shows gross-based shares without presenting fixed rates as results', () => {
+  const context = createContext();
+  vm.runInContext(`
+    const elements = {};
+    const $ = id => elements[id] ||= { textContent: '' };
+    const round2 = value => Math.round(value * 100) / 100;
+    const getCountryFlag = () => '';
+    const getCountryLabel = code => code;
+    let currentCountry = 'lv', currentTaxYear = '2026';
+    I18N.en = {
+      breakdown: 'Details', taxYear: 'Year', periodMonthly: 'Monthly',
+      breakdownShareOfGross: '{percent}% of gross',
+      breakdownFrenchAllowance: 'Standard tax allowance',
+      empSocial: 'Employee VSAOI (10.5%)', iin: 'PIT (25.5%)',
+      employerSocial: 'Employer VSAOI (23.59%)', riskDuty: 'Risk Duty', allowance: 'Allowance',
+    };
+    const rows = COUNTRIES.lv.breakdown.map(item => {
+      const title = {}, amount = {}, share = {};
+      item.output = amount;
+      return {
+        dataset: { country: 'lv' }, classList: { toggle() {} },
+        querySelector(selector) {
+          return { '.item-title': title, '.breakdown-amount': amount, '.breakdown-share': share }[selector];
+        },
+      };
+    });
+    const document = { querySelectorAll: () => rows };
+    getDependents = () => 0;
+    const result = COUNTRIES.lv.calculator.breakdownFromGross(3000);
+    prepareBreakdownSheet('lv', result, 2);
+  `, context);
+  assert.equal(vm.runInContext("rows[0].querySelector('.item-title').textContent", context), 'Employee VSAOI');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '10.5% of gross');
+  assert.equal(vm.runInContext("rows[1].querySelector('.breakdown-share').textContent", context), '18.15% of gross');
+  assert.equal(vm.runInContext("elements['share-total-employer'].textContent", context), '123.6% of gross');
+  assert.equal(vm.runInContext("rows[3].querySelector('.breakdown-share').textContent", context), '0.01% of gross');
+  assert.equal(vm.runInContext("breakdownShare(0.001, 3000, I18N.en)", context), '<0.01% of gross');
+  assert.equal(vm.runInContext("breakdownShare(0, 0, I18N.en)", context), '—');
+  assert.equal(vm.runInContext("breakdownLabel('Standard 10% Tax Allowance', 'frDeductions', I18N.en)", context), 'Standard tax allowance');
+  vm.runInContext(`
+    COUNTRIES.lv.rates.employeeVsaoi = 0.2;
+    prepareBreakdownSheet('lv', COUNTRIES.lv.calculator.breakdownFromGross(3000), 3);
+  `, context);
+  assert.equal(vm.runInContext("rows[0].querySelector('.item-title').textContent", context), 'Employee VSAOI');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '20% of gross');
+  assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-amount').textContent", context), '7,200.00 EUR');
+  vm.runInContext("currentLang = 'de'; I18N.de = { breakdownShareOfGross: '{percent}% brutto' }", context);
+  assert.equal(vm.runInContext("breakdownShare(10.5, 100, I18N.de)", context), '10,5% brutto');
+});
+
 test('comparison applies saved country options independently and restores global selections', () => {
   const context = createContext();
   vm.runInContext(`

@@ -46,6 +46,9 @@ Select the summary card to open the detailed breakdown, or its three-dot menu
 to adjust the calculator's country-specific options. Country estimate notes
 also open in sheets. Settings identifies the selected country above its tax
 settings; change countries in the calculator's context pill.
+The breakdown shows each amount as a share of gross salary, not as a statutory
+tax rate. Allowances and taxable bases are intermediate figures, not additional
+deductions; employer contributions are paid separately.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
