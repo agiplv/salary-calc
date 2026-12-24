@@ -53,7 +53,7 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
   const context = createContext();
   vm.runInContext(`
     const elements = {};
-    const $ = id => elements[id] ||= { textContent: '', setAttribute(name, value) { this[name] = value; } };
+    const $ = id => elements[id] ||= { textContent: '', innerHTML: '', setAttribute(name, value) { this[name] = value; } };
     const round2 = value => Math.round(value * 100) / 100;
     const getCountryFlag = () => '';
     const getCountryLabel = code => code;
@@ -63,6 +63,8 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
       breakdownShareOfGross: '{percent}% of gross',
       breakdownShareOfTotal: '{percent}% of employer cost', breakdownInfo: 'Info',
       breakdownFrenchAllowance: 'Standard tax allowance',
+      inHand: 'Net pay', totalEmployer: 'Total employer cost',
+      breakdownEmployeeDeductions: 'Employee deductions', employerContributions: 'Employer contributions',
       empSocial: 'Employee VSAOI (10.5%)', iin: 'PIT (25.5%)',
       employerSocial: 'Employer VSAOI (23.59%)', riskDuty: 'Risk Duty', allowance: 'Allowance',
     };
@@ -89,9 +91,10 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
   assert.equal(vm.runInContext("rows[2].querySelector('.breakdown-amount').textContent", context), '+707.70 EUR');
   assert.equal(vm.runInContext("rows[4].querySelector('.breakdown-share').textContent", context), 'Info · 18.33% of gross');
   assert.equal(vm.runInContext("elements['share-taxable-base'].textContent", context), 'Info · 71.17% of gross');
-  assert.equal(vm.runInContext("elements['flow-net-share'].textContent", context), '57.73% of employer cost');
-  assert.equal(vm.runInContext("elements['flow-deductions-amount'].textContent", context), '859.43 EUR');
-  assert.equal(vm.runInContext("elements['flow-employer-amount'].textContent", context), '708.06 EUR');
+  assert.match(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /Net pay/);
+  assert.match(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /Employee VSAOI/);
+  assert.match(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /Employer VSAOI/);
+  assert.match(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /aria-label="Total employer cost Sankey breakdown"/);
   assert.equal(vm.runInContext("breakdownImpact('it', 'regionalTax')", context), 'info');
   assert.equal(vm.runInContext("breakdownImpact('se', 'kommunalskatt')", context), 'info');
   assert.equal(vm.runInContext("breakdownImpact('se', 'churchFee')", context), 'deduction');
@@ -113,6 +116,41 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
   assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-amount').textContent", context), '−7,200.00 EUR');
   vm.runInContext("currentLang = 'de'; I18N.de = { breakdownShareOfGross: '{percent}% brutto' }", context);
   assert.equal(vm.runInContext("breakdownShare(10.5, 100, I18N.de)", context), '10,5% brutto');
+});
+
+test('itemized Sankey flows conserve employer cost across country models and provide safe fallbacks', () => {
+  const context = createContext();
+  vm.runInContext(`
+    I18N.en = {
+      inHand: 'Net pay', totalEmployer: 'Total employer cost',
+      breakdownEmployeeDeductions: 'Employee deductions', employerContributions: 'Employer contributions',
+    };
+    const round2 = value => Math.round(value * 100) / 100;
+  `, context);
+  for (const gross of [100, 4000, 20000]) {
+    const cases = vm.runInContext(`Object.values(COUNTRIES).map(country => {
+      const result = country.calculator.breakdownFromGross(${gross});
+      return { code: country.code, result, items: breakdownFlowItems(result, country.code, I18N.en) };
+    })`, context);
+    for (const { code, result, items } of cases) {
+      assert.ok(items?.length, `${code} has non-empty flow items`);
+      assert.ok(Math.abs(items.reduce((sum, item) => sum + item.value, 0) - result.totalEmployerCost) < 0.01, `${code} itemized flows conserve total employer cost`);
+      assert.ok(items.every(item => Number.isFinite(item.value) && item.value > 0), `${code} has only finite positive flows`);
+    }
+  }
+  assert.equal(vm.runInContext(`breakdownFlowItems(COUNTRIES.se.calculator.breakdownFromGross(4000), 'se', I18N.en).find(item => item.key === 'employee-deductions').label`, context), 'Employee deductions');
+  assert.equal(vm.runInContext(`breakdownFlowItems(COUNTRIES.lv.calculator.breakdownFromGross(0), 'lv', I18N.en)`, context), null);
+
+  const svg = vm.runInContext(`(() => {
+    const result = COUNTRIES.de.calculator.breakdownFromGross(4000);
+    const items = breakdownFlowItems(result, 'de', I18N.en);
+    return { items, markup: breakdownFlowSvg(items, result.totalEmployerCost, 'de', 2, I18N.en) };
+  })()`, context);
+  const pathCount = (svg.markup.match(/<path /g) || []).length;
+  const rectCount = (svg.markup.match(/<rect /g) || []).length;
+  assert.equal(pathCount, svg.items.length * 2, 'each flow ribbon has a filled body and a centerline');
+  assert.equal(rectCount, svg.items.length + 1, 'each category gets a node plus one source node');
+  assert.match(svg.markup, new RegExp(`viewBox="0 0 360 ${16 + svg.items.length * 55 + (svg.items.length - 1) * 9}"`));
 });
 
 test('signed country breakdown items reconcile with totals without counting intermediate figures', () => {
