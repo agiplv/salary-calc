@@ -124,6 +124,7 @@ test('itemized Sankey flows conserve employer cost across country models and pro
     I18N.en = {
       inHand: 'Net pay', totalEmployer: 'Total employer cost',
       breakdownEmployeeDeductions: 'Employee deductions', employerContributions: 'Employer contributions',
+      breakdownShareOfGross: '{percent}% of gross',
     };
     const round2 = value => Math.round(value * 100) / 100;
   `, context);
@@ -147,13 +148,14 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   const svg = vm.runInContext(`(() => {
     const result = COUNTRIES.de.calculator.breakdownFromGross(4000);
     const items = breakdownFlowItems(result, 'de', I18N.en);
-    return { items, markup: breakdownFlowSvg(items, result.totalEmployerCost, 'de', 2, I18N.en) };
+    return { items, markup: breakdownFlowSvg(items, result.totalEmployerCost, result.gross, 'de', 2, I18N.en) };
   })()`, context);
   const pathCount = (svg.markup.match(/<path /g) || []).length;
   const rectCount = (svg.markup.match(/<rect /g) || []).length;
   assert.equal(pathCount, svg.items.length * 2, 'each flow ribbon has a filled body and a centerline');
   assert.equal(rectCount, svg.items.length + 1, 'each category gets a node plus one source node');
   assert.match(svg.markup, /data-flow-key="net" role="button" tabindex="0" aria-pressed="false"/);
+  assert.match(svg.markup, /121\.2% of gross/, 'source shows employer cost including contributions relative to gross');
   assert.match(svg.markup, new RegExp(`viewBox="0 0 360 ${16 + svg.items.length * 55 + (svg.items.length - 1) * 9}"`));
   assert.match(svg.markup, /<tspan x="15" y="30">TOTAL EMPLOYER<\/tspan><tspan x="15" y="41">COST<\/tspan>/, 'source label wraps inside its narrow node');
 });
