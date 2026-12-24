@@ -2527,7 +2527,7 @@
         return [netItem, ...deductions, ...additions].filter(item => item.value > 0);
       }
 
-      function breakdownFlowSvg(items, total, code, period, t) {
+      function breakdownFlowSvg(items, total, gross, code, period, t) {
         const width = 360;
         const rowHeight = 55;
         const rowGap = 9;
@@ -2579,7 +2579,9 @@
         const sourceLabelMarkup = sourceLabelLines.map((line, index) =>
           `<tspan x="${leftX + 11}" y="${leftY + 22 + index * 11}"${line.length > 14 ? ' textLength="84" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeText(line)}</tspan>`
         ).join('');
-        const source = `<g class="breakdown-flow-pick" data-flow-key="total" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period)}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">100%</text></g>`;
+        const sourcePercent = gross > 0 ? (total / gross * 100).toLocaleString(currentLang, { maximumFractionDigits: 1 }) : '—';
+        const sourceShare = t.breakdownShareOfGross.replace('{percent}', sourcePercent);
+        const source = `<g class="breakdown-flow-pick" data-flow-key="total" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period)} · ${sourceShare}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">${escapeText(sourceShare)}</text></g>`;
         return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(sourceLabel)} Sankey breakdown">${ribbons.join('')}${source}${nodes.join('')}</svg>`;
       }
 
@@ -2590,7 +2592,7 @@
         if (!items) return;
         const host = $('breakdown-flow-svg');
         const detail = $('breakdown-flow-detail');
-        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, code, period, t);
+        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, result.gross, code, period, t);
         detail.hidden = true;
         detail.textContent = '';
         const selectFlow = key => {

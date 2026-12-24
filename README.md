@@ -51,8 +51,9 @@ tax rate. Allowances and taxable bases are intermediate figures, not additional
 deductions; employer contributions are paid separately. Signs distinguish
 deductions from gross (−), employer additions (+), and informational figures.
 The flow diagram shows total employer cost splitting into net pay, individual
-employee deductions, and individual employer contributions, with each share
-measured against total employer cost. Intermediate figures are excluded to avoid
+employee deductions, and individual employer contributions. The source shows
+total employer cost as a percentage of gross; destination shares are measured
+against total employer cost. Intermediate figures are excluded to avoid
 double-counting. Where displayed tax components do not reconcile to net pay (as
 with Sweden's pre-credit tax figures), the diagram groups employee deductions into
 one reconciled flow. Switch between Flow and List for the diagram or signed
