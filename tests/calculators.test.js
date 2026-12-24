@@ -256,3 +256,22 @@ test('French family quotient is capped and Dutch ruling observes its annual cap'
   const standard = netherlands.calculator.breakdownFromGross(30000);
   assert.equal((standard.taxableBase - ruling.taxableBase) * 12, 78600);
 });
+
+test('every numeric country calculation parameter has an editable settings entry', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = html.indexOf('const configuredRates = new Set(config.settings.map(setting => setting.rate));');
+  const end = html.indexOf('config.settings.forEach(setting => {', start);
+  assert.ok(start !== -1 && end > start);
+  const prepareSettings = html.slice(start, end);
+  for (const [country, source] of Object.entries(countries)) {
+    const config = {
+      rates: { ...source.rates },
+      settings: source.settings.map(setting => ({ ...setting })),
+    };
+    vm.runInNewContext(prepareSettings, { config });
+    const settingRates = new Set(config.settings.map(setting => setting.rate));
+    for (const [rate, value] of Object.entries(config.rates)) {
+      if (typeof value === 'number') assert.ok(settingRates.has(rate), `${country} ${rate}`);
+    }
+  }
+});

@@ -1,8 +1,8 @@
 I18N.de = {
   ...I18N.en,
   compare: 'Vergleich', saved: 'Gespeichert', saveScenario: 'Speichern', saveCalculation: 'Berechnung speichern', saveComparison: 'Vergleich speichern',
-  amount: 'Betrag', currency: 'Währung', compareNote: 'Für alle Länder gelten derselbe Betrag und dieselbe Währung, ohne Umrechnung. Die Schätzungen nutzen die aktuellen Steuereinstellungen.',
-  chooseCountries: '1–5 Länder auswählen.', useCalculator: 'Rechnerdaten übernehmen', savedNote: 'Auf diesem Gerät mit den verwendeten Steuereinstellungen gespeichert.',
+  localCurrency: 'Währung des jeweiligen Landes', amount: 'Betrag', currency: 'Währung', compareNote: 'Gleicher Zahlenbetrag in der jeweiligen Landeswährung; keine Wechselkurse. Rangfolge nach Nettogehalt im Verhältnis zum Bruttogehalt. Ergebnisse sind Schätzungen mit den aktuellen Steuereinstellungen.',
+  chooseCountries: 'Mindestens ein Land muss ausgewählt bleiben.', useCalculator: 'Rechnerdaten übernehmen', savedNote: 'Auf diesem Gerät mit den verwendeten Steuereinstellungen gespeichert.',
   nothingSaved: 'Noch nichts gespeichert.', openScenario: 'Öffnen', renameScenario: 'Umbenennen', deleteScenario: 'Löschen', scenarioName: 'Name',
   storageError: 'Daten konnten nicht gelesen oder gespeichert werden. Prüfen Sie den Browserspeicher.', enterAmount: 'Geben Sie ein Gehalt größer als null ein.',
   scenarioSaved: 'Auf diesem Gerät gespeichert.', calculation: 'Berechnung', comparison: 'Vergleich',

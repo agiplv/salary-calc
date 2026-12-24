@@ -1,8 +1,8 @@
 I18N.nl = {
   ...I18N.en,
   compare: 'Vergelijken', saved: 'Opgeslagen', saveScenario: 'Opslaan', saveCalculation: 'Berekening opslaan', saveComparison: 'Vergelijking opslaan',
-  amount: 'Bedrag', currency: 'Valuta', compareNote: 'Voor alle landen gelden hetzelfde bedrag en dezelfde valuta, zonder omrekening. De schattingen gebruiken de huidige belastinginstellingen.',
-  chooseCountries: 'Kies 1–5 landen.', useCalculator: 'Gegevens van calculator gebruiken', savedNote: 'Op dit apparaat opgeslagen met de gebruikte belastinginstellingen.',
+  localCurrency: 'de lokale valuta van elk land', amount: 'Bedrag', currency: 'Valuta', compareNote: 'In elk land wordt hetzelfde getalbedrag in de lokale valuta toegepast; er worden geen wisselkoersen gebruikt. De rangschikking is gebaseerd op netto als aandeel van bruto. Resultaten zijn schattingen met de huidige belastinginstellingen.',
+  chooseCountries: 'Er moet minstens één land geselecteerd blijven.', useCalculator: 'Gegevens van calculator gebruiken', savedNote: 'Op dit apparaat opgeslagen met de gebruikte belastinginstellingen.',
   nothingSaved: 'Nog niets opgeslagen.', openScenario: 'Openen', renameScenario: 'Hernoemen', deleteScenario: 'Verwijderen', scenarioName: 'Naam',
   storageError: 'Gegevens konden niet worden gelezen of opgeslagen. Controleer de browseropslag.', enterAmount: 'Vul een salaris groter dan nul in.',
   scenarioSaved: 'Op dit apparaat opgeslagen.', calculation: 'Berekening', comparison: 'Vergelijking',

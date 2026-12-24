@@ -1,8 +1,8 @@
 I18N.es = {
   ...I18N.en,
   compare: 'Comparar', saved: 'Guardados', saveScenario: 'Guardar', saveCalculation: 'Guardar cálculo', saveComparison: 'Guardar comparación',
-  amount: 'Importe', currency: 'Moneda', compareNote: 'Se utiliza el mismo importe y moneda sin conversión. Las estimaciones usan la configuración fiscal actual.',
-  chooseCountries: 'Elige de 1 a 5 países.', useCalculator: 'Usar datos de la calculadora', savedNote: 'Guardado en este dispositivo con la configuración fiscal utilizada.',
+  localCurrency: 'la moneda local de cada país', amount: 'Importe', currency: 'Moneda', compareNote: 'Se aplica el mismo importe numérico en la moneda local de cada país; no se aplican tipos de cambio. La clasificación se basa en el neto como proporción del bruto. Son estimaciones con la configuración fiscal actual.',
+  chooseCountries: 'Debe quedar seleccionado al menos un país.', useCalculator: 'Usar datos de la calculadora', savedNote: 'Guardado en este dispositivo con la configuración fiscal utilizada.',
   nothingSaved: 'Aún no hay elementos guardados.', openScenario: 'Abrir', renameScenario: 'Renombrar', deleteScenario: 'Eliminar', scenarioName: 'Nombre',
   storageError: 'No se pudieron leer o guardar los datos. Comprueba el almacenamiento del navegador.', enterAmount: 'Introduce un salario mayor que cero.',
   scenarioSaved: 'Guardado en este dispositivo.', calculation: 'Cálculo', comparison: 'Comparación',

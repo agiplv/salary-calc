@@ -1308,20 +1308,20 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary12"></script>
-    <script src="translations/lv.js?v=salary12"></script>
-    <script src="translations/ru.js?v=salary12"></script>
-    <script src="translations/fi.js?v=salary6"></script>
-    <script src="translations/sv.js?v=salary6"></script>
-    <script src="translations/no.js?v=salary6"></script>
-    <script src="translations/lt.js?v=salary6"></script>
-    <script src="translations/de.js?v=salary6"></script>
-    <script src="translations/fr.js?v=salary12"></script>
-    <script src="translations/es.js?v=salary6"></script>
-    <script src="translations/pt.js?v=salary6"></script>
-    <script src="translations/it.js?v=salary6"></script>
-    <script src="translations/el.js?v=salary6"></script>
-    <script src="translations/nl.js?v=salary9"></script>
+    <script src="translations/en.js?v=salary14"></script>
+    <script src="translations/lv.js?v=salary14"></script>
+    <script src="translations/ru.js?v=salary14"></script>
+    <script src="translations/fi.js?v=salary13"></script>
+    <script src="translations/sv.js?v=salary13"></script>
+    <script src="translations/no.js?v=salary13"></script>
+    <script src="translations/lt.js?v=salary13"></script>
+    <script src="translations/de.js?v=salary13"></script>
+    <script src="translations/fr.js?v=salary13"></script>
+    <script src="translations/es.js?v=salary13"></script>
+    <script src="translations/pt.js?v=salary13"></script>
+    <script src="translations/it.js?v=salary13"></script>
+    <script src="translations/el.js?v=salary13"></script>
+    <script src="translations/nl.js?v=salary13"></script>
     <script src="translations/et.js?v=salary8"></script>
     <script src="translations/da.js?v=salary8"></script>
     <script src="translations/pl.js?v=salary8"></script>
@@ -1385,6 +1385,9 @@
           breakdownList.before(row);
         });
 
+        const configuredRates = new Set(config.settings.map(setting => setting.rate));
+        Object.keys(config.rates).filter(rate => typeof config.rates[rate] === 'number' && !configuredRates.has(rate))
+          .forEach(rate => config.settings.push({ rate, label: rate }));
         config.settings.forEach(setting => {
           const row = document.createElement('li');
           row.className = 'item-content item-input item-input-outline';
@@ -1392,7 +1395,8 @@
           row.innerHTML = '<div class="item-inner"><div class="item-title item-label"></div><div class="item-input-wrap"><input type="number" min="0" step="0.01" inputmode="decimal"></div></div>';
           const label = row.querySelector('.item-label');
           label.id = `${config.code}-${setting.rate}-label`;
-          label.dataset.translation = setting.label;
+          if (I18N.en[setting.label]) label.dataset.translation = setting.label;
+          else label.textContent = setting.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, char => char.toUpperCase());
           setting.input = row.querySelector('input');
           setting.input.setAttribute('aria-labelledby', label.id);
           settingsList.appendChild(row);
@@ -2156,8 +2160,7 @@
             comparison.taxYear = currentTaxYear;
             const previousCountries = comparison.countries;
             comparison.countries = previousCountries.filter(code =>
-              COUNTRIES[code].currency === comparison.currency
-              && Object.hasOwn(COUNTRIES[code].taxData.years, currentTaxYear));
+              Object.hasOwn(COUNTRIES[code].taxData.years, currentTaxYear));
             if (!comparison.countries.length) comparison.countries = [currentCountry];
             comparison.countryOptions = Object.fromEntries(
               Object.entries(comparison.countryOptions || {}).filter(([code]) => comparison.countries.includes(code)),
@@ -2306,9 +2309,8 @@
         return (item?.type === 'calculation' || item?.type === 'comparison')
           && typeof item.title === 'string' && Number.isFinite(item.amount) && item.amount > 0
           && modes.includes(item.mode) && Number.isInteger(item.period) && item.period >= 0 && item.period < 4
-          && Array.isArray(codes) && codes.length > 0 && codes.length <= 5 && new Set(codes).size === codes.length
+          && Array.isArray(codes) && codes.length > 0 && codes.length <= Object.keys(COUNTRIES).length && new Set(codes).size === codes.length
           && codes.every(code => typeof code === 'string' && Object.hasOwn(COUNTRIES, code))
-          && codes.every(code => COUNTRIES[code].currency === COUNTRIES[codes[0]].currency)
           && (item.taxYear === undefined || item.taxYear === null
             || (typeof item.taxYear === 'string'
               && codes.every(code => Object.hasOwn(COUNTRIES[code].taxData.years, item.taxYear))))
@@ -2395,16 +2397,19 @@
         const currency = COUNTRIES[currentCountry].currency;
         const taxYear = currentTaxYear || null;
         const supportsYear = code => !taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, taxYear);
-        const countries = comparison?.currency === currency ? comparison.countries
+        const countries = comparison
+          ? comparison.countries.filter(supportsYear)
           : [currentCountry, ...['lv', 'ee', 'de'].filter(code =>
             code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency && supportsYear(code)),
           ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code)
             && COUNTRIES[code].currency === currency && supportsYear(code))].slice(0, 3);
+        if (!countries.length) countries.push(currentCountry);
+        const countryOptions = Object.fromEntries(
+          Object.entries(comparison?.countryOptions || {}).filter(([code]) => countries.includes(code)),
+        );
         comparison = {
-          ...calculatorInputs(), currency, countries, taxYear,
-          countryOptions: comparison?.currency === currency
-            ? comparison.countryOptions || defaultCountryOptions(countries)
-            : defaultCountryOptions(countries),
+          ...calculatorInputs(), countries, taxYear,
+          countryOptions: { ...defaultCountryOptions(countries), ...countryOptions },
         };
         renderScenarioUI();
       }
@@ -2562,6 +2567,10 @@
         return calculator.breakdownFromGross(gross);
       }
 
+      function netRetention(result) {
+        return result.gross > 0 ? result.net / result.gross : 0;
+      }
+
       function savedNetForComparison(item) {
         return withSavedSettings(item, () => {
           const previous = comparison;
@@ -2572,7 +2581,7 @@
           };
           try {
             return item.countries.map(code => ({ code, ...calculateComparison(code) }))
-              .sort((a, b) => b.net - a.net)[0];
+              .sort((a, b) => netRetention(b) - netRetention(a))[0];
           } finally {
             comparison = previous;
           }
@@ -2614,7 +2623,7 @@
                 countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
               };
               item.countries.map(code => ({ code, result: calculateComparison(code) }))
-                .sort((a, b) => b.result.net - a.result.net)
+                .sort((a, b) => netRetention(b.result) - netRetention(a.result))
                 .forEach(({ code, result }) => lines.push(
                   `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t.netLabel}: ${scenarioMoney(result.net, code, item.period)}`,
                 ));
@@ -2649,7 +2658,7 @@
         $('compare-picker-done').textContent = t.done;
         $('compare-base-title').textContent = t.baseAmount;
         $('compare-base-done').textContent = t.done;
-        $('compare-base-amount-label').textContent = `${t.amount} (${comparison?.currency || COUNTRIES[currentCountry].currency})`;
+        $('compare-base-amount-label').textContent = `${t.amount} (${t.localCurrency || 'each country’s local currency'})`;
         $('compare-base-mode-label').textContent = t.inputModeSection;
         $('compare-base-period-label').textContent = t.inputPeriod;
         $('compare-note').textContent = t.compareNote;
@@ -2668,7 +2677,7 @@
         renderSavedScenarios();
         if (!comparison) return;
 
-        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${t.localCurrency || 'in each country’s currency'} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
         if (comparison.taxYear) $('compare-base-text').textContent += ` · ${t.taxYear} ${comparison.taxYear}`;
         renderComparePicker();
         renderCompareBaseSheet();
@@ -2681,8 +2690,8 @@
         const results = $('compare-results');
         results.replaceChildren();
         const ranked = comparison.countries.map(code => ({ code, result: calculateComparison(code) }))
-          .sort((a, b) => b.result.net - a.result.net);
-        const topNet = ranked[0]?.result.net || 0;
+          .sort((a, b) => netRetention(b.result) - netRetention(a.result));
+        const topRetention = ranked[0] ? netRetention(ranked[0].result) : 0;
         ranked.forEach(({ code, result }) => {
             const card = scenarioElement('div', undefined, 'card card-outline compare-card');
             card.setAttribute('role', 'group');
@@ -2721,9 +2730,10 @@
             const head = scenarioElement('div', undefined, 'compare-card-head');
             const name = scenarioElement('div', undefined, 'compare-country-name');
             name.append(scenarioElement('span', getCountryFlag(code), 'flag'), scenarioElement('span', getCountryLabel(code)));
-            if (topNet > 0) {
+            if (topRetention > 0) {
+              const retentionGap = Math.max(0, (topRetention - netRetention(result)) * 100);
               name.append(scenarioElement('span',
-                isLeader ? t.leader : `−${scenarioMoney(topNet - result.net, code, comparison.period)}`,
+                isLeader ? t.leader : `−${retentionGap.toLocaleString(currentLang, { maximumFractionDigits: 1 })} pp`,
                 isLeader ? 'badge color-green compare-rank' : 'badge color-red compare-rank'));
             }
             const net = scenarioElement('div', undefined, 'compare-net');
@@ -2772,24 +2782,23 @@
       function renderComparePicker() {
         if (!comparison) return;
         const t = I18N[currentLang];
-        $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries}`;
+        const availableCountries = VALID_COUNTRIES.filter(code =>
+          (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear)));
+        $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries.replace('{available}', availableCountries.length)}`;
         const list = $('compare-country-list');
         list.replaceChildren();
         const ul = document.createElement('ul');
-        VALID_COUNTRIES.filter(code => COUNTRIES[code].currency === comparison.currency
-          && (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear))).forEach(code => {
+        availableCountries.forEach(code => {
           const label = scenarioElement('label', undefined, 'item-checkbox item-content');
           const checkbox = document.createElement('input');
           checkbox.type = 'checkbox';
           checkbox.checked = comparison.countries.includes(code);
-          checkbox.disabled = checkbox.checked ? comparison.countries.length === 1 : comparison.countries.length >= 5;
+          checkbox.disabled = checkbox.checked && comparison.countries.length === 1;
           checkbox.value = code;
           checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
-              if (comparison.countries.length < 5) {
-                comparison.countries.push(code);
-                getComparisonCountryOptions(code);
-              }
+              comparison.countries.push(code);
+              getComparisonCountryOptions(code);
             } else removeComparisonCountry(code);
             renderScenarioUI();
           });
@@ -2941,7 +2950,7 @@
           restoreSettings(item.settings);
           comparison = {
             amount: item.amount, mode: item.mode, period: item.period,
-            countries: [...item.countries], currency: COUNTRIES[item.countries[0]].currency,
+            countries: [...item.countries],
             taxYear: item.taxYear || null,
             countryOptions: item.countryOptions
               ? JSON.parse(JSON.stringify(item.countryOptions))
@@ -2992,14 +3001,17 @@
           const title = scenarioElement('strong', item.title, 'saved-card-title');
           let net;
           let result;
+          let leaderCode = item.leader;
           if (item.type === 'calculation') {
             result = savedResultForCalculation(item);
             net = item.savedNet ?? result.net;
           } else {
             const leader = savedNetForComparison(item);
+            leaderCode ||= leader?.code;
             net = item.savedNet ?? leader?.net;
           }
-          open.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, codes[0], item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
+          const netCurrencyCode = item.type === 'calculation' ? item.country : (leaderCode || codes[0]);
+          open.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, netCurrencyCode, item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
           const metadata = scenarioElement('div', undefined, 'saved-card-meta');
           if (item.type === 'calculation') {
             const grossForCard = item.savedGross ?? result.gross;
@@ -3007,8 +3019,8 @@
             const rate = grossForCard > 0 ? 100 - Math.round(netForCard / grossForCard * 100) : 0;
             metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${rate}%`;
           } else {
-            const leader = item.leader || savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
-            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''}${leader ? ` · ${getCountryFlag(leader)} ${t.leader}` : ''}`;
+            leaderCode ||= savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
+            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${t.localCurrency || 'in each country’s currency'} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''}${leaderCode ? ` · ${getCountryFlag(leaderCode)} ${t.leader}` : ''}`;
           }
           open.append(metadata);
           const badges = scenarioElement('div', undefined, 'saved-card-countries');
@@ -3170,7 +3182,7 @@
       $('compare-base-amount').addEventListener('input', event => {
         const amount = Number(event.target.value);
         comparison.amount = Number.isFinite(amount) && amount > 0 ? amount : 0;
-        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency} · ${I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${I18N[currentLang].localCurrency || 'in each country’s currency'} · ${I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
         renderComparisonResults();
       });
       $('save-calculation').addEventListener('click', () => saveScenario('calculation'));
