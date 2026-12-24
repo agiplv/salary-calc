@@ -3,7 +3,7 @@ I18N.ru = {
   "savedCalcsTab": "Расчёты", "savedCompsTab": "Сравнения", "addCountry": "Добавить", "copy": "Копировать", "selectCountries": "Выберите страны",
   "sampleComparisonTitle": "Балтия vs Германия", "sampleCalculationTitle": "Оффер в Берлине",
   "deleteConfirmation": "Удалить сохранённый элемент?",
-  "selectedCountries": "из 5 выбрано", "done": "Готово", "baseAmount": "Базовая сумма", "leader": "Лидер",
+  "selectedCountries": "из {available} стран выбрано", "done": "Готово", "baseAmount": "Базовая сумма", "leader": "Лидер",
   "compare": "Сравнение", "saved": "Сохранённое", "saveScenario": "Сохранить",
   "saveCalculation": "Сохранить расчёт", "saveComparison": "Сохранить сравнение",
   "amount": "Сумма", "currency": "Валюта",

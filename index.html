@@ -1308,9 +1308,9 @@
       </div>
     </div>
     <script src="vendor/framework7/framework7-bundle.min.js?v=771b23a"></script>
-    <script src="translations/en.js?v=salary13"></script>
-    <script src="translations/lv.js?v=salary12"></script>
-    <script src="translations/ru.js?v=salary12"></script>
+    <script src="translations/en.js?v=salary14"></script>
+    <script src="translations/lv.js?v=salary14"></script>
+    <script src="translations/ru.js?v=salary14"></script>
     <script src="translations/fi.js?v=salary13"></script>
     <script src="translations/sv.js?v=salary13"></script>
     <script src="translations/no.js?v=salary13"></script>
@@ -2782,12 +2782,13 @@
       function renderComparePicker() {
         if (!comparison) return;
         const t = I18N[currentLang];
-        $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries}`;
+        const availableCountries = VALID_COUNTRIES.filter(code =>
+          (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear)));
+        $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries.replace('{available}', availableCountries.length)}`;
         const list = $('compare-country-list');
         list.replaceChildren();
         const ul = document.createElement('ul');
-        VALID_COUNTRIES.filter(code =>
-          (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear))).forEach(code => {
+        availableCountries.forEach(code => {
           const label = scenarioElement('label', undefined, 'item-checkbox item-content');
           const checkbox = document.createElement('input');
           checkbox.type = 'checkbox';

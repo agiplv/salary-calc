@@ -3,7 +3,7 @@ I18N.lv = {
   "savedCalcsTab": "Aprēķini", "savedCompsTab": "Salīdzinājumi", "addCountry": "Pievienot", "copy": "Kopēt", "selectCountries": "Izvēlieties valstis",
   "sampleComparisonTitle": "Baltija pret Vāciju", "sampleCalculationTitle": "Darba piedāvājums Berlīnē",
   "deleteConfirmation": "Dzēst šo saglabāto vienumu?",
-  "selectedCountries": "no 5 izvēlētas", "done": "Gatavs", "baseAmount": "Pamata summa", "leader": "Līderis",
+  "selectedCountries": "no {available} valstīm atlasītas", "done": "Gatavs", "baseAmount": "Pamata summa", "leader": "Līderis",
   "compare": "Salīdzināt", "saved": "Saglabātie", "saveScenario": "Saglabāt",
   "saveCalculation": "Saglabāt aprēķinu", "saveComparison": "Saglabāt salīdzinājumu",
   "amount": "Summa", "currency": "Valūta",

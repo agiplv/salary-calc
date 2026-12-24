@@ -105,3 +105,9 @@ test('German breakdown labels do not reuse unrelated Latvian payroll rates', () 
   assert.match(translations.ru.dePension, /Пенсионное/);
   assert.match(translations.ru.deHealth, /Медицинское/);
 });
+
+test('comparison picker count reports selected and available countries', () => {
+  assert.match(translations.en.selectedCountries, /\{available\}/);
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /comparison\.countries\.length.*t\.selectedCountries\.replace\('\{available\}'/);
+  assert.doesNotMatch(translations.en.selectedCountries, /5/);
+});

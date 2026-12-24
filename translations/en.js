@@ -4,7 +4,7 @@ I18N.en = {
   "savedCalcsTab": "Calculations",
   "savedCompsTab": "Comparisons",
   "addCountry": "Add",
-  "selectedCountries": "of 5 selected",
+  "selectedCountries": "of {available} countries selected",
   "selectCountries": "Select countries",
   "done": "Done",
   "baseAmount": "Base amount",
