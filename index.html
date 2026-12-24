@@ -594,6 +594,9 @@
       .breakdown-flow-node-share { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
       .breakdown-flow-source-label { font-size: 9px; font-weight: 700; }
       .breakdown-flow-source-value { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-pick { cursor: pointer; outline: none; }
+      .breakdown-flow-pick:focus-visible rect, .breakdown-flow-pick.is-selected rect { stroke-width: 2.6; }
+      .breakdown-flow-detail { margin: 12px 0 0; padding: 11px 12px; border-radius: 12px; background: var(--salary-pill-bg); color: var(--f7-text-color); font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; }
       .breakdown-flow-net { fill: #0a84ff; }
       .breakdown-flow-deduction { fill: #ff9f0a; }
       .breakdown-flow-addition { fill: #bf5af2; }
@@ -983,6 +986,7 @@
                         <p class="breakdown-note" id="breakdown-flow-note"></p>
                         <div class="breakdown-flow" id="breakdown-flow">
                           <div id="breakdown-flow-svg"></div>
+                          <p class="breakdown-flow-detail" id="breakdown-flow-detail" role="status" aria-live="polite" hidden></p>
                         </div>
                         <p class="breakdown-note breakdown-flow-unavailable" id="breakdown-flow-unavailable" hidden></p>
                         </div>
@@ -2436,6 +2440,16 @@
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
       }
 
+      function breakdownCompactMoney(value, code, period) {
+        const amount = value * periodFactor(period);
+        const absolute = Math.abs(amount);
+        const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+        const unit = units.find(([threshold]) => absolute >= threshold);
+        if (!unit) return scenarioMoney(value, code, period);
+        const [divisor, suffix] = unit;
+        return `${(amount / divisor).toLocaleString(currentLang, { maximumFractionDigits: 4 })}${suffix} ${COUNTRIES[code].currency}`;
+      }
+
       function breakdownShare(value, gross, t) {
         if (!(gross > 0) || !Number.isFinite(value)) return '—';
         const share = value / gross * 100;
@@ -2546,8 +2560,8 @@
           const path = `M ${leftX + leftW} ${y1} C 154 ${y1}, 158 ${targetTop}, ${rightX} ${targetTop} L ${rightX} ${targetBottom} C 158 ${targetBottom}, 154 ${y2}, ${leftX + leftW} ${y2} Z`;
           const mid = `M ${leftX + leftW} ${(y1 + y2) / 2} C 154 ${(y1 + y2) / 2}, 158 ${(targetTop + targetBottom) / 2}, ${rightX} ${(targetTop + targetBottom) / 2}`;
           const pct = (share * 100).toFixed(1);
-          ribbons.push(`<g class="breakdown-flow-ribbon"><path d="${path}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-opacity=".42" stroke-width=".6"/><path d="${mid}" fill="none" stroke="white" stroke-opacity=".62" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></g>`);
-          nodes.push(`<g><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(scenarioMoney(item.value, code, period))}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}%</text></g>`);
+          ribbons.push(`<g class="breakdown-flow-ribbon" data-flow-key="${escapeText(item.key)}"><path d="${path}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-opacity=".42" stroke-width=".6"/><path d="${mid}" fill="none" stroke="white" stroke-opacity=".62" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></g>`);
+          nodes.push(`<g class="breakdown-flow-pick" data-flow-key="${escapeText(item.key)}" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${item.label}: ${scenarioMoney(item.value, code, period)}`)}"><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(item.value, code, period))}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}%</text></g>`);
         });
         const sourceLabel = t.totalEmployer || t.totalEmployerCost || 'Total employer cost';
         const sourceWords = sourceLabel.toUpperCase().split(/\s+/);
@@ -2560,7 +2574,7 @@
         const sourceLabelMarkup = sourceLabelLines.map((line, index) =>
           `<tspan x="${leftX + 11}" y="${leftY + 22 + index * 11}"${line.length > 14 ? ' textLength="84" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeText(line)}</tspan>`
         ).join('');
-        const source = `<g><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(scenarioMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">100%</text></g>`;
+        const source = `<g class="breakdown-flow-pick" data-flow-key="total" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period)}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">100%</text></g>`;
         return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(sourceLabel)} Sankey breakdown">${ribbons.join('')}${source}${nodes.join('')}</svg>`;
       }
 
@@ -2569,7 +2583,34 @@
         $('breakdown-flow').hidden = !items;
         $('breakdown-flow-unavailable').hidden = !!items;
         if (!items) return;
-        $('breakdown-flow-svg').innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, code, period, t);
+        const host = $('breakdown-flow-svg');
+        const detail = $('breakdown-flow-detail');
+        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, code, period, t);
+        detail.hidden = true;
+        detail.textContent = '';
+        const selectFlow = key => {
+          const item = key === 'total'
+            ? { label: t.totalEmployer, value: result.totalEmployerCost }
+            : items.find(flow => flow.key === key);
+          if (!item) return;
+          host.querySelectorAll('[data-flow-key]').forEach(node => {
+            const selected = node.dataset.flowKey === key;
+            node.classList.toggle('is-selected', selected);
+            if (node.classList.contains('breakdown-flow-pick')) node.setAttribute('aria-pressed', String(selected));
+          });
+          const totalShare = breakdownShare(item.value, result.totalEmployerCost, { ...t, breakdownShareOfGross: t.breakdownShareOfTotal });
+          detail.textContent = `${item.label}: ${scenarioMoney(item.value, code, period)} · ${breakdownShare(item.value, result.gross, t)} · ${totalShare}`;
+          detail.hidden = false;
+        };
+        host.onclick = event => {
+          const node = event.target.closest('[data-flow-key]');
+          if (node) selectFlow(node.dataset.flowKey);
+        };
+        host.onkeydown = event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const node = event.target.closest('[data-flow-key]');
+          if (node) { event.preventDefault(); selectFlow(node.dataset.flowKey); }
+        };
       }
 
       function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {

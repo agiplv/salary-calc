@@ -56,7 +56,9 @@ measured against total employer cost. Intermediate figures are excluded to avoid
 double-counting. Where displayed tax components do not reconcile to net pay (as
 with Sweden's pre-credit tax figures), the diagram groups employee deductions into
 one reconciled flow. Switch between Flow and List for the diagram or signed
-country-specific amounts. Unrepresentable negative flows are not drawn.
+country-specific amounts. Large chart values use compact K/M notation; select a
+flow node (or focus it with the keyboard) to see its full amount and gross/total
+shares below the chart. Unrepresentable negative flows are not drawn.
 Yearly amounts are monthly amounts times 12. Daily amounts are yearly amounts
 divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
