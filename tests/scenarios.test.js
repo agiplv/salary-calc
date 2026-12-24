@@ -217,7 +217,7 @@ test('saved settings restore independent rate snapshots and adjustments', () => 
   assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
 });
 
-test('saved scenarios reject mismatched currencies and unexpected rate countries', () => {
+test('saved comparisons accept mixed currencies and reject unexpected rate countries', () => {
   const context = createContext();
   vm.runInContext(`
     const item = { type: 'comparison', title: 'Test', amount: 4000, mode: 'gross', period: 2,
@@ -225,8 +225,13 @@ test('saved scenarios reject mismatched currencies and unexpected rate countries
       countryOptions: { lv: { taxBook: true, dependents: 2 }, de: { taxBook: false, dependents: 0 } } };
   `, context);
   assert.equal(vm.runInContext('validScenario(item)', context), true);
-  assert.equal(vm.runInContext("validScenario({ ...item, countries: ['lv', 'no'] })", context), false);
+  assert.equal(vm.runInContext("validScenario({ ...item, countries: ['lv', 'no'], settings: { ...item.settings, rates: { lv: item.settings.rates.lv, no: { ...COUNTRIES.no.rates } } }, countryOptions: { lv: item.countryOptions.lv, no: { taxBook: false, dependents: 0 } } })", context), true);
   assert.equal(vm.runInContext("validScenario({ ...item, settings: { ...item.settings, rates: { ...item.settings.rates, no: {} } } })", context), false);
+  assert.equal(vm.runInContext(`(() => {
+    const countries = ['lv', 'de', 'no', 'gb', 'fr', 'pl'];
+    return validScenario({ ...item, countries, settings: { ...item.settings,
+      rates: Object.fromEntries(countries.map(code => [code, { ...COUNTRIES[code].rates }])) } });
+  })()`, context), true);
   assert.equal(vm.runInContext("validScenario({ ...item, countryOptions: { ...item.countryOptions, lv: { taxBook: 'yes', dependents: 2 } } })", context), false);
 });
 
@@ -280,4 +285,10 @@ test('saved summaries use stored tax settings without changing current settings'
   assert.throws(() => vm.runInContext("withSavedSettings(calc, () => { throw new Error('test'); })", context), /test/);
   assert.equal(vm.runInContext('COUNTRIES.lv.rates.incomeTaxLow', context), 0.5);
   assert.equal(vm.runInContext('taxBookToggle.checked', context), false);
+});
+
+test('mixed-currency comparisons rank by net retention rather than raw amounts', () => {
+  const context = createContext();
+  assert.equal(vm.runInContext('netRetention({ gross: 100, net: 85 })', context), 0.85);
+  assert.equal(vm.runInContext('netRetention({ gross: 200, net: 150 })', context), 0.75);
 });

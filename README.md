@@ -59,11 +59,13 @@ divided by 260 weekdays (five days per week); public holidays are not deducted.
 Hourly rates are yearly amounts divided by 2,080 working hours (260 weekdays
 times eight hours).
 
-The Compare tab ranks up to five countries using the same amount, input mode,
-and period. Only countries with the selected currency can be compared; no
-exchange rates are applied. Comparisons use the current tax settings and the
-calculator's tax-book and dependent selections where applicable. Use “Use
-calculator inputs” to copy the current salary into a comparison.
+The Compare tab can compare all available countries using the same numeric
+amount, input mode, and period. The amount is interpreted in each country's
+local currency; no exchange rates are applied. Countries rank by net pay as a
+share of gross, so mixed-currency results are not ranked by raw currency
+amounts. Comparisons use the current tax settings and the calculator's tax-book
+and dependent selections where applicable. Use “Use calculator inputs” to copy
+the current salary into a comparison.
 Each country card opens its breakdown; its three-dot menu provides quick
 adjustments and removal. At least one country must remain in the comparison.
 

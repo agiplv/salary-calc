@@ -1,8 +1,8 @@
 I18N.sv = {
   ...I18N.en,
   compare: 'Jämför', saved: 'Sparade', saveScenario: 'Spara', saveCalculation: 'Spara beräkning', saveComparison: 'Spara jämförelse',
-  amount: 'Belopp', currency: 'Valuta', compareNote: 'Samma belopp och valuta används utan valutaväxling. Uppskattningarna använder aktuella skatteinställningar.',
-  chooseCountries: 'Välj 1–5 länder.', useCalculator: 'Använd räknarens uppgifter', savedNote: 'Sparat på denna enhet med använda skatteinställningar.',
+  localCurrency: 'varje lands lokala valuta', amount: 'Belopp', currency: 'Valuta', compareNote: 'Samma belopp används i varje lands lokala valuta; inga växelkurser tillämpas. Rangordningen baseras på nettolönens andel av bruttolönen. Resultaten är uppskattningar med aktuella skatteinställningar.',
+  chooseCountries: 'Minst ett land måste vara valt.', useCalculator: 'Använd räknarens uppgifter', savedNote: 'Sparat på denna enhet med använda skatteinställningar.',
   nothingSaved: 'Inget sparat ännu.', openScenario: 'Öppna', renameScenario: 'Byt namn', deleteScenario: 'Radera', scenarioName: 'Namn',
   storageError: 'Det gick inte att läsa eller spara data. Kontrollera webbläsarens lagring.', enterAmount: 'Ange en lön större än noll.',
   scenarioSaved: 'Sparat på denna enhet.', calculation: 'Beräkning', comparison: 'Jämförelse',

@@ -1,8 +1,8 @@
 I18N.fi = {
   ...I18N.en,
   compare: 'Vertailu', saved: 'Tallennetut', saveScenario: 'Tallenna', saveCalculation: 'Tallenna laskelma', saveComparison: 'Tallenna vertailu',
-  amount: 'Määrä', currency: 'Valuutta', compareNote: 'Samaa summaa ja valuuttaa käytetään ilman valuuttamuunnosta. Arviot käyttävät nykyisiä veroasetuksia.',
-  chooseCountries: 'Valitse 1–5 maata.', useCalculator: 'Käytä laskurin tietoja', savedNote: 'Tallennettu tälle laitteelle käytettyjen veroasetusten kanssa.',
+  localCurrency: 'kunkin maan paikallinen valuutta', amount: 'Määrä', currency: 'Valuutta', compareNote: 'Samaa lukuarvoa käytetään kunkin maan paikallisessa valuutassa; valuuttamuunnosta ei tehdä. Järjestys perustuu nettopalkan osuuteen bruttopalkasta. Tulokset ovat arvioita nykyisillä veroasetuksilla.',
+  chooseCountries: 'Vähintään yksi maa on jätettävä valituksi.', useCalculator: 'Käytä laskurin tietoja', savedNote: 'Tallennettu tälle laitteelle käytettyjen veroasetusten kanssa.',
   nothingSaved: 'Ei vielä tallennettuja.', openScenario: 'Avaa', renameScenario: 'Nimeä uudelleen', deleteScenario: 'Poista', scenarioName: 'Nimi',
   storageError: 'Tietojen lukeminen tai tallennus epäonnistui. Tarkista selaimen tallennustila.', enterAmount: 'Anna nollaa suurempi palkka.',
   scenarioSaved: 'Tallennettu tälle laitteelle.', calculation: 'Laskelma', comparison: 'Vertailu',
