@@ -587,19 +587,19 @@
       .breakdown-note { margin: 0 0 10px; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
       .breakdown-footnote { margin: 10px 0 0; color: var(--salary-muted); font-size: 13px; line-height: 1.4; }
       .breakdown-flow { padding: 14px; border: 1px solid var(--salary-card-border); border-radius: 20px; background: var(--salary-surface); }
-      .breakdown-flow svg { display: block; width: 100%; height: 110px; }
-      .breakdown-flow-key { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-      .breakdown-flow-key li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: start; font-size: 14px; }
-      .breakdown-flow-dot { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; }
-      .breakdown-flow-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-      .breakdown-flow-value small { display: block; color: var(--salary-muted); font-size: 12px; font-weight: 400; }
-      .breakdown-flow-net { fill: #0a84ff; background: #0a84ff; }
-      .breakdown-flow-deductions { fill: #e58b24; background: #e58b24; }
-      .breakdown-flow-employer { fill: #af52de; background: #af52de; }
-      .breakdown-flow-source { fill: var(--salary-muted); }
-      .breakdown-flow-origin { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
-      .breakdown-flow-origin span:first-child { min-width: 0; overflow-wrap: anywhere; }
-      .breakdown-flow-origin span:last-child { flex-shrink: 0; max-width: 58%; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+      .breakdown-flow svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .breakdown-flow-ribbon { transition: opacity .15s ease; }
+      .breakdown-flow-node-label { font-size: 10.5px; font-weight: 600; }
+      .breakdown-flow-node-value { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-node-share { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-source-label { font-size: 9px; font-weight: 700; }
+      .breakdown-flow-source-value { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-pick { cursor: pointer; outline: none; }
+      .breakdown-flow-pick:focus-visible rect, .breakdown-flow-pick.is-selected rect { stroke-width: 2.6; }
+      .breakdown-flow-detail { margin: 12px 0 0; padding: 11px 12px; border-radius: 12px; background: var(--salary-pill-bg); color: var(--f7-text-color); font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+      .breakdown-flow-net { fill: #0a84ff; }
+      .breakdown-flow-deduction { fill: #ff9f0a; }
+      .breakdown-flow-addition { fill: #bf5af2; }
       .breakdown-view-switch { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: var(--salary-pill-bg); }
       .breakdown-view-switch button { flex: 1; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--salary-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
       .breakdown-view-switch button[aria-selected="true"] { background: var(--salary-surface); color: var(--f7-text-color); box-shadow: 0 1px 5px rgba(0,0,0,.12); }
@@ -985,18 +985,8 @@
                         <h2 class="breakdown-section-heading" id="breakdown-flow-heading"></h2>
                         <p class="breakdown-note" id="breakdown-flow-note"></p>
                         <div class="breakdown-flow" id="breakdown-flow">
-                          <div class="breakdown-flow-origin"><span id="flow-origin-label"></span><span id="flow-origin-amount"></span></div>
-                          <svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
-                            <rect class="breakdown-flow-source" x="0" y="0" width="12" height="112" rx="4"></rect>
-                            <path id="flow-net-path" class="breakdown-flow-net"></path>
-                            <path id="flow-deductions-path" class="breakdown-flow-deductions"></path>
-                            <path id="flow-employer-path" class="breakdown-flow-employer"></path>
-                          </svg>
-                          <ul class="breakdown-flow-key">
-                            <li><span class="breakdown-flow-dot breakdown-flow-net" aria-hidden="true"></span><span id="flow-net-label"></span><span class="breakdown-flow-value"><span id="flow-net-amount"></span><small id="flow-net-share"></small></span></li>
-                            <li><span class="breakdown-flow-dot breakdown-flow-deductions" aria-hidden="true"></span><span id="flow-deductions-label"></span><span class="breakdown-flow-value"><span id="flow-deductions-amount"></span><small id="flow-deductions-share"></small></span></li>
-                            <li><span class="breakdown-flow-dot breakdown-flow-employer" aria-hidden="true"></span><span id="flow-employer-label"></span><span class="breakdown-flow-value"><span id="flow-employer-amount"></span><small id="flow-employer-share"></small></span></li>
-                          </ul>
+                          <div id="breakdown-flow-svg"></div>
+                          <p class="breakdown-flow-detail" id="breakdown-flow-detail" role="status" aria-live="polite" hidden></p>
                         </div>
                         <p class="breakdown-note breakdown-flow-unavailable" id="breakdown-flow-unavailable" hidden></p>
                         </div>
@@ -1859,12 +1849,8 @@
         $('breakdown-view-switch').setAttribute('aria-label', t.breakdownView);
         $('breakdown-flow-tab').textContent = t.breakdownFlowTab;
         $('breakdown-list-tab').textContent = t.breakdownListTab;
-        $('flow-origin-label').textContent = t.totalEmployer;
         $('breakdown-flow-note').textContent = t.breakdownFlowNote;
         $('breakdown-flow-unavailable').textContent = t.breakdownFlowUnavailable;
-        $('flow-net-label').textContent = t.inHand;
-        $('flow-deductions-label').textContent = t.breakdownEmployeeDeductions;
-        $('flow-employer-label').textContent = t.employerContributions;
         $('info-title').textContent = t.estimateNoteTitle;
         document.querySelectorAll('.salary-sheet .sheet-close').forEach(button => { button.textContent = t.done; });
         $('info-button').setAttribute('aria-label', t.estimateNoteTitle);
@@ -2459,6 +2445,16 @@
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
       }
 
+      function breakdownCompactMoney(value, code, period) {
+        const amount = value * periodFactor(period);
+        const absolute = Math.abs(amount);
+        const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+        const unit = units.find(([threshold]) => absolute >= threshold);
+        if (!unit) return scenarioMoney(value, code, period);
+        const [divisor, suffix] = unit;
+        return `${(amount / divisor).toLocaleString(currentLang, { maximumFractionDigits: 4 })}${suffix} ${COUNTRIES[code].currency}`;
+      }
+
       function breakdownShare(value, gross, t) {
         if (!(gross > 0) || !Number.isFinite(value)) return '—';
         const share = value / gross * 100;
@@ -2497,25 +2493,129 @@
         return [net, gross - net, total - gross];
       }
 
-      function renderBreakdownFlow(result, code, period, t) {
-        const values = breakdownFlow(result);
-        $('breakdown-flow').hidden = !values;
-        $('breakdown-flow-unavailable').hidden = !!values;
-        if (!values) return;
-        $('flow-origin-amount').textContent = scenarioMoney(result.totalEmployerCost, code, period);
-        let source = 0;
-        let destination = 0;
-        ['net', 'deductions', 'employer'].forEach((key, index) => {
-          const value = values[index];
-          const sourceHeight = value / result.totalEmployerCost * 112;
-          const targetHeight = value / result.totalEmployerCost * 82;
-          const path = value === 0 ? '' : `M 12 ${source} C 140 ${source}, 180 ${destination}, 308 ${destination} L 308 ${destination + targetHeight} C 180 ${destination + targetHeight}, 140 ${source + sourceHeight}, 12 ${source + sourceHeight} Z`;
-          $(`flow-${key}-path`).setAttribute('d', path);
-          $(`flow-${key}-amount`).textContent = scenarioMoney(value, code, period);
-          $(`flow-${key}-share`).textContent = breakdownShare(value, result.totalEmployerCost, { breakdownShareOfGross: t.breakdownShareOfTotal });
-          source += sourceHeight;
-          destination += targetHeight + 15;
+      function breakdownFlowItems(result, code, t) {
+        const totals = breakdownFlow(result);
+        if (!totals) return null;
+        const country = COUNTRIES[code];
+        const entries = country.breakdown || [];
+        const makeItems = (impact, colorClass) => entries
+          .filter(item => breakdownImpact(code, item.value) === impact)
+          .map((item, index) => ({
+            key: item.value,
+            label: breakdownLabel(t[item.label] || item.label, item.label, t),
+            value: result[item.value] ?? 0,
+            impact,
+            colorClass: `${colorClass}${index % 4 ? `-${index % 4}` : ''}`,
+          }));
+        const netItem = { key: 'net', label: t.inHand, value: result.net, impact: 'net', colorClass: 'net' };
+        let deductions = makeItems('deduction', 'deduction');
+        let additions = makeItems('addition', 'addition');
+        const validPositive = items => items.every(item => Number.isFinite(item.value) && item.value >= 0);
+        const reconciles = (items, target) => Math.abs(items.reduce((sum, item) => sum + item.value, 0) - target) < 0.01;
+        if (!validPositive(deductions) || !reconciles(deductions, totals[1])) {
+          deductions = totals[1] > 0 ? [{
+            key: 'employee-deductions', label: t.breakdownEmployeeDeductions,
+            value: totals[1], impact: 'deduction', colorClass: 'deduction',
+          }] : [];
+        }
+        if (!validPositive(additions) || !reconciles(additions, totals[2])) {
+          additions = totals[2] > 0 ? [{
+            key: 'employer-contributions', label: t.employerContributions,
+            value: totals[2], impact: 'addition', colorClass: 'addition',
+          }] : [];
+        }
+        return [netItem, ...deductions, ...additions].filter(item => item.value > 0);
+      }
+
+      function breakdownFlowSvg(items, total, code, period, t) {
+        const width = 360;
+        const rowHeight = 55;
+        const rowGap = 9;
+        const top = 8;
+        const height = Math.max(180, top * 2 + items.length * rowHeight + Math.max(0, items.length - 1) * rowGap);
+        const leftX = 4, leftW = 108, rightX = 200, rightW = 156;
+        const leftY = top, leftH = height - top * 2;
+        const sourceTop = leftY + 12, sourceHeight = leftH - 24;
+        let sourceCursor = sourceTop;
+        const colors = {
+          net: '#0a84ff', deduction: '#ff9f0a', 'deduction-1': '#ff453a', 'deduction-2': '#ffd60a', 'deduction-3': '#32d74b',
+          addition: '#bf5af2', 'addition-1': '#ff375f', 'addition-2': '#64d2ff', 'addition-3': '#ac8e68',
+        };
+        const escapeText = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+        const ribbons = [];
+        const nodes = [];
+        const naturalHeights = items.map(item => sourceHeight * item.value / total);
+        const minimumHeight = Math.min(6, sourceHeight / items.length);
+        const uplift = naturalHeights.reduce((sum, h) => sum + Math.max(0, minimumHeight - h), 0);
+        const donorHeight = naturalHeights.reduce((sum, h) => sum + Math.max(0, h - minimumHeight), 0);
+        const ribbonHeights = naturalHeights.map(h => h < minimumHeight
+          ? minimumHeight
+          : (donorHeight > 0 ? h - uplift * (h - minimumHeight) / donorHeight : h));
+        items.forEach((item, index) => {
+          const share = item.value / total;
+          const ribbonHeight = ribbonHeights[index];
+          const y1 = sourceCursor;
+          const y2 = y1 + ribbonHeight;
+          sourceCursor = y2;
+          const rowY = top + index * (rowHeight + rowGap);
+          const targetTop = rowY + 13, targetBottom = rowY + rowHeight - 13;
+          const color = colors[item.colorClass] || colors[item.impact] || colors.deduction;
+          const cleanLabel = item.label.replace(/\s*\([^()]*\)\s*$/, '').trim();
+          const label = cleanLabel.length > 24 ? `${cleanLabel.slice(0, 22)}…` : cleanLabel;
+          const path = `M ${leftX + leftW} ${y1} C 154 ${y1}, 158 ${targetTop}, ${rightX} ${targetTop} L ${rightX} ${targetBottom} C 158 ${targetBottom}, 154 ${y2}, ${leftX + leftW} ${y2} Z`;
+          const mid = `M ${leftX + leftW} ${(y1 + y2) / 2} C 154 ${(y1 + y2) / 2}, 158 ${(targetTop + targetBottom) / 2}, ${rightX} ${(targetTop + targetBottom) / 2}`;
+          const pct = (share * 100).toFixed(1);
+          ribbons.push(`<g class="breakdown-flow-ribbon" data-flow-key="${escapeText(item.key)}"><path d="${path}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-opacity=".42" stroke-width=".6"/><path d="${mid}" fill="none" stroke="white" stroke-opacity=".62" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></g>`);
+          nodes.push(`<g class="breakdown-flow-pick" data-flow-key="${escapeText(item.key)}" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${item.label}: ${scenarioMoney(item.value, code, period)}`)}"><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(item.value, code, period))}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}%</text></g>`);
         });
+        const sourceLabel = t.totalEmployer || t.totalEmployerCost || 'Total employer cost';
+        const sourceWords = sourceLabel.toUpperCase().split(/\s+/);
+        const sourceLabelLines = [];
+        sourceWords.forEach(word => {
+          const last = sourceLabelLines.length - 1;
+          if (last >= 0 && `${sourceLabelLines[last]} ${word}`.length <= 15) sourceLabelLines[last] += ` ${word}`;
+          else sourceLabelLines.push(word);
+        });
+        const sourceLabelMarkup = sourceLabelLines.map((line, index) =>
+          `<tspan x="${leftX + 11}" y="${leftY + 22 + index * 11}"${line.length > 14 ? ' textLength="84" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeText(line)}</tspan>`
+        ).join('');
+        const source = `<g class="breakdown-flow-pick" data-flow-key="total" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period)}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">100%</text></g>`;
+        return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(sourceLabel)} Sankey breakdown">${ribbons.join('')}${source}${nodes.join('')}</svg>`;
+      }
+
+      function renderBreakdownFlow(result, code, period, t) {
+        const items = breakdownFlowItems(result, code, t);
+        $('breakdown-flow').hidden = !items;
+        $('breakdown-flow-unavailable').hidden = !!items;
+        if (!items) return;
+        const host = $('breakdown-flow-svg');
+        const detail = $('breakdown-flow-detail');
+        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, code, period, t);
+        detail.hidden = true;
+        detail.textContent = '';
+        const selectFlow = key => {
+          const item = key === 'total'
+            ? { label: t.totalEmployer, value: result.totalEmployerCost }
+            : items.find(flow => flow.key === key);
+          if (!item) return;
+          host.querySelectorAll('[data-flow-key]').forEach(node => {
+            const selected = node.dataset.flowKey === key;
+            node.classList.toggle('is-selected', selected);
+            if (node.classList.contains('breakdown-flow-pick')) node.setAttribute('aria-pressed', String(selected));
+          });
+          const totalShare = breakdownShare(item.value, result.totalEmployerCost, { ...t, breakdownShareOfGross: t.breakdownShareOfTotal });
+          detail.textContent = `${item.label}: ${scenarioMoney(item.value, code, period)} · ${breakdownShare(item.value, result.gross, t)} · ${totalShare}`;
+          detail.hidden = false;
+        };
+        host.onclick = event => {
+          const node = event.target.closest('[data-flow-key]');
+          if (node) selectFlow(node.dataset.flowKey);
+        };
+        host.onkeydown = event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          const node = event.target.closest('[data-flow-key]');
+          if (node) { event.preventDefault(); selectFlow(node.dataset.flowKey); }
+        };
       }
 
       function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {
