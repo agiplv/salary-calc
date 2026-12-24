@@ -592,7 +592,7 @@
       .breakdown-flow-node-label { font-size: 10.5px; font-weight: 600; }
       .breakdown-flow-node-value { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
       .breakdown-flow-node-share { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .breakdown-flow-source-label { font-size: 10px; font-weight: 700; }
+      .breakdown-flow-source-label { font-size: 9px; font-weight: 700; }
       .breakdown-flow-source-value { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
       .breakdown-flow-net { fill: #0a84ff; }
       .breakdown-flow-deduction { fill: #ff9f0a; }
@@ -2550,7 +2550,17 @@
           nodes.push(`<g><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(scenarioMoney(item.value, code, period))}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}%</text></g>`);
         });
         const sourceLabel = t.totalEmployer || t.totalEmployerCost || 'Total employer cost';
-        const source = `<g><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" x="${leftX + 11}" y="${leftY + 25}" fill="var(--salary-muted)">${escapeText(sourceLabel.toUpperCase())}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 49}" fill="var(--f7-text-color)">${escapeText(scenarioMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 66}" fill="var(--salary-muted)">100%</text></g>`;
+        const sourceWords = sourceLabel.toUpperCase().split(/\s+/);
+        const sourceLabelLines = [];
+        sourceWords.forEach(word => {
+          const last = sourceLabelLines.length - 1;
+          if (last >= 0 && `${sourceLabelLines[last]} ${word}`.length <= 15) sourceLabelLines[last] += ` ${word}`;
+          else sourceLabelLines.push(word);
+        });
+        const sourceLabelMarkup = sourceLabelLines.map((line, index) =>
+          `<tspan x="${leftX + 11}" y="${leftY + 22 + index * 11}"${line.length > 14 ? ' textLength="84" lengthAdjust="spacingAndGlyphs"' : ''}>${escapeText(line)}</tspan>`
+        ).join('');
+        const source = `<g><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(scenarioMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">100%</text></g>`;
         return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(sourceLabel)} Sankey breakdown">${ribbons.join('')}${source}${nodes.join('')}</svg>`;
       }
 

@@ -151,6 +151,7 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   assert.equal(pathCount, svg.items.length * 2, 'each flow ribbon has a filled body and a centerline');
   assert.equal(rectCount, svg.items.length + 1, 'each category gets a node plus one source node');
   assert.match(svg.markup, new RegExp(`viewBox="0 0 360 ${16 + svg.items.length * 55 + (svg.items.length - 1) * 9}"`));
+  assert.match(svg.markup, /<tspan x="15" y="30">TOTAL EMPLOYER<\/tspan><tspan x="15" y="41">COST<\/tspan>/, 'source label wraps inside its narrow node');
 });
 
 test('signed country breakdown items reconcile with totals without counting intermediate figures', () => {
