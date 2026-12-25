@@ -93,7 +93,7 @@ I18N.fr = {
   breakdownFlowTab: "Flux",
   breakdownListTab: "Liste",
   breakdownFlow: "Répartition du coût employeur",
-  breakdownFlowNote: "Répartition du coût total employeur ; les pourcentages représentent une part de ce total.",
+  breakdownFlowNote: "La largeur des flux représente la répartition du coût total employeur ; les pourcentages des blocs sont calculés par rapport au salaire brut.",
   breakdownFlowUnavailable: "Le flux n’est pas disponible pour ces montants. Consultez le détail ci-dessous.",
   breakdownEmployeeDeductions: "Retenues salariales",
   breakdownShareOfTotal: "{percent} % du coût employeur",

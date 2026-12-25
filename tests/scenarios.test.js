@@ -161,7 +161,7 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   const rectCount = (svg.markup.match(/<rect /g) || []).length;
   assert.equal(pathCount, svg.items.length * 2, 'each flow ribbon has a filled body and a centerline');
   assert.equal(rectCount, svg.items.length + 1, 'each category gets a node plus one source node');
-  assert.match(svg.markup, /data-flow-key="net" role="button" tabindex="0" aria-pressed="false"/);
+  assert.match(svg.markup, /data-flow-key="net" data-flow-color="#[0-9a-f]+" role="button" tabindex="0" aria-pressed="false"/);
   assert.match(svg.markup, /121\.2% of gross/, 'source shows employer cost including contributions relative to gross');
   for (const impact of ['deduction', 'addition']) {
     const item = svg.items.find(flow => flow.impact === impact);
@@ -175,18 +175,24 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   const selectedDetail = vm.runInContext(`(() => {
     const result = COUNTRIES.de.calculator.breakdownFromGross(4000);
     const selected = breakdownFlowItems(result, 'de', I18N.en).find(item => item.impact === 'deduction');
-    const pick = { dataset: { flowKey: selected.key }, classList: { toggle() {}, contains: () => true }, setAttribute() {} };
+    let accent = '', scrolled = false;
+    const pick = { dataset: { flowKey: selected.key, flowColor: '#ff9f0a' }, classList: { toggle() {}, contains: () => true }, setAttribute() {} };
     const elements = {
       'breakdown-flow': { hidden: false }, 'breakdown-flow-unavailable': { hidden: false },
       'breakdown-flow-svg': { querySelectorAll: () => [pick] },
-      'breakdown-flow-detail': { hidden: true, textContent: '' },
+      'breakdown-flow-detail': {
+        hidden: true, textContent: '', style: { setProperty(name, value) { accent = value; } },
+        scrollIntoView() { scrolled = true; },
+      },
     };
     globalThis.$ = id => elements[id];
     renderBreakdownFlow(result, 'de', 2, I18N.en);
     elements['breakdown-flow-svg'].onclick({ target: { closest: () => pick } });
-    return elements['breakdown-flow-detail'].textContent;
+    return { text: elements['breakdown-flow-detail'].textContent, accent, scrolled };
   })()`, context);
-  assert.match(selectedDetail, /: −.* · −.*% of gross$/, 'interactive detail keeps deductions negative and uses gross as its reference');
+  assert.match(selectedDetail.text, /: −.* · −.*% of gross$/, 'interactive detail keeps deductions negative and uses gross as its reference');
+  assert.equal(selectedDetail.accent, '#ff9f0a', 'selected detail uses the selected node accent');
+  assert.equal(selectedDetail.scrolled, true, 'selected detail is brought into view');
   assert.match(svg.markup, new RegExp(`viewBox="0 0 360 ${16 + svg.items.length * 55 + (svg.items.length - 1) * 9}"`));
   assert.match(svg.markup, /<tspan x="15" y="30">TOTAL EMPLOYER<\/tspan><tspan x="15" y="41">COST<\/tspan>/, 'source label wraps inside its narrow node');
 });
