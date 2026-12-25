@@ -1540,6 +1540,40 @@
         iosTranslucentBars: true,
         iosTranslucentModals: true,
       });
+      const primaryTabbar = document.querySelector('.toolbar.tabbar.toolbar-bottom');
+      let touchTabPointer = null;
+      let recentTouchTabClick = null;
+      primaryTabbar.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' || event.isPrimary === false) return;
+        const link = event.target.closest('a.tab-link');
+        if (!link || !primaryTabbar.contains(link)) return;
+        touchTabPointer = { id: event.pointerId, link, x: event.clientX, y: event.clientY };
+      }, { passive: true });
+      window.addEventListener('pointerup', event => {
+        const start = touchTabPointer;
+        if (!start || start.id !== event.pointerId) return;
+        touchTabPointer = null;
+        const link = event.target.closest?.('a.tab-link');
+        if (link !== start.link || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14) return;
+        const target = link.getAttribute('href');
+        if (!/^#tab-(calculator|compare|saved|settings)$/.test(target || '')) return;
+        const touchActivation = { link, time: Date.now() };
+        recentTouchTabClick = touchActivation;
+        window.setTimeout(() => {
+          if (recentTouchTabClick === touchActivation) recentTouchTabClick = null;
+        }, 700);
+        app.tab.show(target);
+      });
+      window.addEventListener('pointercancel', event => {
+        if (touchTabPointer?.id === event.pointerId) touchTabPointer = null;
+      });
+      primaryTabbar.addEventListener('click', event => {
+        const link = event.target.closest('a.tab-link');
+        if (!recentTouchTabClick || recentTouchTabClick.link !== link || Date.now() - recentTouchTabClick.time > 700) return;
+        event.preventDefault();
+        event.stopPropagation();
+        recentTouchTabClick = null;
+      }, true);
 
       // ── DOM refs ──────────────────────────────────────────────────────────────
       const $ = id => document.getElementById(id);
