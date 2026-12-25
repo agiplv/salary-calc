@@ -2560,9 +2560,25 @@
       }
 
       function breakdownSigned(value, impact) {
-        if (impact === 'info') return '';
+        if (impact === 'info' || impact === 'net' || !impact) return '';
         const negative = impact === 'deduction' ? value >= 0 : value < 0;
         return negative ? '−' : '+';
+      }
+
+      function breakdownFlowPercent(item, gross) {
+        if (!(gross > 0) || !Number.isFinite(item.value)) return '—';
+        const percentage = Math.abs(item.value / gross * 100).toLocaleString(currentLang, { maximumFractionDigits: 1 });
+        return `${breakdownSigned(item.value, item.impact)}${percentage}%`;
+      }
+
+      function breakdownFlowAmount(item, code, period) {
+        return `${breakdownSigned(item.value, item.impact)}${breakdownCompactMoney(Math.abs(item.value), code, period)}`;
+      }
+
+      function breakdownFlowShare(item, gross, t) {
+        const share = breakdownShare(Math.abs(item.value), gross, t);
+        if (share === '—') return share;
+        return `${breakdownSigned(item.value, item.impact)}${share}`;
       }
 
       function breakdownFlow(result) {
@@ -2642,9 +2658,11 @@
           const label = cleanLabel.length > 24 ? `${cleanLabel.slice(0, 22)}…` : cleanLabel;
           const path = `M ${leftX + leftW} ${y1} C 154 ${y1}, 158 ${targetTop}, ${rightX} ${targetTop} L ${rightX} ${targetBottom} C 158 ${targetBottom}, 154 ${y2}, ${leftX + leftW} ${y2} Z`;
           const mid = `M ${leftX + leftW} ${(y1 + y2) / 2} C 154 ${(y1 + y2) / 2}, 158 ${(targetTop + targetBottom) / 2}, ${rightX} ${(targetTop + targetBottom) / 2}`;
-          const pct = (share * 100).toFixed(1);
+          const pct = breakdownFlowPercent(item, gross);
           ribbons.push(`<g class="breakdown-flow-ribbon" data-flow-key="${escapeText(item.key)}"><path d="${path}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-opacity=".42" stroke-width=".6"/><path d="${mid}" fill="none" stroke="white" stroke-opacity=".62" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></g>`);
-          nodes.push(`<g class="breakdown-flow-pick" data-flow-key="${escapeText(item.key)}" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${item.label}: ${scenarioMoney(item.value, code, period)}`)}"><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(item.value, code, period))}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}%</text></g>`);
+          const amount = breakdownFlowAmount(item, code, period);
+          const shareLabel = breakdownFlowShare(item, gross, t);
+          nodes.push(`<g class="breakdown-flow-pick" data-flow-key="${escapeText(item.key)}" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${item.label}: ${amount} · ${shareLabel}`)}"><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(amount)}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}</text></g>`);
         });
         const sourceLabel = t.totalEmployer || t.totalEmployerCost || 'Total employer cost';
         const sourceWords = sourceLabel.toUpperCase().split(/\s+/);
@@ -2683,8 +2701,9 @@
             node.classList.toggle('is-selected', selected);
             if (node.classList.contains('breakdown-flow-pick')) node.setAttribute('aria-pressed', String(selected));
           });
-          const totalShare = breakdownShare(item.value, result.totalEmployerCost, { ...t, breakdownShareOfGross: t.breakdownShareOfTotal });
-          detail.textContent = `${item.label}: ${scenarioMoney(item.value, code, period)} · ${breakdownShare(item.value, result.gross, t)} · ${totalShare}`;
+          const amount = key === 'total' ? scenarioMoney(item.value, code, period) : breakdownFlowAmount(item, code, period);
+          const share = breakdownFlowShare(item, result.gross, t);
+          detail.textContent = `${item.label}: ${amount} · ${share}`;
           detail.hidden = false;
         };
         host.onclick = event => {

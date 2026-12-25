@@ -144,6 +144,13 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   assert.equal(vm.runInContext(`breakdownCompactMoney(5214500, 'ru', 2)`, context), '5.2145M RUB');
   assert.equal(vm.runInContext(`breakdownCompactMoney(5244.3, 'ru', 2)`, context), '5.2443K RUB');
   assert.equal(vm.runInContext(`breakdownCompactMoney(521.45, 'ru', 2)`, context), '521.45 RUB');
+  assert.equal(vm.runInContext(`breakdownFlowPercent({ value: 25, impact: 'deduction' }, 100)`, context), '−25%');
+  assert.equal(vm.runInContext(`breakdownFlowPercent({ value: 25, impact: 'addition' }, 100)`, context), '+25%');
+  assert.equal(vm.runInContext(`breakdownFlowPercent({ value: 25, impact: 'net' }, 100)`, context), '25%');
+  assert.equal(vm.runInContext(`breakdownFlowAmount({ value: 25, impact: 'deduction' }, 'de', 2)`, context), '−25.00 EUR');
+  assert.equal(vm.runInContext(`breakdownFlowAmount({ value: 25, impact: 'addition' }, 'de', 2)`, context), '+25.00 EUR');
+  assert.equal(vm.runInContext(`breakdownFlowAmount({ value: 25, impact: 'net' }, 'de', 2)`, context), '25.00 EUR');
+  assert.equal(vm.runInContext(`breakdownFlowPercent({ value: 25, impact: 'addition' }, 0)`, context), '—');
 
   const svg = vm.runInContext(`(() => {
     const result = COUNTRIES.de.calculator.breakdownFromGross(4000);
@@ -156,6 +163,30 @@ test('itemized Sankey flows conserve employer cost across country models and pro
   assert.equal(rectCount, svg.items.length + 1, 'each category gets a node plus one source node');
   assert.match(svg.markup, /data-flow-key="net" role="button" tabindex="0" aria-pressed="false"/);
   assert.match(svg.markup, /121\.2% of gross/, 'source shows employer cost including contributions relative to gross');
+  for (const impact of ['deduction', 'addition']) {
+    const item = svg.items.find(flow => flow.impact === impact);
+    assert.ok(item, `Germany has a ${impact} flow`);
+    const pct = vm.runInContext(`breakdownFlowPercent({ value: ${item.value}, impact: '${impact}' }, 4000)`, context);
+    const amount = vm.runInContext(`breakdownFlowAmount({ value: ${item.value}, impact: '${impact}' }, 'de', 2)`, context);
+    const share = vm.runInContext(`breakdownFlowShare({ value: ${item.value}, impact: '${impact}' }, 4000, I18N.en)`, context);
+    assert.ok(svg.markup.includes(`>${pct}</text>`), `${impact} Sankey percentage is relative to gross and has the correct sign`);
+    assert.ok(svg.markup.includes(`aria-label="${item.label}: ${amount} · ${share}"`), `${impact} accessibility label uses the same signed gross-based values`);
+  }
+  const selectedDetail = vm.runInContext(`(() => {
+    const result = COUNTRIES.de.calculator.breakdownFromGross(4000);
+    const selected = breakdownFlowItems(result, 'de', I18N.en).find(item => item.impact === 'deduction');
+    const pick = { dataset: { flowKey: selected.key }, classList: { toggle() {}, contains: () => true }, setAttribute() {} };
+    const elements = {
+      'breakdown-flow': { hidden: false }, 'breakdown-flow-unavailable': { hidden: false },
+      'breakdown-flow-svg': { querySelectorAll: () => [pick] },
+      'breakdown-flow-detail': { hidden: true, textContent: '' },
+    };
+    globalThis.$ = id => elements[id];
+    renderBreakdownFlow(result, 'de', 2, I18N.en);
+    elements['breakdown-flow-svg'].onclick({ target: { closest: () => pick } });
+    return elements['breakdown-flow-detail'].textContent;
+  })()`, context);
+  assert.match(selectedDetail, /: −.* · −.*% of gross$/, 'interactive detail keeps deductions negative and uses gross as its reference');
   assert.match(svg.markup, new RegExp(`viewBox="0 0 360 ${16 + svg.items.length * 55 + (svg.items.length - 1) * 9}"`));
   assert.match(svg.markup, /<tspan x="15" y="30">TOTAL EMPLOYER<\/tspan><tspan x="15" y="41">COST<\/tspan>/, 'source label wraps inside its narrow node');
 });
