@@ -235,7 +235,7 @@ I18N.en = {
   "breakdownFlowTab": "Flow",
   "breakdownListTab": "List",
   "breakdownFlow": "Where the employer cost goes",
-  "breakdownFlowNote": "Distribution of total employer cost; percentages below are shares of that total.",
+  "breakdownFlowNote": "Ribbon widths show the distribution of total employer cost; node percentages are relative to gross salary.",
   "breakdownFlowUnavailable": "The flow is unavailable for these amounts. See the detailed figures below.",
   "breakdownEmployeeDeductions": "Employee deductions",
   "breakdownShareOfTotal": "{percent}% of employer cost",

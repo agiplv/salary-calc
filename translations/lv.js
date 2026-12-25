@@ -62,7 +62,7 @@ I18N.lv = {
   "breakdownFlowTab": "Plūsma",
   "breakdownListTab": "Saraksts",
   "breakdownFlow": "Darba devēja izmaksu sadalījums",
-  "breakdownFlowNote": "Kopējo darba devēja izmaksu sadalījums; procenti norāda daļu no šīs kopsummas.",
+  "breakdownFlowNote": "Plūsmu joslu platums attēlo kopējo darba devēja izmaksu sadalījumu; bloku procenti tiek rēķināti no bruto algas.",
   "breakdownFlowUnavailable": "Šīm summām plūsma nav pieejama. Skatiet detalizētos skaitļus zemāk.",
   "breakdownEmployeeDeductions": "Darbinieka ieturējumi",
   "breakdownShareOfTotal": "{percent}% no darba devēja izmaksām",
