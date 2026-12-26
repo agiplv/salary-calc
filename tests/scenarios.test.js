@@ -7,7 +7,7 @@ const vm = require('node:vm');
 function createContext() {
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const start = html.indexOf('      function snapshotSettings(countries) {');
+  const start = html.indexOf('      const FX_STORAGE_KEY');
   const end = html.indexOf('      function renderScenarioUI()', start);
   assert.ok(start !== -1 && end !== -1);
   const storage = new Map();
@@ -27,6 +27,7 @@ function createContext() {
     I18N: { en: { storageError: 'Storage error' } }, currentLang: 'en',
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
+  context.currencyCodes = vm.runInContext('[...new Set(Object.values(COUNTRIES).map(country => country.currency))]', context);
   vm.runInContext(`
     const modes = ['gross', 'net', 'employer'];
     const scenarioStorageKey = 'test';
@@ -373,4 +374,81 @@ test('mixed-currency comparisons rank by net retention rather than raw amounts',
   const context = createContext();
   assert.equal(vm.runInContext('netRetention({ gross: 100, net: 85 })', context), 0.85);
   assert.equal(vm.runInContext('netRetention({ gross: 200, net: 150 })', context), 0.75);
+});
+
+
+test('currency conversion uses EUR-base reference rates in either direction', () => {
+  const context = createContext();
+  vm.runInContext("fxSnapshot = { base: 'EUR', date: '2026-12-26', rates: { EUR: 1, USD: 2, PLN: 4 } }", context);
+  assert.equal(vm.runInContext("convertCurrency(100, 'USD', 'PLN')", context), 200);
+  assert.equal(vm.runInContext("convertCurrency(100, 'PLN', 'USD')", context), 50);
+  assert.equal(vm.runInContext("convertCurrency(10, 'EUR', 'EUR')", context), 10);
+  assert.equal(vm.runInContext("convertCurrency(10, 'EUR', 'RUB')", context), null);
+});
+
+test('comparison converts selected-currency salary to local before tax, then converts outputs back', () => {
+  const context = createContext();
+  vm.runInContext(`
+    fxSnapshot = { base: 'EUR', date: '2026-12-26', rates: { EUR: 1, PLN: 4 } };
+    comparison = { amount: 100, currency: 'EUR', mode: 'gross', period: 2, countries: ['pl'], fxSnapshot };
+  `, context);
+  const result = vm.runInContext("calculateComparison('pl')", context);
+  assert.equal(result.gross, 100, 'gross is converted back to EUR for display');
+  assert.equal(result.localResult.gross, 400, 'the Polish tax calculator receives 400 PLN');
+  assert.equal(result.net, result.localResult.net / 4, 'net result is converted to EUR after local tax calculation');
+  assert.equal(vm.runInContext("convertCurrency(100, 'EUR', 'PLN', fxSnapshot)", context), 400);
+});
+
+test('same-currency comparison works without FX data; missing cross-currency rates are unavailable', () => {
+  const context = createContext();
+  vm.runInContext(`
+    fxSnapshot = { base: 'EUR', date: '', rates: { EUR: 1 } };
+    comparison = { amount: 100, currency: 'EUR', mode: 'gross', period: 2, countries: ['de'], fxSnapshot };
+  `, context);
+  assert.equal(vm.runInContext("calculateComparison('de').localResult.gross", context), 100);
+  vm.runInContext("comparison = { amount: 100, currency: 'EUR', mode: 'gross', period: 2, countries: ['ru'], fxSnapshot }", context);
+  assert.equal(vm.runInContext("calculateComparison('ru').exchangeUnavailable", context), true);
+});
+
+test('legacy saved comparisons continue treating the same number as each country’s local currency', () => {
+  const context = createContext();
+  vm.runInContext(`
+    fxSnapshot = { base: 'EUR', date: '', rates: { EUR: 1 } };
+    comparison = { amount: 2500, mode: 'gross', period: 2, countries: ['lv', 'pl'], legacyLocalCurrency: true, fxSnapshot };
+  `, context);
+  const lv = vm.runInContext("calculateComparison('lv')", context);
+  const pl = vm.runInContext("calculateComparison('pl')", context);
+  assert.equal(lv.localResult.gross, 2500);
+  assert.equal(pl.localResult.gross, 2500);
+  assert.equal(vm.runInContext("validScenario({ type: 'comparison', title: 'Old', amount: 2500, mode: 'gross', period: 2, countries: ['lv'], settings: { rates: { lv: { ...COUNTRIES.lv.rates } }, taxBook: true, dependents: 2 } })", context), true);
+});
+
+test('saved summaries suppress unavailable FX values and comparison leaders ignore them', () => {
+  const context = createContext();
+  vm.runInContext(`
+    I18N.en = { periodMonthly: 'Monthly', summaryGross: 'Gross', netLabel: 'Net', totalEmployer: 'Employer', fxRateUnavailable: 'Rates unavailable' };
+    currentLang = 'en';
+    withSavedSettings = (_item, callback) => callback();
+    savedResultForCalculation = () => ({ unavailable: true });
+    getModeLabel = () => 'Gross';
+    getCountryFlag = () => '';
+    getCountryLabel = code => code;
+    currencyMoney = () => { throw new Error('unavailable values must not be formatted'); };
+  `, context);
+  const calculationSummary = vm.runInContext(`savedSummary({ type: 'calculation', title: 'Saved pay', amount: 4000,
+    currency: 'GBP', mode: 'gross', period: 2, country: 'lv' })`, context);
+  assert.match(calculationSummary, /Rates unavailable/);
+  assert.doesNotMatch(calculationSummary, /NaN|undefined/);
+
+  vm.runInContext(`
+    calculateComparison = code => code === 'lv' ? { unavailable: true } : { gross: 100, net: 80 };
+    currencyMoney = value => String(value);
+    savedItem = { type: 'comparison', title: 'Saved comparison', amount: 4000, mode: 'gross', period: 2, countries: ['lv', 'de'] };
+  `, context);
+  vm.runInContext('itemResult = savedNetForComparison(savedItem)', context);
+  assert.equal(vm.runInContext('itemResult.code', context), 'de');
+  const comparisonSummary = vm.runInContext('savedSummary(savedItem)', context);
+  assert.match(comparisonSummary, /lv · Rates unavailable/);
+  assert.match(comparisonSummary, /de · Net: 80/);
+  assert.doesNotMatch(comparisonSummary, /NaN|undefined/);
 });

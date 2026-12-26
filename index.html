@@ -242,7 +242,11 @@
       .calculator-header .context-button { flex: 1; justify-content: space-between; padding: 0 14px; }
       .context-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .calculator-header .info-button { width: 40px; flex-shrink: 0; font-size: 19px; }
-      .salary-inputs-list { margin-top: 20px; }
+      .currency-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--salary-card-border); border-radius: 18px; background: var(--salary-surface); }
+      .currency-control label { color: var(--salary-muted); font-size: 13px; }
+      .currency-control select { min-width: 92px; max-width: 45vw; padding: 8px 28px 8px 10px; border: 1px solid var(--salary-card-border); border-radius: 10px; background: var(--salary-background); color: var(--f7-text-color); font: inherit; font-weight: 650; }
+      .currency-note { margin: 5px 4px 8px; color: var(--salary-muted); font-size: 12px; line-height: 1.4; }
+      .salary-inputs-list { margin-top: 12px; }
       .salary-inputs-list > ul { background: transparent; border: 0; }
       .salary-inputs-list > ul::before, .salary-inputs-list > ul::after { display: none; }
       .salary-inputs-list .salary-field { padding: 12px 0 0; }
@@ -396,6 +400,10 @@
       .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
       .settings-tax-heading .item-title { white-space: normal; overflow-wrap: anywhere; }
       .settings-tax-country { margin-top: 4px; color: var(--salary-muted); font-size: 14px; overflow-wrap: anywhere; }
+      .settings-tax-currency { display: inline-block; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(10,132,255,.24); border-radius: 999px; background: rgba(10,132,255,.09); color: var(--f7-theme-color); font-size: 12px; font-weight: 650; }
+      .compare-currency-control { margin-top: 18px; }
+      .compare-currency-control select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--salary-card-border); border-radius: 14px; background: var(--salary-surface); color: var(--f7-text-color); font: inherit; }
+      .compare-fx-unavailable { color: var(--salary-muted); font-size: 14px; line-height: 1.45; }
       #tax-source-block {
         box-sizing: border-box; padding: 16px; border: 1px solid var(--salary-card-border);
         border-radius: 22px; background: var(--salary-surface);
@@ -822,6 +830,11 @@
                   <button type="button" class="button save-button" id="save-calculation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
                   <a href="#" class="button sheet-open info-button" data-sheet=".info-sheet" id="info-button">ⓘ</a>
                 </div>
+                <div class="currency-control">
+                  <label for="calculator-currency" id="calculator-currency-label"></label>
+                  <select id="calculator-currency" aria-labelledby="calculator-currency-label"></select>
+                </div>
+                <p class="currency-note" id="calculator-currency-note" role="status" aria-live="polite"></p>
                 <div class="list list-strong list-dividers inset salary-inputs-list">
                 <ul>
                   <li>
@@ -1231,6 +1244,7 @@
                     <div class="item-inner settings-tax-heading">
                       <div class="item-title" id="lbl-taxSettings">Tax Settings</div>
                       <div class="settings-tax-country" id="settings-tax-country"></div>
+                      <div class="settings-tax-currency" id="settings-tax-currency"></div>
                     </div>
                   </li>
 
@@ -1324,6 +1338,12 @@
                       <div class="item-inner">
                         <div class="item-title item-label" id="compare-base-amount-label"></div>
                         <div class="item-input-wrap"><input id="compare-base-amount" type="number" min="0" step="any" inputmode="decimal"></div>
+                      </div>
+                    </li>
+                    <li class="item-content item-input compare-currency-control">
+                      <div class="item-inner">
+                        <div class="item-title item-label" id="compare-currency-label"></div>
+                        <div class="item-input-wrap"><select id="compare-currency-select" aria-labelledby="compare-currency-label"></select></div>
                       </div>
                     </li>
                   </ul>
@@ -1597,6 +1617,8 @@
       const langSelect = $('lang-select');
       const langCurrent = $('lang-current');
       const darkModeToggle = $('dark-mode-toggle');
+      const calculatorCurrencySelect = $('calculator-currency');
+      const comparisonCurrencySelect = $('compare-currency-select');
 
       const LABEL_MAP = {
         'lbl-country': 'country',
@@ -1643,6 +1665,10 @@
       const VALID_LANGS = Object.keys(I18N);
       const savedCountry = localStorage.getItem('country');
       let currentCountry = VALID_COUNTRIES.includes(savedCountry) ? savedCountry : 'lv';
+      const currencyCodes = [...new Set(Object.values(COUNTRIES).map(country => country.currency))].sort();
+      const savedCalculatorCurrency = localStorage.getItem('salary-calc-currency');
+      let calculatorCurrency = currencyCodes.includes(savedCalculatorCurrency) ? savedCalculatorCurrency : COUNTRIES[currentCountry].currency;
+      let currentResult = null;
       const selectedTaxYears = {};
       let currentTaxYear = '';
       let yearRateSnapshots = {};
@@ -1657,7 +1683,6 @@
       let isInternalUpdate = false;
       let currentPeriod = 2;
       let inputPeriod = 2;
-      let currentResult = null;
 
       // ── Helpers ───────────────────────────────────────────────────────────────
       function parseAmount(value) {
@@ -1668,8 +1693,8 @@
 
       function round2(value) { return Math.round(value * 100) / 100; }
 
-      function getCurrencySymbol() {
-        return COUNTRIES[currentCountry].symbol;
+      function getCurrencySymbol(currency = calculatorCurrency) {
+        return Object.values(COUNTRIES).find(country => country.currency === currency)?.symbol || currency;
       }
 
       function periodFactor(period) {
@@ -1678,7 +1703,7 @@
 
       function money(value) {
         const amount = round2(value * periodFactor(currentPeriod));
-        return `${amount.toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${getCurrencySymbol()}`;
+        return `${amount.toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${calculatorCurrency}`;
       }
 
       function selectPeriod(index, focus = false) {
@@ -1758,10 +1783,13 @@
       function syncSelectionLabels() {
         countryCurrent.textContent = `${getCountryFlag(currentCountry)} ${getCountryLabel(currentCountry)}`;
         $('settings-tax-country').textContent = countryCurrent.textContent;
+        $('settings-tax-currency').textContent = I18N[currentLang].taxSettingsCurrency.replace('{currency}', COUNTRIES[currentCountry].currency);
+        if (typeof calculatorCurrencySelect !== 'undefined') calculatorCurrencySelect.value = calculatorCurrency;
+        if (comparison && typeof comparisonCurrencySelect !== 'undefined') comparisonCurrencySelect.value = comparison.currency || COUNTRIES[comparison.countries[0]].currency;
         sourceModeCurrent.textContent = getModeLabel(lastEdited);
         inputPeriodCurrent.textContent = I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][inputPeriod]];
         document.querySelectorAll('.salary-unit').forEach(unit => {
-          unit.textContent = `${COUNTRIES[currentCountry].currency} / ${inputPeriodCurrent.textContent}`;
+          unit.textContent = `${calculatorCurrency} / ${inputPeriodCurrent.textContent}`;
         });
         langCurrent.textContent = getLanguageLabel(currentLang);
         const taxYear = currentTaxYear || I18N[currentLang].taxYearUnavailable;
@@ -1792,7 +1820,7 @@
         document.querySelectorAll('.salary-presets .chip').forEach(button => {
           const value = round2(Number(button.dataset.monthly) * periodFactor(inputPeriod));
           button.value = value;
-          button.textContent = `${value.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${getCurrencySymbol()}`;
+          button.textContent = `${value.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${calculatorCurrency}`;
           button.setAttribute('aria-pressed', String(amount === value));
         });
       }
@@ -2056,8 +2084,10 @@
         $('lbl-net').textContent = t.net.replace('EUR', '').trim();
         $('lbl-employerCost').textContent = t.employerCost.replace('EUR', '').trim();
         document.querySelectorAll('.salary-currency').forEach(symbol => {
-          symbol.textContent = getCurrencySymbol();
+          symbol.textContent = getCurrencySymbol(calculatorCurrency);
         });
+        $('calculator-currency-label').textContent = t.referenceCurrency;
+        $('compare-currency-label').textContent = t.compareCurrency;
       }
 
       function updateCountryEstimateNote() {
@@ -2109,36 +2139,49 @@
       }
 
       // ── Render ────────────────────────────────────────────────────────────────
-      function render(result) {
+      function renderUnavailableCurrency() {
+        currentResult = null;
+        ['hero-gross', 'hero-net', 'hero-total', 'r-gross', 'r-net', 'r-taxable-base', 'r-total-employer', 'employer-extra']
+          .forEach(id => { $(id).textContent = '—'; });
+        COUNTRIES[currentCountry].breakdown.forEach(item => { item.output.textContent = '—'; });
+        ['bar-gross-pct', 'bar-net-pct', 'bar-taxes-pct', 'bar-employer-pct'].forEach(id => { $(id).textContent = '—'; });
+        $('salary-progress').classList.add('is-empty');
+        $('salary-progress').removeAttribute('aria-valuenow');
+        $('salary-progress').setAttribute('aria-valuetext', '—');
+        $('salary-progress').firstElementChild.style.transform = 'translate3d(-100%, 0, 0)';
+        $('employer-segment').style.flex = '0 0 0%';
+      }
+
+      function render(result, displayResult = result) {
         currentResult = result;
-        $('hero-gross').textContent = money(result.gross);
-        $('hero-net').textContent = money(result.net);
-        $('hero-total').textContent = money(result.totalEmployerCost);
-        $('r-gross').textContent = money(result.gross);
-        $('r-net').textContent = money(result.net);
-        $('r-taxable-base').textContent = money(result.taxableBase);
-        $('r-total-employer').textContent = money(result.totalEmployerCost);
+        $('hero-gross').textContent = money(displayResult.gross);
+        $('hero-net').textContent = money(displayResult.net);
+        $('hero-total').textContent = money(displayResult.totalEmployerCost);
+        $('r-gross').textContent = scenarioMoney(result.gross, currentCountry, currentPeriod);
+        $('r-net').textContent = scenarioMoney(result.net, currentCountry, currentPeriod);
+        $('r-taxable-base').textContent = scenarioMoney(result.taxableBase, currentCountry, currentPeriod);
+        $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost, currentCountry, currentPeriod);
 
         COUNTRIES[currentCountry].breakdown.forEach(item => {
-          item.output.textContent = money(result[item.value]);
+          item.output.textContent = scenarioMoney(result[item.value], currentCountry, currentPeriod);
         });
 
         // Tax breakdown percentages
         const gross = result.gross;
         const progress = $('salary-progress');
-        const employerExtra = Math.max(0, result.totalEmployerCost - gross);
-        const employerPercent = gross > 0 ? employerExtra / gross * 100 : 0;
-        const total = gross + employerExtra;
-        progress.style.flexBasis = `${gross > 0 ? gross / total * 100 : 100}%`;
-        $('employer-segment').style.flex = gross > 0 ? `0 0 ${employerExtra / total * 100}%` : '0 0 0%';
+        const employerExtra = Math.max(0, displayResult.totalEmployerCost - displayResult.gross);
+        const employerPercent = displayResult.gross > 0 ? employerExtra / displayResult.gross * 100 : 0;
+        const total = displayResult.gross + employerExtra;
+        progress.style.flexBasis = `${displayResult.gross > 0 ? displayResult.gross / total * 100 : 100}%`;
+        $('employer-segment').style.flex = displayResult.gross > 0 ? `0 0 ${employerExtra / total * 100}%` : '0 0 0%';
         $('employer-extra').textContent = money(employerExtra);
-        $('bar-gross-pct').textContent = gross > 0 ? '100%' : '—';
-        $('bar-employer-pct').textContent = gross > 0
+        $('bar-gross-pct').textContent = displayResult.gross > 0 ? '100%' : '—';
+        $('bar-employer-pct').textContent = displayResult.gross > 0
           ? `+${round2(employerPercent).toLocaleString(currentLang, { maximumFractionDigits: 2 })}%`
           : '—';
         progress.classList.toggle('is-empty', gross <= 0);
-        if (gross > 0) {
-          const netPct = Math.round((result.net / gross) * 100);
+        if (displayResult.gross > 0) {
+          const netPct = Math.round((displayResult.net / displayResult.gross) * 100);
           const taxPct = 100 - netPct;
           $('bar-net-pct').textContent = netPct + '%';
           $('bar-taxes-pct').textContent = taxPct + '%';
@@ -2158,10 +2201,21 @@
       // ── Recalc ────────────────────────────────────────────────────────────────
       function recalc() {
         const inputFactor = periodFactor(inputPeriod);
-        const currentGross = parseAmount(grossInput.value) / inputFactor;
-        const currentNet = parseAmount(netInput.value) / inputFactor;
-        const currentEmployer = parseAmount(employerInput.value) / inputFactor;
+        const localCurrency = COUNTRIES[currentCountry].currency;
+        const fxSnapshotForCalculator = calculatorFxSnapshot || fxSnapshot;
+        const currentGross = convertCurrency(parseAmount(grossInput.value) / inputFactor, calculatorCurrency, localCurrency, fxSnapshotForCalculator);
+        const currentNet = convertCurrency(parseAmount(netInput.value) / inputFactor, calculatorCurrency, localCurrency, fxSnapshotForCalculator);
+        const currentEmployer = convertCurrency(parseAmount(employerInput.value) / inputFactor, calculatorCurrency, localCurrency, fxSnapshotForCalculator);
         const calculator = COUNTRIES[currentCountry].calculator;
+        if ([currentGross, currentNet, currentEmployer].some(value => value === null)) {
+          const t = I18N[currentLang];
+          $('calculator-currency-note').textContent = t.fxRateUnavailable;
+          [grossInput, netInput, employerInput].forEach((input, index) => {
+            if (['gross', 'net', 'employer'][index] !== lastEdited) setInputValue(input, '');
+          });
+          renderUnavailableCurrency();
+          return;
+        }
 
         let grossToCalc;
         if (lastEdited === 'net') {
@@ -2177,20 +2231,26 @@
           result = Object.fromEntries(Object.keys(result).map(key => [key, 0]));
         }
 
+        const displayResult = Object.fromEntries(Object.entries(result).map(([key, value]) =>
+          [key, Number.isFinite(value) ? convertCurrency(value, localCurrency, calculatorCurrency, fxSnapshotForCalculator) : value]));
         isInternalUpdate = true;
+        const displayNet = convertCurrency(result.net, localCurrency, calculatorCurrency, fxSnapshotForCalculator);
+        const displayGross = convertCurrency(result.gross, localCurrency, calculatorCurrency, fxSnapshotForCalculator);
+        const displayEmployer = convertCurrency(result.totalEmployerCost, localCurrency, calculatorCurrency, fxSnapshotForCalculator);
         if (lastEdited === 'gross') {
-          setInputValue(netInput, result.net > 0 ? round2(result.net * inputFactor).toFixed(2) : '');
-          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost * inputFactor).toFixed(2) : '');
+          setInputValue(netInput, displayNet > 0 ? round2(displayNet * inputFactor).toFixed(2) : '');
+          setInputValue(employerInput, displayEmployer > 0 ? round2(displayEmployer * inputFactor).toFixed(2) : '');
         } else if (lastEdited === 'net') {
-          setInputValue(grossInput, result.gross > 0 ? round2(result.gross * inputFactor).toFixed(2) : '');
-          setInputValue(employerInput, result.totalEmployerCost > 0 ? round2(result.totalEmployerCost * inputFactor).toFixed(2) : '');
+          setInputValue(grossInput, displayGross > 0 ? round2(displayGross * inputFactor).toFixed(2) : '');
+          setInputValue(employerInput, displayEmployer > 0 ? round2(displayEmployer * inputFactor).toFixed(2) : '');
         } else if (lastEdited === 'employer') {
-          setInputValue(grossInput, result.gross > 0 ? round2(result.gross * inputFactor).toFixed(2) : '');
-          setInputValue(netInput, result.net > 0 ? round2(result.net * inputFactor).toFixed(2) : '');
+          setInputValue(grossInput, displayGross > 0 ? round2(displayGross * inputFactor).toFixed(2) : '');
+          setInputValue(netInput, displayNet > 0 ? round2(displayNet * inputFactor).toFixed(2) : '');
         }
         isInternalUpdate = false;
 
-        render(result);
+        updateCurrencyNotes();
+        render(result, displayResult);
         updateSectionVisibility();
         updateSalaryPresets();
       }
@@ -2378,6 +2438,87 @@
       let savedScenarioType = 'calculation';
       let storageAvailable = true;
 
+      const FX_STORAGE_KEY = 'salary-calc-fx-reference-v1';
+      const FX_ENDPOINT = 'https://api.frankfurter.dev/v2/rates?base=EUR';
+      function validFxSnapshot(snapshot) {
+        return snapshot && snapshot.base === 'EUR' && typeof snapshot.date === 'string'
+          && snapshot.rates && typeof snapshot.rates === 'object'
+          && Object.entries(snapshot.rates).every(([code, rate]) => /^[A-Z]{3}$/.test(code) && Number.isFinite(rate) && rate > 0)
+          && snapshot.rates.EUR === 1;
+      }
+      function readFxSnapshot() {
+        try {
+          const value = JSON.parse(localStorage.getItem(FX_STORAGE_KEY) || 'null');
+          return validFxSnapshot(value) ? value : null;
+        } catch { return null; }
+      }
+      let fxSnapshot = readFxSnapshot() || { base: 'EUR', date: '', rates: { EUR: 1 }, provider: 'Frankfurter' };
+      let calculatorFxSnapshot = null;
+      function convertCurrency(amount, from, to, snapshot = fxSnapshot) {
+        if (!Number.isFinite(amount) || !from || !to) return null;
+        if (from === to) return amount;
+        if (!validFxSnapshot(snapshot)) return null;
+        const fromRate = snapshot.rates[from], toRate = snapshot.rates[to];
+        return Number.isFinite(fromRate) && fromRate > 0 && Number.isFinite(toRate) && toRate > 0
+          ? amount / fromRate * toRate : null;
+      }
+      function convertResult(result, from, to, snapshot = fxSnapshot) {
+        const converted = {};
+        for (const [key, value] of Object.entries(result)) {
+          if (typeof value !== 'number' || !Number.isFinite(value)) { converted[key] = value; continue; }
+          const amount = convertCurrency(value, from, to, snapshot);
+          if (amount === null) return null;
+          converted[key] = amount;
+        }
+        return converted;
+      }
+      function currencyOptionsMarkup(select, selected) {
+        select.replaceChildren();
+        currencyCodes.forEach(code => {
+          const option = document.createElement('option');
+          option.value = code;
+          option.textContent = `${code} · ${getCurrencySymbol(code)}`;
+          select.appendChild(option);
+        });
+        select.value = currencyCodes.includes(selected) ? selected : 'EUR';
+      }
+      async function refreshFxSnapshot() {
+        try {
+          const response = await fetch(FX_ENDPOINT, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`FX request failed: ${response.status}`);
+          const rows = await response.json();
+          if (!Array.isArray(rows)) throw new Error('Unexpected FX response');
+          const rates = { EUR: 1 };
+          rows.forEach(row => {
+            if (row.base === 'EUR' && /^[A-Z]{3}$/.test(row.quote) && Number.isFinite(row.rate) && row.rate > 0) rates[row.quote] = row.rate;
+          });
+          const date = rows.find(row => row.base === 'EUR')?.date;
+          const next = { base: 'EUR', date, rates, provider: 'Frankfurter' };
+          if (!validFxSnapshot(next)) throw new Error('No valid FX rates received');
+          fxSnapshot = next;
+          try { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(next)); } catch {}
+          if (!calculatorFxSnapshot || !calculatorFxSnapshot.date) recalc();
+          if (comparison && (!comparison.fxSnapshot || !comparison.fxSnapshot.date)) {
+            comparison.fxSnapshot = next;
+            renderScenarioUI();
+          }
+          updateCurrencyNotes();
+        } catch (error) {
+          console.warn('Reference exchange rates unavailable; using cached rates if available.', error);
+          updateCurrencyNotes();
+        }
+      }
+      function updateCurrencyNotes() {
+        const t = I18N[currentLang];
+        const snapshot = calculatorFxSnapshot || fxSnapshot;
+        const date = snapshot?.date || '—';
+        const localCurrency = COUNTRIES[currentCountry].currency;
+        $('calculator-currency-note').textContent = calculatorCurrency === localCurrency
+          ? t.calculatorLocalCurrencyNote.replace('{currency}', localCurrency)
+          : t.calculatorFxNote.replace('{local}', localCurrency).replace('{currency}', calculatorCurrency).replace('{date}', date);
+        if (comparison) $('compare-note').textContent = `${t.compareCurrencyNote} ${t.fxRateDate.replace('{date}', (comparison.fxSnapshot || fxSnapshot)?.date || '—')}`;
+      }
+
       function snapshotSettings(countries) {
         return {
           rates: Object.fromEntries(countries.map(code => [code, JSON.parse(JSON.stringify(COUNTRIES[code].rates))])),
@@ -2438,6 +2579,8 @@
           && typeof item.settings.taxBook === 'boolean' && Number.isInteger(item.settings.dependents)
           && item.settings.dependents >= 0 && item.settings.dependents <= 5
           && validCountryOptions
+          && (item.currency === undefined || currencyCodes.includes(item.currency))
+          && (item.fxSnapshot === undefined || validFxSnapshot(item.fxSnapshot))
           && (item.type !== 'calculation' || (Number.isInteger(item.outputPeriod) && item.outputPeriod >= 0 && item.outputPeriod < 4));
       }
 
@@ -2451,6 +2594,8 @@
                 title: I18N[currentLang].sampleComparisonTitle,
                 amount: 4000,
                 mode: 'gross',
+                currency: calculatorCurrency,
+                fxSnapshot: fxSnapshot,
                 period: 2,
                   taxYear: '2026',
                 countries: compCodes,
@@ -2508,25 +2653,25 @@
       }
 
       function calculatorInputs() {
-        return { amount: parseAmount(getInputByMode(lastEdited).value), mode: lastEdited, period: inputPeriod };
+        return { amount: parseAmount(getInputByMode(lastEdited).value), mode: lastEdited, period: inputPeriod, currency: calculatorCurrency };
       }
 
       function useCalculatorForComparison() {
-        const currency = COUNTRIES[currentCountry].currency;
         const taxYear = currentTaxYear || null;
         const supportsYear = code => !taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, taxYear);
         const countries = comparison
           ? comparison.countries.filter(supportsYear)
           : [currentCountry, ...['lv', 'ee', 'de'].filter(code =>
-            code !== currentCountry && VALID_COUNTRIES.includes(code) && COUNTRIES[code].currency === currency && supportsYear(code)),
+            code !== currentCountry && VALID_COUNTRIES.includes(code) && supportsYear(code)),
           ...VALID_COUNTRIES.filter(code => code !== currentCountry && !['lv', 'ee', 'de'].includes(code)
-            && COUNTRIES[code].currency === currency && supportsYear(code))].slice(0, 3);
+            && supportsYear(code))].slice(0, 3);
         if (!countries.length) countries.push(currentCountry);
         const countryOptions = Object.fromEntries(
           Object.entries(comparison?.countryOptions || {}).filter(([code]) => countries.includes(code)),
         );
         comparison = {
           ...calculatorInputs(), countries, taxYear,
+          fxSnapshot: calculatorFxSnapshot || fxSnapshot,
           countryOptions: { ...defaultCountryOptions(countries), ...countryOptions },
         };
         renderScenarioUI();
@@ -2562,11 +2707,17 @@
           dependentsSelect.value = String(options.dependents);
         }
         try {
-          const amount = comparison.amount / periodFactor(comparison.period);
-          if (!amount) return { gross: 0, net: 0, totalEmployerCost: 0 };
-          const gross = comparison.mode === 'net' ? calculator.grossFromNet(amount)
-            : comparison.mode === 'employer' ? calculator.grossFromEmployerCost(amount) : amount;
-          return calculator.breakdownFromGross(gross);
+          const inputCurrency = comparison.legacyLocalCurrency ? country.currency : (comparison.currency || country.currency);
+          const localAmount = convertCurrency(comparison.amount / periodFactor(comparison.period), inputCurrency, country.currency,
+            comparison.fxSnapshot || fxSnapshot);
+          if (localAmount === null) return { unavailable: true, exchangeUnavailable: true, localResult: null };
+          if (!localAmount) return { gross: 0, net: 0, totalEmployerCost: 0, localResult: { gross: 0, net: 0, totalEmployerCost: 0 } };
+          const gross = comparison.mode === 'net' ? calculator.grossFromNet(localAmount)
+            : comparison.mode === 'employer' ? calculator.grossFromEmployerCost(localAmount) : localAmount;
+          const localResult = calculator.breakdownFromGross(gross);
+          const displayCurrency = comparison.legacyLocalCurrency ? country.currency : (comparison.currency || country.currency);
+          const displayResult = convertResult(localResult, country.currency, displayCurrency, comparison.fxSnapshot || fxSnapshot);
+          return displayResult ? { ...displayResult, localResult } : { unavailable: true, exchangeUnavailable: true, localResult };
         } finally {
           taxBookToggle.checked = previousTaxBook;
           dependentsSelect.value = previousDependents;
@@ -2574,7 +2725,13 @@
       }
 
       function scenarioMoney(value, code, period) {
-        return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${COUNTRIES[code].currency}`;
+        return currencyMoney(value, COUNTRIES[code].currency, period);
+      }
+      function currencyMoney(value, currency, period) {
+        return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+      }
+      function comparisonCurrencyFor(code) {
+        return comparison?.legacyLocalCurrency ? COUNTRIES[code].currency : (comparison?.currency || COUNTRIES[code].currency);
       }
 
       function breakdownCompactMoney(value, code, period) {
@@ -2816,11 +2973,16 @@
       }
 
       function savedResultForCalculation(item) {
-        const calculator = COUNTRIES[item.country].calculator;
-        const input = item.amount / periodFactor(item.period);
+        const country = COUNTRIES[item.country];
+        const calculator = country.calculator;
+        const snapshot = item.fxSnapshot || fxSnapshot;
+        const input = convertCurrency(item.amount / periodFactor(item.period), item.currency || country.currency, country.currency, snapshot);
+        if (input === null) return { unavailable: true, exchangeUnavailable: true };
         const gross = item.mode === 'net' ? calculator.grossFromNet(input)
           : item.mode === 'employer' ? calculator.grossFromEmployerCost(input) : input;
-        return calculator.breakdownFromGross(gross);
+        const localResult = calculator.breakdownFromGross(gross);
+        const displayResult = convertResult(localResult, country.currency, item.currency || country.currency, snapshot);
+        return displayResult ? { ...displayResult, localResult } : { unavailable: true, exchangeUnavailable: true };
       }
 
       function netRetention(result) {
@@ -2832,12 +2994,15 @@
           const previous = comparison;
           comparison = {
             amount: item.amount, mode: item.mode, period: item.period, countries: [...item.countries],
+            currency: item.currency, legacyLocalCurrency: item.currency === undefined,
+            fxSnapshot: item.fxSnapshot || fxSnapshot,
             taxYear: item.taxYear || null,
             countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
           };
           try {
             return item.countries.map(code => ({ code, ...calculateComparison(code) }))
-              .sort((a, b) => netRetention(b) - netRetention(a))[0];
+              .filter(result => !result.unavailable)
+              .sort((a, b) => netRetention(b) - netRetention(a))[0] || null;
           } finally {
             comparison = previous;
           }
@@ -2860,29 +3025,32 @@
         const periodLabel = t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]];
         const lines = [
           item.title,
-          `${item.amount.toLocaleString(currentLang)} ${COUNTRIES[item.type === 'calculation' ? item.country : item.countries[0]].currency} · ${getModeLabel(item.mode)} · ${periodLabel}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}`,
+          `${item.amount.toLocaleString(currentLang)} ${item.currency || COUNTRIES[item.type === 'calculation' ? item.country : item.countries[0]].currency} · ${getModeLabel(item.mode)} · ${periodLabel}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}`,
         ];
         return withSavedSettings(item, () => {
           if (item.type === 'calculation') {
             const result = savedResultForCalculation(item);
             const period = item.outputPeriod ?? item.period;
-            lines.push(`${getCountryFlag(item.country)} ${getCountryLabel(item.country)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`,
-              `${t.summaryGross}: ${scenarioMoney(result.gross, item.country, period)}`,
-              `${t.netLabel}: ${scenarioMoney(result.net, item.country, period)}`,
-              `${t.totalEmployer}: ${scenarioMoney(result.totalEmployerCost, item.country, period)}`);
+            lines.push(`${getCountryFlag(item.country)} ${getCountryLabel(item.country)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`);
+            if (result.unavailable) lines.push(t.fxRateUnavailable);
+            else lines.push(`${t.summaryGross}: ${currencyMoney(result.gross, item.currency || COUNTRIES[item.country].currency, period)}`,
+              `${t.netLabel}: ${currencyMoney(result.net, item.currency || COUNTRIES[item.country].currency, period)}`,
+              `${t.totalEmployer}: ${currencyMoney(result.totalEmployerCost, item.currency || COUNTRIES[item.country].currency, period)}`);
           } else {
             const previous = comparison;
             try {
               comparison = {
                 amount: item.amount, mode: item.mode, period: item.period, countries: item.countries,
+                currency: item.currency, legacyLocalCurrency: item.currency === undefined,
+                fxSnapshot: item.fxSnapshot || fxSnapshot,
                 taxYear: item.taxYear || null,
                 countryOptions: item.countryOptions ? JSON.parse(JSON.stringify(item.countryOptions)) : undefined,
               };
               item.countries.map(code => ({ code, result: calculateComparison(code) }))
                 .sort((a, b) => netRetention(b.result) - netRetention(a.result))
-                .forEach(({ code, result }) => lines.push(
-                  `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t.netLabel}: ${scenarioMoney(result.net, code, item.period)}`,
-                ));
+                .forEach(({ code, result }) => lines.push(result.unavailable
+                  ? `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t.fxRateUnavailable}`
+                  : `${getCountryFlag(code)} ${getCountryLabel(code)} · ${t.netLabel}: ${currencyMoney(result.net, comparisonCurrencyFor(code), item.period)}`));
             } finally {
               comparison = previous;
             }
@@ -2914,10 +3082,12 @@
         $('compare-picker-done').textContent = t.done;
         $('compare-base-title').textContent = t.baseAmount;
         $('compare-base-done').textContent = t.done;
-        $('compare-base-amount-label').textContent = `${t.amount} (${t.localCurrency || 'each country’s local currency'})`;
+        $('compare-base-amount-label').textContent = t.amount;
+        $('calculator-currency-label').textContent = t.referenceCurrency;
+        $('compare-currency-label').textContent = t.compareCurrency;
         $('compare-base-mode-label').textContent = t.inputModeSection;
         $('compare-base-period-label').textContent = t.inputPeriod;
-        $('compare-note').textContent = t.compareNote;
+        $('compare-note').textContent = `${t.compareCurrencyNote} ${t.fxRateDate.replace('{date}', (comparison?.fxSnapshot || fxSnapshot)?.date || '—')}`;
         $('save-calculation').setAttribute('aria-label', t.saveCalculation);
         $('save-calculation').title = t.saveCalculation;
         $('save-comparison').setAttribute('aria-label', t.saveComparison);
@@ -2933,7 +3103,10 @@
         renderSavedScenarios();
         if (!comparison) return;
 
-        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${t.localCurrency || 'in each country’s currency'} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        const currencyText = comparison.legacyLocalCurrency
+          ? (t.legacyComparisonCurrency || 'each country’s local currency')
+          : (comparison.currency || COUNTRIES[comparison.countries[0]].currency);
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${currencyText} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
         if (comparison.taxYear) $('compare-base-text').textContent += ` · ${t.taxYear} ${comparison.taxYear}`;
         renderComparePicker();
         renderCompareBaseSheet();
@@ -2953,7 +3126,8 @@
             card.setAttribute('role', 'group');
             card.setAttribute('aria-label', getCountryLabel(code));
             const openBreakdown = () => {
-              prepareBreakdownSheet(code, result, comparison.period, comparison.taxYear);
+              if (result.unavailable || !result.localResult) return;
+              prepareBreakdownSheet(code, result.localResult, comparison.period, comparison.taxYear);
               app.sheet.open('.breakdown-sheet');
             };
             const menu = scenarioElement('button', undefined, 'compare-card-menu');
@@ -2963,6 +3137,14 @@
             menu.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>';
             menu.addEventListener('click', () => openCountryAdjustmentSheet(code));
             const content = scenarioElement('div', undefined, 'card-content card-content-padding compare-card-body');
+            if (result.unavailable) {
+              const message = scenarioElement('p', t.fxRateUnavailable, 'compare-fx-unavailable');
+              const content = scenarioElement('div', undefined, 'card-content card-content-padding compare-card-body');
+              content.append(scenarioElement('div', `${getCountryFlag(code)} ${getCountryLabel(code)}`, 'compare-country-name'), message);
+              card.appendChild(content);
+              results.appendChild(card);
+              return;
+            }
             const details = scenarioElement('div', undefined, 'compare-card-details');
             details.setAttribute('role', 'button');
             details.setAttribute('tabindex', '0');
@@ -2993,7 +3175,7 @@
                 isLeader ? 'badge color-green compare-rank' : 'badge color-red compare-rank'));
             }
             const net = scenarioElement('div', undefined, 'compare-net');
-            net.append(scenarioElement('strong', scenarioMoney(result.net, code, comparison.period)), scenarioElement('span', t.netLabel));
+            net.append(scenarioElement('strong', currencyMoney(result.net, comparisonCurrencyFor(code), comparison.period)), scenarioElement('span', t.netLabel));
             head.append(name, net);
             const track = scenarioElement('div', undefined, 'ratio-track');
             track.setAttribute('role', 'progressbar');
@@ -3016,16 +3198,16 @@
             const employerStat = scenarioElement('span', undefined, 'compare-card-stat');
             employerStat.className = 'compare-card-stat employer';
             employerStat.append(scenarioElement('span',
-              `+${scenarioMoney(employerExtra, code, comparison.period)} (+${round2(employerPct).toLocaleString(currentLang, { maximumFractionDigits: 1 })}%)`));
+              `+${currencyMoney(employerExtra, comparisonCurrencyFor(code), comparison.period)} (+${round2(employerPct).toLocaleString(currentLang, { maximumFractionDigits: 1 })}%)`));
             firstRow.append(taxStat, employerStat);
 
             const secondRow = scenarioElement('div', undefined, 'compare-card-foot-row');
             const grossStat = scenarioElement('span', undefined, 'compare-card-stat');
             grossStat.append(scenarioElement('span', `${t.grossLabel}: `));
-            grossStat.append(scenarioElement('strong', scenarioMoney(result.gross, code, comparison.period)));
+            grossStat.append(scenarioElement('strong', currencyMoney(result.gross, comparisonCurrencyFor(code), comparison.period)));
             const employerCostStat = scenarioElement('span', undefined, 'compare-card-stat');
             employerCostStat.append(scenarioElement('span', `${t.employerTab}: `));
-            employerCostStat.append(scenarioElement('strong', scenarioMoney(result.totalEmployerCost, code, comparison.period)));
+            employerCostStat.append(scenarioElement('strong', currencyMoney(result.totalEmployerCost, comparisonCurrencyFor(code), comparison.period)));
             secondRow.append(grossStat, employerCostStat);
             foot.append(firstRow, secondRow);
             details.append(head, track, foot);
@@ -3177,6 +3359,8 @@
         });
         const periodContainer = $('compare-base-period');
         periodContainer.replaceChildren();
+        currencyOptionsMarkup(comparisonCurrencySelect, comparison.currency || COUNTRIES[comparison.countries[0]].currency);
+        comparisonCurrencySelect.disabled = false;
         periods.forEach((period, index) => {
           const button = scenarioElement('button', t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][index]], 'button');
           button.type = 'button';
@@ -3196,6 +3380,9 @@
         if (item.type === 'calculation') {
           inputPeriod = item.period;
           inputPeriodSelect.value = periods[inputPeriod];
+          calculatorCurrency = item.currency || COUNTRIES[item.country].currency;
+          calculatorFxSnapshot = item.fxSnapshot || null;
+          currencyOptionsMarkup(calculatorCurrencySelect, calculatorCurrency);
           activateSalaryInput(item.mode);
           setInputValue(getInputByMode(item.mode), String(item.amount));
           applyCountry(item.country, item.taxYear || '2026');
@@ -3206,6 +3393,9 @@
           restoreSettings(item.settings);
           comparison = {
             amount: item.amount, mode: item.mode, period: item.period,
+            currency: item.currency,
+            legacyLocalCurrency: item.currency === undefined,
+            fxSnapshot: item.fxSnapshot || null,
             countries: [...item.countries],
             taxYear: item.taxYear || null,
             countryOptions: item.countryOptions
@@ -3273,10 +3463,10 @@
             const grossForCard = item.savedGross ?? result.gross;
             const netForCard = item.savedNet ?? result.net;
             const rate = grossForCard > 0 ? 100 - Math.round(netForCard / grossForCard * 100) : 0;
-            metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${currency} ${getModeLabel(item.mode)} · ${rate}%`;
+            metadata.textContent = `${getCountryFlag(codes[0])} ${getCountryLabel(codes[0])}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''} · ${item.amount.toLocaleString(currentLang)} ${item.currency || currency} ${getModeLabel(item.mode)} · ${rate}%`;
           } else {
             leaderCode ||= savedNetForComparison({ ...item, countries: [...item.countries] })?.code;
-            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${t.localCurrency || 'in each country’s currency'} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''}${leaderCode ? ` · ${getCountryFlag(leaderCode)} ${t.leader}` : ''}`;
+            metadata.textContent = `${item.amount.toLocaleString(currentLang)} ${item.currency || (t.legacyComparisonCurrency || 'local currency in each country')} ${getModeLabel(item.mode)} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][item.period]]}${item.taxYear ? ` · ${t.taxYear} ${item.taxYear}` : ''}${item.date ? ` · ${item.date}` : ''}${leaderCode ? ` · ${getCountryFlag(leaderCode)} ${t.leader}` : ''}`;
           }
           open.append(metadata);
           const badges = scenarioElement('div', undefined, 'saved-card-countries');
@@ -3301,6 +3491,8 @@
         const item = {
           type, title: `${I18N[currentLang][type]} · ${codes.map(getCountryLabel).join(' / ')}`,
           amount: inputs.amount, mode: inputs.mode, period: inputs.period,
+          currency: type === 'calculation' ? calculatorCurrency : comparison.currency,
+          fxSnapshot: type === 'calculation' ? (calculatorFxSnapshot || fxSnapshot) : (comparison.fxSnapshot || fxSnapshot),
           taxYear: type === 'calculation' ? (currentTaxYear || null) : (comparison.taxYear || null),
           date: saveDate(),
           settings: snapshotSettings(codes),
@@ -3440,10 +3632,26 @@
         }
       });
       $('calculator-adjustments').addEventListener('click', () => openCountryAdjustmentSheet(currentCountry, true));
+      calculatorCurrencySelect.addEventListener('change', () => {
+        if (!currencyCodes.includes(calculatorCurrencySelect.value)) return;
+        calculatorCurrency = calculatorCurrencySelect.value;
+        calculatorFxSnapshot = null;
+        localStorage.setItem('salary-calc-currency', calculatorCurrency);
+        updateCurrencyDependentLabels();
+        syncSelectionLabels();
+        recalc();
+      });
+      comparisonCurrencySelect.addEventListener('change', () => {
+        if (!comparison || !currencyCodes.includes(comparisonCurrencySelect.value)) return;
+        comparison.currency = comparisonCurrencySelect.value;
+        comparison.legacyLocalCurrency = false;
+        comparison.fxSnapshot ||= fxSnapshot;
+        renderScenarioUI();
+      });
       $('compare-base-amount').addEventListener('input', event => {
         const amount = Number(event.target.value);
         comparison.amount = Number.isFinite(amount) && amount > 0 ? amount : 0;
-        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${I18N[currentLang].localCurrency || 'in each country’s currency'} · ${I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
+        $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${comparison.currency || 'local currency'} · ${I18N[currentLang][['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
         renderComparisonResults();
       });
       $('save-calculation').addEventListener('click', () => saveScenario('calculation'));
@@ -3476,6 +3684,9 @@
         // Legacy Safari fallback for MediaQueryList change events.
         colorSchemeMedia.addListener(applySystemTheme);
       }
+      currencyOptionsMarkup(calculatorCurrencySelect, calculatorCurrency);
+      currencyOptionsMarkup(comparisonCurrencySelect, calculatorCurrency);
+      refreshFxSnapshot();
       applyCountry(currentCountry);
       loadScenarios();
       applyLanguage(currentLang);
