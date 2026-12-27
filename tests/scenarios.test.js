@@ -23,7 +23,7 @@ function createContext() {
       getItem: key => storage.get(key) || null,
       setItem: (key, value) => storage.set(key, value),
     },
-    console, alert: () => {},
+    console, alert: () => {}, app: { dialog: { alert: () => {} } },
     I18N: { en: { storageError: 'Storage error' } }, currentLang: 'en',
   });
   vm.runInContext(fs.readFileSync(path.join(root, 'countries.generated.js'), 'utf8'), context);
@@ -48,6 +48,43 @@ test('comparison uses country calculators, periods, and source modes', () => {
   assert.ok(Math.abs(vm.runInContext("calculateComparison('de').net", context) - 3000) < 0.0001);
   vm.runInContext("comparison = { amount: 0, mode: 'employer', period: 2 }", context);
   assert.equal(vm.runInContext("calculateComparison('lv').totalEmployerCost", context), 0);
+});
+
+test('fresh saved scenarios stay empty and previously seeded samples are removed', () => {
+  const context = createContext();
+  vm.runInContext(`
+    I18N.en.sampleComparisonTitle = 'Seeded comparison';
+    I18N.en.sampleCalculationTitle = 'Seeded calculation';
+    loadScenarios();
+    const codes = ['lv', 'ee', 'de'];
+    const comparisonSample = {
+      type: 'comparison', title: I18N.en.sampleComparisonTitle, amount: 4000, mode: 'gross', period: 2,
+      currency: 'EUR', countries: codes, countryOptions: defaultCountryOptions(codes),
+      settings: snapshotSettings(codes),
+    };
+    const calculationSample = {
+      type: 'calculation', title: I18N.en.sampleCalculationTitle, amount: 4000, mode: 'gross', period: 2,
+      country: 'de', outputPeriod: 2, settings: snapshotSettings(['de']),
+    };
+    const personalCalculation = { ...calculationSample, title: 'My saved calculation' };
+    localStorage.setItem(scenarioStorageKey, JSON.stringify([comparisonSample, calculationSample, personalCalculation]));
+    loadScenarios();
+  `, context);
+
+  assert.equal(vm.runInContext('savedScenarios.length', context), 1);
+  assert.equal(vm.runInContext('savedScenarios[0].title', context), 'My saved calculation');
+  assert.equal(vm.runInContext('localStorage.getItem(scenarioStorageKey)', context),
+    vm.runInContext('JSON.stringify(savedScenarios)', context));
+});
+
+test('comparison allows removing every selected country', () => {
+  const context = createContext();
+  vm.runInContext(`
+    comparison = { countries: ['lv', 'ee'], countryOptions: { lv: {}, ee: {} } };
+    removeComparisonCountry('lv');
+    removeComparisonCountry('ee');
+  `, context);
+  assert.deepEqual(Array.from(vm.runInContext('comparison.countries', context)), []);
 });
 
 test('breakdown shows gross-based shares without presenting fixed rates as results', () => {
@@ -245,7 +282,7 @@ test('comparison applies saved country options independently and restores global
   assert.equal(vm.runInContext('dependentsSelect.value', context), '2');
 });
 
-test('removing a comparison country clears its options and preserves the final country', () => {
+test('removing comparison countries clears their options and allows an empty list', () => {
   const context = createContext();
   vm.runInContext(`
     comparison = {
@@ -256,9 +293,9 @@ test('removing a comparison country clears its options and preserves the final c
   assert.equal(vm.runInContext("removeComparisonCountry('de')", context), true);
   assert.equal(vm.runInContext("comparison.countries.join(',')", context), 'lv');
   assert.equal(vm.runInContext("'de' in comparison.countryOptions", context), false);
-  assert.equal(vm.runInContext("removeComparisonCountry('lv')", context), false);
-  assert.equal(vm.runInContext("comparison.countries.join(',')", context), 'lv');
-  assert.equal(vm.runInContext("'lv' in comparison.countryOptions", context), true);
+  assert.equal(vm.runInContext("removeComparisonCountry('lv')", context), true);
+  assert.equal(vm.runInContext('comparison.countries.length', context), 0);
+  assert.equal(vm.runInContext("'lv' in comparison.countryOptions", context), false);
 });
 
 test('empty comparison does not show a leader or a 100% tax rate', () => {
@@ -292,6 +329,34 @@ test('empty comparison does not show a leader or a 100% tax rate', () => {
   assert.equal(vm.runInContext("rendered.some(node => node.className.includes('compare-rank'))", context), false);
   assert.equal(vm.runInContext("rendered.find(node => node.className === 'ratio-tax').style.width", context), '0%');
   assert.equal(vm.runInContext("rendered.some(node => node.textContent === 'Taxes: —')", context), true);
+});
+
+test('comparison with no countries renders a localized selection prompt and no cards', () => {
+  const context = createContext();
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function renderComparisonResults() {');
+  const end = html.indexOf('      function renderComparePicker()', start);
+  assert.ok(start !== -1 && end !== -1);
+  vm.runInContext(`
+    const makeElement = tag => ({
+      tag, children: [], style: {}, attrs: {}, textContent: '', className: '',
+      append(...nodes) { this.children.push(...nodes); },
+      appendChild(node) { this.children.push(node); },
+      replaceChildren() { this.children = []; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+      addEventListener() {},
+    });
+    const results = makeElement('div');
+    const document = { createElement: makeElement };
+    const $ = () => results;
+    I18N.en = { chooseCountries: 'Select at least one country' };
+    comparison = { amount: 4000, mode: 'gross', period: 2, countries: [] };
+  ` + html.slice(start, end) + `
+    renderComparisonResults();
+  `, context);
+  assert.equal(vm.runInContext('results.children.length', context), 1);
+  assert.equal(vm.runInContext('results.children[0].textContent', context), 'Select at least one country');
+  assert.equal(vm.runInContext('results.children[0].className', context), 'scenario-message');
 });
 
 test('saved settings restore independent rate snapshots and adjustments', () => {

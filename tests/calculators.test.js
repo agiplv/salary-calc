@@ -116,6 +116,17 @@ test('static application assets use cache-busting versions', () => {
   assert.match(html, /id="tax-source-list"/);
 });
 
+test('saved-item feedback uses Framework7 components instead of native alerts', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /app\.toast\.create\(\{\s*text:\s*I18N\[currentLang\]\.scenarioSaved/);
+  assert.match(html, /app\.toast\.create\(\{\s*text:\s*t\.copied/);
+  assert.match(html, /app\.dialog\.alert\(I18N\[currentLang\]\.storageError\)/);
+  assert.match(html, /app\.dialog\.alert\(I18N\[currentLang\]\.chooseCountries\)/);
+  assert.match(html, /app\.dialog\.confirm\(t\.deleteConfirmation/);
+  assert.doesNotMatch(html.replaceAll('app.dialog.alert', ''), /\balert\s*\(/);
+  assert.match(html, /if \(!comparison\.countries\.length\)\s*\{\s*results\.appendChild\(scenarioElement\('p', t\.chooseCountries/);
+});
+
 test('tax year selector is located in the calculator context sheet', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const contextSheet = html.indexOf('<div class="sheet-modal salary-sheet context-sheet"');
