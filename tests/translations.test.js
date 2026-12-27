@@ -28,17 +28,35 @@ test('every language provides all translation keys', () => {
   }
 });
 
-test('locale files inherit the full English key registry', () => {
+test('every locale explicitly defines the full key registry without English fallback', () => {
+  const englishKeys = Object.keys(translations.en).sort();
   for (const language of languages) {
     const localeContext = vm.createContext({});
     vm.runInContext(fs.readFileSync(path.join(root, 'translations', 'en.js'), 'utf8'), localeContext);
+    const localeSource = fs.readFileSync(path.join(root, 'translations', `${language}.js`), 'utf8');
+    assert.doesNotMatch(localeSource, /\.\.\.I18N\.en\b/, `${language} must not inherit English`);
     if (language !== 'en') {
-      vm.runInContext(fs.readFileSync(path.join(root, 'translations', `${language}.js`), 'utf8'), localeContext);
+      vm.runInContext(localeSource, localeContext);
     }
     const locale = vm.runInContext(`I18N.${language}`, localeContext);
-    for (const key of Object.keys(translations.en)) {
+    assert.deepEqual(Object.keys(locale).sort(), englishKeys, `${language} must define exactly the canonical keys`);
+    for (const key of englishKeys) {
       assert.equal(typeof locale[key], 'string', `${language}.${key}`);
       assert.notEqual(locale[key].trim(), '', `${language}.${key}`);
+      const placeholders = value => (value.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) || []).sort();
+      assert.deepEqual(placeholders(locale[key]), placeholders(translations.en[key]),
+        `${language}.${key} must preserve interpolation placeholders`);
+    }
+  }
+});
+
+test('core interface labels are not silently left in English', () => {
+  const keys = ['title', 'done', 'selectCountries', 'compare', 'amount', 'currency', 'periodMonthly',
+    'taxSettings', 'lang', 'country', 'selectLanguage', 'referenceCurrency', 'compareCurrency',
+    'fxRateUnavailable', 'saveCalculation', 'tabSettings'];
+  for (const language of languages.filter(code => code !== 'en')) {
+    for (const key of keys) {
+      assert.notEqual(translations[language][key], translations.en[key], `${language}.${key} needs localization`);
     }
   }
 });
