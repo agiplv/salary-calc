@@ -125,6 +125,19 @@ test('tax year selector is located in the calculator context sheet', () => {
   assert.equal(html.indexOf('id="tax-year-select"', selector + 1), -1);
 });
 
+test('calculator currency selector is located in the context sheet like comparison currency', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const contextSheet = html.indexOf('<div class="sheet-modal salary-sheet context-sheet"');
+  const nextSheet = html.indexOf('<div class="sheet-modal salary-sheet breakdown-sheet"', contextSheet);
+  const selector = html.indexOf('id="calculator-currency"');
+  const sheetMarkup = html.slice(contextSheet, nextSheet);
+  assert.ok(contextSheet !== -1 && selector > contextSheet && selector < nextSheet);
+  assert.match(sheetMarkup, /class="tax-year-control">\s*<select id="calculator-currency" aria-labelledby="calculator-currency-label"><\/select>\s*<svg/s);
+  assert.match(sheetMarkup, /id="calculator-currency-note"/);
+  assert.equal(html.indexOf('id="calculator-currency"', selector + 1), -1);
+  assert.doesNotMatch(html.slice(html.indexOf('id="tab-calculator"'), contextSheet), /id="calculator-currency"/);
+});
+
 test('tax-book control is enabled only for calculators that use it', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="tax-book-row"/);
