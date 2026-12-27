@@ -153,7 +153,7 @@ test('salary presets follow the input period, currency, and active input', () =>
       return Number.isFinite(fromRate) && Number.isFinite(toRate)
         ? Math.round(amount / fromRate * toRate * 100) / 100 : null;
     },
-    fxSnapshot: { rates: { EUR: 1, SEK: 10, USD: 1.2 } }, calculatorFxSnapshot: null,
+    fxSnapshot: { rates: { EUR: 1, SEK: 10, USD: 1.12 } }, calculatorFxSnapshot: null,
     inputPeriod: 2, lastEdited: 'gross', currentLang: 'en', calculatorCurrency: 'EUR', getCurrencySymbol: () => '€',
   };
   vm.runInNewContext(html.slice(start, end), context);
@@ -166,11 +166,16 @@ test('salary presets follow the input period, currency, and active input', () =>
   assert.equal(buttons[2].value, 40000);
   assert.equal(buttons[2].textContent, '40,000 SEK');
   assert.equal(buttons[2]['aria-pressed'], 'true');
-  context.calculatorCurrency = 'USD';
-  input.value = '4800';
+  context.fxSnapshot.rates.SEK = 11.2;
+  input.value = '45000';
   context.updateSalaryPresets();
-  assert.equal(buttons[2].value, 4800);
-  assert.equal(buttons[2].textContent, '4,800 USD');
+  assert.equal(buttons[2].value, 45000);
+  assert.equal(buttons[2].textContent, '45,000 SEK');
+  context.calculatorCurrency = 'USD';
+  input.value = '4500';
+  context.updateSalaryPresets();
+  assert.equal(buttons[2].value, 4500);
+  assert.equal(buttons[2].textContent, '4,500 USD');
   context.calculatorCurrency = 'EUR';
   context.inputPeriod = 0;
   context.currentLang = 'de';
