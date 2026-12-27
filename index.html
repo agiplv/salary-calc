@@ -2643,13 +2643,13 @@
         } catch (error) {
           storageAvailable = false;
           console.error('Unable to read saved scenarios:', error);
-          app.dialog.alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError, I18N[currentLang].title);
         }
       }
 
       function persistScenarios(next) {
         if (!storageAvailable) {
-          app.dialog.alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError, I18N[currentLang].title);
           return false;
         }
         try {
@@ -2658,7 +2658,7 @@
           return true;
         } catch (error) {
           console.error('Unable to save scenarios:', error);
-          app.dialog.alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError, I18N[currentLang].title);
           return false;
         }
       }
@@ -3500,12 +3500,12 @@
 
       function saveScenario(type) {
         if (type === 'comparison' && (!comparison || !comparison.countries.length)) {
-          app.dialog.alert(I18N[currentLang].chooseCountries);
+          app.dialog.alert(I18N[currentLang].chooseCountries, I18N[currentLang].title);
           return;
         }
         const inputs = type === 'calculation' ? calculatorInputs() : comparison;
         if (!inputs.amount) {
-          app.dialog.alert(I18N[currentLang].enterAmount);
+          app.dialog.alert(I18N[currentLang].enterAmount, I18N[currentLang].title);
           return;
         }
         const codes = type === 'calculation' ? [currentCountry] : [...comparison.countries];
@@ -3593,7 +3593,7 @@
           app.toast.create({ text: t.copied, closeTimeout: 1800 }).open();
         } catch (error) {
           console.error('Unable to copy saved summary:', error);
-          app.dialog.alert(t.copyError);
+          app.dialog.alert(t.copyError, I18N[currentLang].title);
         }
       });
       $('saved-action-delete').addEventListener('click', () => {
