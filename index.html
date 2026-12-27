@@ -242,9 +242,6 @@
       .calculator-header .context-button { flex: 1; justify-content: space-between; padding: 0 14px; }
       .context-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .calculator-header .info-button { width: 40px; flex-shrink: 0; font-size: 19px; }
-      .currency-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--salary-card-border); border-radius: 18px; background: var(--salary-surface); }
-      .currency-control label { color: var(--salary-muted); font-size: 13px; }
-      .currency-control select { min-width: 92px; max-width: 45vw; padding: 8px 28px 8px 10px; border: 1px solid var(--salary-card-border); border-radius: 10px; background: var(--salary-background); color: var(--f7-text-color); font: inherit; font-weight: 650; }
       .currency-note { margin: 5px 4px 8px; color: var(--salary-muted); font-size: 12px; line-height: 1.4; }
       .salary-inputs-list { margin-top: 12px; }
       .salary-inputs-list > ul { background: transparent; border: 0; }
@@ -499,6 +496,8 @@
       .tax-year-control select:disabled { opacity: 1; }
       .tax-year-control select:disabled + svg { display: none; }
       .tax-year-control:focus-within { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
+      .context-currency-select { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: transparent; color: var(--f7-text-color); font: inherit; font-weight: 600; }
+      .context-currency-select:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .context-country-list { border: 1px solid var(--salary-card-border); border-radius: 20px; overflow: hidden; background: var(--salary-surface); }
       .context-country-list .context-country-button {
         display: flex; width: 100%; min-height: 56px; align-items: center; gap: 12px;
@@ -829,10 +828,6 @@
                   </a>
                   <button type="button" class="button save-button" id="save-calculation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>
                   <a href="#" class="button sheet-open info-button" data-sheet=".info-sheet" id="info-button">ⓘ</a>
-                </div>
-                <div class="currency-control">
-                  <label for="calculator-currency" id="calculator-currency-label"></label>
-                  <select id="calculator-currency" aria-labelledby="calculator-currency-label"></select>
                 </div>
                 <p class="currency-note" id="calculator-currency-note" role="status" aria-live="polite"></p>
                 <div class="list list-strong list-dividers inset salary-inputs-list">
@@ -1283,6 +1278,13 @@
                       <button type="button" class="button" data-period="1" role="radio"></button>
                       <button type="button" class="button" data-period="2" role="radio"></button>
                       <button type="button" class="button" data-period="3" role="radio"></button>
+                    </div>
+                  </div>
+                  <div class="context-block">
+                    <div class="context-block-title" id="calculator-currency-label"></div>
+                    <div class="tax-year-control">
+                      <select id="calculator-currency" class="context-currency-select" aria-labelledby="calculator-currency-label"></select>
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
                     </div>
                   </div>
                   <div class="context-block">
@@ -1793,7 +1795,7 @@
         });
         langCurrent.textContent = getLanguageLabel(currentLang);
         const taxYear = currentTaxYear || I18N[currentLang].taxYearUnavailable;
-        $('context-summary').textContent = `${countryCurrent.textContent} · ${taxYear} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
+        $('context-summary').textContent = `${countryCurrent.textContent} · ${calculatorCurrency} · ${taxYear} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
         syncContextOptions();
       }
 
@@ -2024,6 +2026,7 @@
         document.querySelectorAll('[data-translation]').forEach(el => {
           el.textContent = t[el.dataset.translation];
         });
+        $('calculator-currency-label').textContent = t.referenceCurrency;
         document.querySelectorAll('select [data-translation]').forEach(el => {
           el.textContent = t[el.dataset.translation] || I18N.en[el.dataset.translation] || el.dataset.translation;
         });
@@ -2461,6 +2464,10 @@
         const fromRate = snapshot.rates[from], toRate = snapshot.rates[to];
         return Number.isFinite(fromRate) && fromRate > 0 && Number.isFinite(toRate) && toRate > 0
           ? amount / fromRate * toRate : null;
+      }
+      function convertEnteredAmount(amount, from, to, snapshot = fxSnapshot) {
+        const converted = convertCurrency(amount, from, to, snapshot);
+        return converted === null || !Number.isFinite(converted) ? null : Math.round(converted * 100) / 100;
       }
       function convertResult(result, from, to, snapshot = fxSnapshot) {
         const converted = {};
@@ -3634,8 +3641,21 @@
       $('calculator-adjustments').addEventListener('click', () => openCountryAdjustmentSheet(currentCountry, true));
       calculatorCurrencySelect.addEventListener('change', () => {
         if (!currencyCodes.includes(calculatorCurrencySelect.value)) return;
-        calculatorCurrency = calculatorCurrencySelect.value;
-        calculatorFxSnapshot = null;
+        const nextCurrency = calculatorCurrencySelect.value;
+        const snapshot = calculatorFxSnapshot || fxSnapshot;
+        const inputs = [grossInput, netInput, employerInput];
+        const convertedValues = inputs.map(input => {
+          if (input.value.trim() === '') return '';
+          const converted = convertEnteredAmount(parseAmount(input.value), calculatorCurrency, nextCurrency, snapshot);
+          return converted === null ? null : converted.toFixed(2);
+        });
+        if (convertedValues.some(value => value === null)) {
+          calculatorCurrencySelect.value = calculatorCurrency;
+          $('calculator-currency-note').textContent = I18N[currentLang].fxRateUnavailable;
+          return;
+        }
+        calculatorCurrency = nextCurrency;
+        inputs.forEach((input, index) => setInputValue(input, convertedValues[index]));
         localStorage.setItem('salary-calc-currency', calculatorCurrency);
         updateCurrencyDependentLabels();
         syncSelectionLabels();
@@ -3643,9 +3663,20 @@
       });
       comparisonCurrencySelect.addEventListener('change', () => {
         if (!comparison || !currencyCodes.includes(comparisonCurrencySelect.value)) return;
-        comparison.currency = comparisonCurrencySelect.value;
+        const nextCurrency = comparisonCurrencySelect.value;
+        const previousCurrency = comparison.currency || COUNTRIES[comparison.countries[0]].currency;
+        const convertedAmount = convertEnteredAmount(comparison.amount, previousCurrency, nextCurrency,
+          comparison.fxSnapshot || fxSnapshot);
+        if (convertedAmount === null) {
+          comparisonCurrencySelect.value = previousCurrency;
+          app.toast.create({ text: I18N[currentLang].fxRateUnavailable, closeTimeout: 3000 }).open();
+          return;
+        }
+        comparison.amount = convertedAmount;
+        comparison.currency = nextCurrency;
         comparison.legacyLocalCurrency = false;
         comparison.fxSnapshot ||= fxSnapshot;
+        $('compare-base-amount').value = convertedAmount.toFixed(2);
         renderScenarioUI();
       });
       $('compare-base-amount').addEventListener('input', event => {

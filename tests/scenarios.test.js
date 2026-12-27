@@ -50,6 +50,19 @@ test('comparison uses country calculators, periods, and source modes', () => {
   assert.equal(vm.runInContext("calculateComparison('lv').totalEmployerCost", context), 0);
 });
 
+test('currency changes convert entered amounts and reject currencies missing from the active FX snapshot', () => {
+  const context = createContext();
+  vm.runInContext(`fxSnapshot = {
+    base: 'EUR', date: '2026-12-25', provider: 'Frankfurter',
+    rates: { EUR: 1, CHF: 0.95, SEK: 11.2 },
+  }`, context);
+  assert.equal(vm.runInContext("convertEnteredAmount(1000, 'EUR', 'CHF', fxSnapshot)", context), 950);
+  assert.equal(vm.runInContext("convertEnteredAmount(950, 'CHF', 'EUR', fxSnapshot)", context), 1000);
+  assert.equal(vm.runInContext("convertEnteredAmount(950, 'CHF', 'SEK', fxSnapshot)", context), 11200);
+  assert.equal(vm.runInContext("convertEnteredAmount(1000, 'EUR', 'EUR', fxSnapshot)", context), 1000);
+  assert.equal(vm.runInContext("convertEnteredAmount(1000, 'EUR', 'GBP', fxSnapshot)", context), null);
+});
+
 test('breakdown shows gross-based shares without presenting fixed rates as results', () => {
   const context = createContext();
   vm.runInContext(`

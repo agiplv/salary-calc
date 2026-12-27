@@ -101,15 +101,15 @@ test('tax settings country label follows the selected country and language', () 
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'LV Latvia');
   assert.equal(elements['settings-tax-currency'].textContent, 'Local tax currency · EUR');
-  assert.equal(elements['context-summary'].textContent, 'LV Latvia · 2026 · Gross · Monthly');
+  assert.equal(elements['context-summary'].textContent, 'LV Latvia · EUR · 2026 · Gross · Monthly');
   context.currentCountry = 'de';
   context.currentTaxYear = '2027';
   context.syncSelectionLabels();
   assert.equal(elements['settings-tax-country'].textContent, 'DE Germany');
-  assert.equal(elements['context-summary'].textContent, 'DE Germany · 2027 · Gross · Monthly');
+  assert.equal(elements['context-summary'].textContent, 'DE Germany · EUR · 2027 · Gross · Monthly');
   context.currentTaxYear = '';
   context.syncSelectionLabels();
-  assert.equal(elements['context-summary'].textContent, 'DE Germany · No verified year · Gross · Monthly');
+  assert.equal(elements['context-summary'].textContent, 'DE Germany · EUR · No verified year · Gross · Monthly');
   context.currentTaxYear = '2027';
   context.currentLang = 'de';
   context.syncSelectionLabels();
