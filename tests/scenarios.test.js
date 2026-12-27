@@ -115,6 +115,16 @@ test('breakdown shows gross-based shares without presenting fixed rates as resul
   assert.equal(vm.runInContext("rows[0].querySelector('.item-title').textContent", context), 'Employee VSAOI');
   assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-share').textContent", context), '−20% of gross');
   assert.equal(vm.runInContext("rows[0].querySelector('.breakdown-amount').textContent", context), '−7,200.00 EUR');
+  vm.runInContext(`
+    fxSnapshot = { base: 'EUR', date: '2026-12-26', rates: { EUR: 1, SEK: 10 } };
+    const resultInSek = convertResult(COUNTRIES.lv.calculator.breakdownFromGross(3000), 'EUR', 'SEK', fxSnapshot);
+    prepareBreakdownSheet('lv', resultInSek, 2, '2026', 'SEK');
+  `, context);
+  assert.equal(vm.runInContext("elements['r-gross'].textContent", context), '30,000.00 SEK');
+  assert.equal(vm.runInContext("rows[2].querySelector('.breakdown-amount').textContent", context), '+7,077.00 SEK');
+  assert.equal(vm.runInContext("elements['share-total-employer'].textContent", context), '123.6% of gross');
+  assert.match(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /SEK/);
+  assert.doesNotMatch(vm.runInContext("elements['breakdown-flow-svg'].innerHTML", context), /EUR/);
   vm.runInContext("currentLang = 'de'; I18N.de = { breakdownShareOfGross: '{percent}% brutto' }", context);
   assert.equal(vm.runInContext("breakdownShare(10.5, 100, I18N.de)", context), '10,5% brutto');
 });
@@ -384,6 +394,17 @@ test('currency conversion uses EUR-base reference rates in either direction', ()
   assert.equal(vm.runInContext("convertCurrency(100, 'PLN', 'USD')", context), 50);
   assert.equal(vm.runInContext("convertCurrency(10, 'EUR', 'EUR')", context), 10);
   assert.equal(vm.runInContext("convertCurrency(10, 'EUR', 'RUB')", context), null);
+});
+
+test('currency switches convert calculator and comparison amounts instead of reinterpreting them', () => {
+  const context = createContext();
+  vm.runInContext("fxSnapshot = { base: 'EUR', date: '2026-12-26', rates: { EUR: 1, SEK: 10, USD: 1.2 } }", context);
+  assert.equal(vm.runInContext("convertCalculatorInputValue('4000', 'EUR', 'SEK', fxSnapshot).value", context), '40000.00');
+  assert.equal(vm.runInContext("convertCurrencyAmount(4000, 'EUR', 'SEK', fxSnapshot)", context), 40000);
+  assert.equal(vm.runInContext("convertCurrencyAmount(4000, 'EUR', 'USD', fxSnapshot)", context), 4800);
+  assert.equal(vm.runInContext("convertCalculatorInputValue('', 'EUR', 'SEK', fxSnapshot).hasValue", context), false);
+  vm.runInContext("fxSnapshot = { base: 'EUR', date: '', rates: { EUR: 1 } }", context);
+  assert.equal(vm.runInContext("convertCalculatorInputValue('4000', 'EUR', 'SEK', fxSnapshot)", context), null);
 });
 
 test('comparison converts selected-currency salary to local before tax, then converts outputs back', () => {

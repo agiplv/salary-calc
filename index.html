@@ -2481,6 +2481,17 @@
         return Number.isFinite(fromRate) && fromRate > 0 && Number.isFinite(toRate) && toRate > 0
           ? amount / fromRate * toRate : null;
       }
+      function convertCurrencyAmount(amount, from, to, snapshot = fxSnapshot) {
+        const converted = convertCurrency(amount, from, to, snapshot);
+        return converted === null ? null : Math.round(converted * 100) / 100;
+      }
+      function convertCalculatorInputValue(value, from, to, snapshot = fxSnapshot) {
+        if (!String(value).trim()) return { hasValue: false, value };
+        const amount = Number(value);
+        if (!Number.isFinite(amount) || amount < 0) return null;
+        const converted = convertCurrencyAmount(amount, from, to, snapshot);
+        return converted === null ? null : { hasValue: true, value: converted.toFixed(2) };
+      }
       function convertResult(result, from, to, snapshot = fxSnapshot) {
         const converted = {};
         for (const [key, value] of Object.entries(result)) {
@@ -2743,8 +2754,8 @@
         }
       }
 
-      function scenarioMoney(value, code, period) {
-        return currencyMoney(value, COUNTRIES[code].currency, period);
+      function scenarioMoney(value, code, period, currency = COUNTRIES[code].currency) {
+        return currencyMoney(value, currency, period);
       }
       function currencyMoney(value, currency, period) {
         return `${round2(value * periodFactor(period)).toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
@@ -2753,14 +2764,14 @@
         return comparison?.legacyLocalCurrency ? COUNTRIES[code].currency : (comparison?.currency || COUNTRIES[code].currency);
       }
 
-      function breakdownCompactMoney(value, code, period) {
+      function breakdownCompactMoney(value, code, period, currency = COUNTRIES[code].currency) {
         const amount = value * periodFactor(period);
         const absolute = Math.abs(amount);
         const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
         const unit = units.find(([threshold]) => absolute >= threshold);
-        if (!unit) return scenarioMoney(value, code, period);
+        if (!unit) return scenarioMoney(value, code, period, currency);
         const [divisor, suffix] = unit;
-        return `${(amount / divisor).toLocaleString(currentLang, { maximumFractionDigits: 4 })}${suffix} ${COUNTRIES[code].currency}`;
+        return `${(amount / divisor).toLocaleString(currentLang, { maximumFractionDigits: 4 })}${suffix} ${currency}`;
       }
 
       function breakdownShare(value, gross, t) {
@@ -2801,8 +2812,8 @@
         return `${breakdownSigned(item.value, item.impact)}${percentage}%`;
       }
 
-      function breakdownFlowAmount(item, code, period) {
-        return `${breakdownSigned(item.value, item.impact)}${breakdownCompactMoney(Math.abs(item.value), code, period)}`;
+      function breakdownFlowAmount(item, code, period, currency = COUNTRIES[code].currency) {
+        return `${breakdownSigned(item.value, item.impact)}${breakdownCompactMoney(Math.abs(item.value), code, period, currency)}`;
       }
 
       function breakdownFlowShare(item, gross, t) {
@@ -2851,7 +2862,7 @@
         return [netItem, ...deductions, ...additions].filter(item => item.value > 0);
       }
 
-      function breakdownFlowSvg(items, total, gross, code, period, t) {
+      function breakdownFlowSvg(items, total, gross, code, period, t, currency = COUNTRIES[code].currency) {
         const width = 360;
         const rowHeight = 55;
         const rowGap = 9;
@@ -2890,7 +2901,7 @@
           const mid = `M ${leftX + leftW} ${(y1 + y2) / 2} C 154 ${(y1 + y2) / 2}, 158 ${(targetTop + targetBottom) / 2}, ${rightX} ${(targetTop + targetBottom) / 2}`;
           const pct = breakdownFlowPercent(item, gross);
           ribbons.push(`<g class="breakdown-flow-ribbon" data-flow-key="${escapeText(item.key)}"><path d="${path}" fill="${color}" fill-opacity=".28" stroke="${color}" stroke-opacity=".42" stroke-width=".6"/><path d="${mid}" fill="none" stroke="white" stroke-opacity=".62" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/></g>`);
-          const amount = breakdownFlowAmount(item, code, period);
+          const amount = breakdownFlowAmount(item, code, period, currency);
           const shareLabel = breakdownFlowShare(item, gross, t);
           nodes.push(`<g class="breakdown-flow-pick" data-flow-key="${escapeText(item.key)}" data-flow-color="${color}" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${item.label}: ${amount} · ${shareLabel}`)}"><rect x="${rightX}" y="${rowY}" width="${rightW}" height="${rowHeight}" rx="13" fill="var(--salary-surface)" stroke="${color}" stroke-width="1.25"/><text class="breakdown-flow-node-label" x="${rightX + 11}" y="${rowY + 19}" fill="var(--salary-muted)">${escapeText(label)}</text><text class="breakdown-flow-node-value" x="${rightX + 11}" y="${rowY + 40}" fill="var(--f7-text-color)">${escapeText(amount)}</text><text class="breakdown-flow-node-share" x="${rightX + rightW - 10}" y="${rowY + 40}" text-anchor="end" fill="${color}">${pct}</text></g>`);
         });
@@ -2907,18 +2918,18 @@
         ).join('');
         const sourcePercent = gross > 0 ? (total / gross * 100).toLocaleString(currentLang, { maximumFractionDigits: 1 }) : '—';
         const sourceShare = t.breakdownShareOfGross.replace('{percent}', sourcePercent);
-        const source = `<g class="breakdown-flow-pick" data-flow-key="total" data-flow-color="#0a84ff" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period)} · ${sourceShare}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">${escapeText(sourceShare)}</text></g>`;
+        const source = `<g class="breakdown-flow-pick" data-flow-key="total" data-flow-color="#0a84ff" role="button" tabindex="0" aria-pressed="false" aria-label="${escapeText(`${sourceLabel}: ${scenarioMoney(total, code, period, currency)} · ${sourceShare}`)}"><rect x="${leftX}" y="${leftY}" width="${leftW}" height="${leftH}" rx="17" fill="var(--salary-surface)" stroke="#0a84ff" stroke-opacity=".48" stroke-width="1.5"/><text class="breakdown-flow-source-label" fill="var(--salary-muted)">${sourceLabelMarkup}</text><text class="breakdown-flow-source-value" x="${leftX + 11}" y="${leftY + 58}" fill="var(--f7-text-color)">${escapeText(breakdownCompactMoney(total, code, period, currency))}</text><text class="breakdown-flow-node-share" x="${leftX + 11}" y="${leftY + 75}" fill="var(--salary-muted)">${escapeText(sourceShare)}</text></g>`;
         return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeText(sourceLabel)} Sankey breakdown">${ribbons.join('')}${source}${nodes.join('')}</svg>`;
       }
 
-      function renderBreakdownFlow(result, code, period, t) {
+      function renderBreakdownFlow(result, code, period, t, currency = COUNTRIES[code].currency) {
         const items = breakdownFlowItems(result, code, t);
         $('breakdown-flow').hidden = !items;
         $('breakdown-flow-unavailable').hidden = !!items;
         if (!items) return;
         const host = $('breakdown-flow-svg');
         const detail = $('breakdown-flow-detail');
-        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, result.gross, code, period, t);
+        host.innerHTML = breakdownFlowSvg(items, result.totalEmployerCost, result.gross, code, period, t, currency);
         detail.hidden = true;
         detail.textContent = '';
         const selectFlow = key => {
@@ -2933,7 +2944,7 @@
           });
           const selectedNode = [...host.querySelectorAll('[data-flow-key]')].find(node => node.dataset.flowKey === key && node.classList.contains('breakdown-flow-pick'));
           detail.style.setProperty('--breakdown-flow-accent', selectedNode?.dataset.flowColor || '#0a84ff');
-          const amount = key === 'total' ? scenarioMoney(item.value, code, period) : breakdownFlowAmount(item, code, period);
+          const amount = key === 'total' ? scenarioMoney(item.value, code, period, currency) : breakdownFlowAmount(item, code, period, currency);
           const share = breakdownFlowShare(item, result.gross, t);
           detail.textContent = `${item.label}: ${amount} · ${share}`;
           detail.hidden = false;
@@ -2950,21 +2961,22 @@
         };
       }
 
-      function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear) {
+      function prepareBreakdownSheet(code, result, period, taxYear = code === currentCountry ? currentTaxYear : comparison?.taxYear,
+        currency = COUNTRIES[code].currency) {
         const t = I18N[currentLang];
         const country = COUNTRIES[code];
         $('breakdown-sheet-content').scrollTop = 0;
         $('breakdown-title').textContent = t.breakdown;
         $('breakdown-subtitle').textContent =
           `${getCountryFlag(code)} ${getCountryLabel(code)}${taxYear ? ` · ${t.taxYear} ${taxYear}` : ''} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][period]]}`;
-        $('r-taxable-base').textContent = scenarioMoney(result.taxableBase ?? 0, code, period);
-        $('r-gross').textContent = scenarioMoney(result.gross ?? 0, code, period);
-        $('r-net').textContent = scenarioMoney(result.net ?? 0, code, period);
-        $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost ?? 0, code, period);
+        $('r-taxable-base').textContent = scenarioMoney(result.taxableBase ?? 0, code, period, currency);
+        $('r-gross').textContent = scenarioMoney(result.gross ?? 0, code, period, currency);
+        $('r-net').textContent = scenarioMoney(result.net ?? 0, code, period, currency);
+        $('r-total-employer').textContent = scenarioMoney(result.totalEmployerCost ?? 0, code, period, currency);
         $('share-net').textContent = breakdownShare(result.net, result.gross, t);
         $('share-total-employer').textContent = breakdownShare(result.totalEmployerCost, result.gross, t);
         $('share-taxable-base').textContent = `${t.breakdownInfo} · ${breakdownShare(result.taxableBase, result.gross, t)}`;
-        renderBreakdownFlow(result, code, period, t);
+        renderBreakdownFlow(result, code, period, t, currency);
         document.querySelectorAll('#breakdown-content [data-country]').forEach(row => {
           const visible = row.dataset.country === code;
           row.classList.toggle('display-none', !visible);
@@ -2975,7 +2987,7 @@
               const impact = breakdownImpact(code, item.value);
               const sign = breakdownSigned(value, impact);
               row.querySelector('.item-title').textContent = breakdownLabel(t[item.label], item.label, t);
-              item.output.textContent = sign + scenarioMoney(Math.abs(value), code, period);
+              item.output.textContent = sign + scenarioMoney(Math.abs(value), code, period, currency);
               const share = breakdownShare(Math.abs(value), result.gross, t);
               row.querySelector('.breakdown-share').textContent = impact === 'info'
                 ? `${t.breakdownInfo} · ${share}` : (share === '—' ? share : sign + share);
@@ -3618,7 +3630,10 @@
       });
       function openCalculatorBreakdown() {
         if (!currentResult) return;
-        prepareBreakdownSheet(currentCountry, currentResult, currentPeriod);
+        const localCurrency = COUNTRIES[currentCountry].currency;
+        const displayResult = convertResult(currentResult, localCurrency, calculatorCurrency, calculatorFxSnapshot || fxSnapshot);
+        if (!displayResult) return;
+        prepareBreakdownSheet(currentCountry, displayResult, currentPeriod, currentTaxYear, calculatorCurrency);
         app.sheet.open('.breakdown-sheet');
       }
       document.querySelector('.breakdown-sheet .sheet-close').addEventListener('click', event => {
@@ -3653,9 +3668,19 @@
       });
       $('calculator-adjustments').addEventListener('click', () => openCountryAdjustmentSheet(currentCountry, true));
       calculatorCurrencySelect.addEventListener('change', () => {
-        if (!currencyCodes.includes(calculatorCurrencySelect.value)) return;
-        calculatorCurrency = calculatorCurrencySelect.value;
+        const previousCurrency = calculatorCurrency;
+        const nextCurrency = calculatorCurrencySelect.value;
+        if (!currencyCodes.includes(nextCurrency) || nextCurrency === previousCurrency) return;
+        const sourceInput = getInputByMode(lastEdited);
+        const convertedInput = convertCalculatorInputValue(sourceInput.value, previousCurrency, nextCurrency, fxSnapshot);
+        if (convertedInput === null) {
+          calculatorCurrencySelect.value = previousCurrency;
+          $('calculator-currency-note').textContent = I18N[currentLang].fxRateUnavailable;
+          return;
+        }
+        calculatorCurrency = nextCurrency;
         calculatorFxSnapshot = null;
+        if (convertedInput.hasValue) setInputValue(sourceInput, convertedInput.value);
         localStorage.setItem('salary-calc-currency', calculatorCurrency);
         updateCurrencyDependentLabels();
         syncSelectionLabels();
@@ -3663,7 +3688,21 @@
       });
       comparisonCurrencySelect.addEventListener('change', () => {
         if (!comparison || !currencyCodes.includes(comparisonCurrencySelect.value)) return;
-        comparison.currency = comparisonCurrencySelect.value;
+        const previousCurrency = comparison.currency || COUNTRIES[comparison.countries[0]].currency;
+        const nextCurrency = comparisonCurrencySelect.value;
+        if (nextCurrency === previousCurrency) return;
+        const convertedAmount = convertCurrencyAmount(comparison.amount, previousCurrency, nextCurrency,
+          comparison.fxSnapshot || fxSnapshot);
+        if (convertedAmount === null) {
+          comparisonCurrencySelect.value = previousCurrency;
+          $('compare-base-currency').textContent = previousCurrency;
+          $('compare-note').textContent = I18N[currentLang].fxRateUnavailable;
+          return;
+        }
+        comparison.amount = convertedAmount;
+        $('compare-base-amount').value = convertedAmount > 0 ? convertedAmount.toFixed(2) : '';
+        $('compare-base-currency').textContent = nextCurrency;
+        comparison.currency = nextCurrency;
         comparison.legacyLocalCurrency = false;
         comparison.fxSnapshot ||= fxSnapshot;
         renderScenarioUI();
