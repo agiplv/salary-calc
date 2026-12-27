@@ -129,6 +129,15 @@ test('saved-item feedback uses Framework7 components instead of native alerts', 
   assert.match(html, /if \(!comparison\.countries\.length\)\s*\{\s*results\.appendChild\(scenarioElement\('p', t\.chooseCountries/);
 });
 
+test('breakdown switch has a glass selected state and its chart sheet remains scrollable', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /\.breakdown-view-switch\s*\{[^}]*background:\s*var\(--salary-glass\)[^}]*backdrop-filter:\s*blur\(/s);
+  assert.match(html, /\.breakdown-view-switch button\[aria-selected="true"\]\s*\{[^}]*background:\s*var\(--salary-pill-active\)[^}]*color:\s*var\(--f7-theme-color\)/s);
+  assert.match(html, /\.breakdown-sheet\s*\{[^}]*height:\s*82vh;[^}]*height:\s*82dvh;[^}]*max-height:/s);
+  assert.match(html, /\.breakdown-sheet \.sheet-modal-inner\s*\{[^}]*height:\s*100%;[^}]*max-height:/s);
+  assert.match(html, /\.breakdown-sheet \.sheet-content\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-height:\s*0;[^}]*overscroll-behavior:\s*contain/s);
+});
+
 test('tax year selector is located in the calculator context sheet', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const contextSheet = html.indexOf('<div class="sheet-modal salary-sheet context-sheet"');

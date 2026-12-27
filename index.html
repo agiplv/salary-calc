@@ -634,12 +634,25 @@
       .breakdown-flow-net { fill: #0a84ff; }
       .breakdown-flow-deduction { fill: #ff9f0a; }
       .breakdown-flow-addition { fill: #bf5af2; }
-      .breakdown-view-switch { display: flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: var(--salary-pill-bg); }
-      .breakdown-view-switch button { flex: 1; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--salary-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-      .breakdown-view-switch button[aria-selected="true"] { background: var(--salary-surface); color: var(--f7-text-color); box-shadow: 0 1px 5px rgba(0,0,0,.12); }
+      .breakdown-view-switch {
+        display: flex; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--salary-card-border);
+        border-radius: 999px; background: var(--salary-glass); backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 6px 18px rgba(0,0,0,.08);
+      }
+      .breakdown-view-switch button {
+        flex: 1; min-height: 40px; padding: 6px 12px; border: 1px solid transparent; border-radius: 999px;
+        background: transparent; color: var(--salary-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      }
+      .breakdown-view-switch button[aria-selected="true"] {
+        border-color: var(--f7-theme-color); background: var(--salary-pill-active); color: var(--f7-theme-color);
+        box-shadow: 0 2px 8px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.2);
+      }
       .breakdown-view-switch button:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -2px; }
       #breakdown-content [role="tabpanel"][hidden] { display: none; }
       .breakdown-flow[hidden], .breakdown-flow-unavailable[hidden] { display: none; }
+      .breakdown-sheet { height: 82vh; height: 82dvh; max-height: 82vh; max-height: 82dvh; }
+      .breakdown-sheet .sheet-modal-inner { height: 100%; max-height: 82vh; max-height: 82dvh; }
+      .breakdown-sheet .sheet-content { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
       /* Keep the input centered above the result stack, while allowing short screens to scroll. */
       #tab-calculator.tab-active { display: flex; flex-direction: column; }
       #tab-calculator > .calculator-header { flex: 0 0 auto; }
