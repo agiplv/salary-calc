@@ -2614,61 +2614,42 @@
           && (item.type !== 'calculation' || (Number.isInteger(item.outputPeriod) && item.outputPeriod >= 0 && item.outputPeriod < 4));
       }
 
+      function isDefaultSampleScenario(item) {
+        if (!item || item.amount !== 4000 || item.mode !== 'gross' || item.period !== 2) return false;
+        const locales = Object.values(I18N);
+        if (item.type === 'comparison') {
+          const isSampleTitle = locales.some(locale => locale.sampleComparisonTitle === item.title);
+          return isSampleTitle && Array.isArray(item.countries)
+            && item.countries.length === 3 && ['lv', 'ee', 'de'].every((code, index) => item.countries[index] === code);
+        }
+        if (item.type === 'calculation') {
+          const isSampleTitle = locales.some(locale => locale.sampleCalculationTitle === item.title);
+          return isSampleTitle && item.country === 'de' && item.outputPeriod === 2;
+        }
+        return false;
+      }
+
       function loadScenarios() {
         try {
           const raw = localStorage.getItem(scenarioStorageKey);
           if (!raw) {
-            const compCodes = ['lv', 'ee', 'de'].filter(code => VALID_COUNTRIES.includes(code));
-            const sampleComparison = {
-                type: 'comparison',
-                title: I18N[currentLang].sampleComparisonTitle,
-                amount: 4000,
-                mode: 'gross',
-                currency: calculatorCurrency,
-                fxSnapshot: fxSnapshot,
-                period: 2,
-                  taxYear: '2026',
-                countries: compCodes,
-                countryOptions: defaultCountryOptions(compCodes),
-                date: saveDate(),
-                settings: snapshotSettings(compCodes),
-              };
-            const sampleCalculation = {
-                type: 'calculation',
-                title: I18N[currentLang].sampleCalculationTitle,
-                amount: 4000,
-                mode: 'gross',
-                period: 2,
-                taxYear: '2026',
-                country: 'de',
-                outputPeriod: 2,
-                date: saveDate(),
-                settings: snapshotSettings(['de']),
-              };
-            const sampleLeader = savedNetForComparison(sampleComparison);
-            const sampleResult = savedResultForCalculation(sampleCalculation);
-            sampleComparison.leader = sampleLeader?.code;
-            sampleComparison.savedNet = sampleLeader?.net;
-            sampleComparison.savedGross = sampleLeader?.gross;
-            sampleCalculation.savedNet = sampleResult.net;
-            sampleCalculation.savedGross = sampleResult.gross;
-            savedScenarios = [sampleComparison, sampleCalculation];
-            persistScenarios(savedScenarios);
+            savedScenarios = [];
             return;
           }
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed) || !parsed.every(validScenario)) throw new Error('Invalid saved scenarios');
-          savedScenarios = parsed;
+          savedScenarios = parsed.filter(item => !isDefaultSampleScenario(item));
+          if (savedScenarios.length !== parsed.length) persistScenarios(savedScenarios);
         } catch (error) {
           storageAvailable = false;
           console.error('Unable to read saved scenarios:', error);
-          alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError);
         }
       }
 
       function persistScenarios(next) {
         if (!storageAvailable) {
-          alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError);
           return false;
         }
         try {
@@ -2677,7 +2658,7 @@
           return true;
         } catch (error) {
           console.error('Unable to save scenarios:', error);
-          alert(I18N[currentLang].storageError);
+          app.dialog.alert(I18N[currentLang].storageError);
           return false;
         }
       }
@@ -3095,7 +3076,7 @@
       }
 
       function removeComparisonCountry(code) {
-        if (!comparison || comparison.countries.length <= 1 || !comparison.countries.includes(code)) return false;
+        if (!comparison || !comparison.countries.includes(code)) return false;
         comparison.countries = comparison.countries.filter(item => item !== code);
         if (comparison.countryOptions) delete comparison.countryOptions[code];
         return true;
@@ -3134,9 +3115,9 @@
         renderSavedScenarios();
         if (!comparison) return;
 
-        const currencyText = comparison.legacyLocalCurrency
+        const currencyText = comparison.legacyLocalCurrency && comparison.countries.length
           ? (t.legacyComparisonCurrency || 'each country’s local currency')
-          : (comparison.currency || COUNTRIES[comparison.countries[0]].currency);
+          : (comparison.currency || (comparison.countries[0] && COUNTRIES[comparison.countries[0]].currency) || calculatorCurrency);
         $('compare-base-text').textContent = `${getModeLabel(comparison.mode)} · ${comparison.amount.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${currencyText} · ${t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][comparison.period]]}`;
         if (comparison.taxYear) $('compare-base-text').textContent += ` · ${t.taxYear} ${comparison.taxYear}`;
         renderComparePicker();
@@ -3149,6 +3130,10 @@
         const t = I18N[currentLang];
         const results = $('compare-results');
         results.replaceChildren();
+        if (!comparison.countries.length) {
+          results.appendChild(scenarioElement('p', t.chooseCountries, 'scenario-message'));
+          return;
+        }
         const ranked = comparison.countries.map(code => ({ code, result: calculateComparison(code) }))
           .sort((a, b) => netRetention(b.result) - netRetention(a.result));
         const topRetention = ranked[0] ? netRetention(ranked[0].result) : 0;
@@ -3262,7 +3247,6 @@
           const checkbox = document.createElement('input');
           checkbox.type = 'checkbox';
           checkbox.checked = comparison.countries.includes(code);
-          checkbox.disabled = checkbox.checked && comparison.countries.length === 1;
           checkbox.value = code;
           checkbox.addEventListener('change', () => {
             if (checkbox.checked) {
@@ -3358,8 +3342,8 @@
         remove.hidden = calculator;
         remove.textContent = t.deleteScenario;
         remove.setAttribute('aria-label', `${t.deleteScenario}: ${getCountryLabel(code)}`);
-        remove.disabled = !calculator && comparison.countries.length <= 1;
-        remove.title = remove.disabled ? t.chooseCountries : '';
+        remove.disabled = calculator;
+        remove.title = '';
         remove.onclick = () => {
           if (removeComparisonCountry(code)) {
             app.sheet.close('.country-adjustment-sheet');
@@ -3390,7 +3374,8 @@
         });
         const periodContainer = $('compare-base-period');
         periodContainer.replaceChildren();
-        currencyOptionsMarkup(comparisonCurrencySelect, comparison.currency || COUNTRIES[comparison.countries[0]].currency);
+        currencyOptionsMarkup(comparisonCurrencySelect,
+          comparison.currency || (comparison.countries[0] && COUNTRIES[comparison.countries[0]].currency) || calculatorCurrency);
         $('compare-base-currency').textContent = comparisonCurrencySelect.value;
         comparisonCurrencySelect.disabled = false;
         periods.forEach((period, index) => {
@@ -3514,9 +3499,13 @@
       }
 
       function saveScenario(type) {
+        if (type === 'comparison' && (!comparison || !comparison.countries.length)) {
+          app.dialog.alert(I18N[currentLang].chooseCountries);
+          return;
+        }
         const inputs = type === 'calculation' ? calculatorInputs() : comparison;
         if (!inputs.amount) {
-          alert(I18N[currentLang].enterAmount);
+          app.dialog.alert(I18N[currentLang].enterAmount);
           return;
         }
         const codes = type === 'calculation' ? [currentCountry] : [...comparison.countries];
@@ -3604,7 +3593,7 @@
           app.toast.create({ text: t.copied, closeTimeout: 1800 }).open();
         } catch (error) {
           console.error('Unable to copy saved summary:', error);
-          alert(t.copyError);
+          app.dialog.alert(t.copyError);
         }
       });
       $('saved-action-delete').addEventListener('click', () => {
@@ -3688,7 +3677,9 @@
       });
       comparisonCurrencySelect.addEventListener('change', () => {
         if (!comparison || !currencyCodes.includes(comparisonCurrencySelect.value)) return;
-        const previousCurrency = comparison.currency || COUNTRIES[comparison.countries[0]].currency;
+        const previousCurrency = comparison.currency
+          || (comparison.countries[0] && COUNTRIES[comparison.countries[0]].currency)
+          || calculatorCurrency;
         const nextCurrency = comparisonCurrencySelect.value;
         if (nextCurrency === previousCurrency) return;
         const convertedAmount = convertCurrencyAmount(comparison.amount, previousCurrency, nextCurrency,
