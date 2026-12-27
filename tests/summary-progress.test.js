@@ -137,7 +137,7 @@ test('salary presets follow the input period, currency, and active input', () =>
   const start = html.indexOf('      function updateSalaryPresets() {');
   const end = html.indexOf('      function activateSalaryInput', start);
   assert.ok(start !== -1 && end !== -1);
-  const buttons = [1500, 2000].map(monthly => ({
+  const buttons = [1500, 2000, 4000].map(monthly => ({
     dataset: { monthly },
     setAttribute(name, value) { this[name] = value; },
   }));
@@ -148,12 +148,30 @@ test('salary presets follow the input period, currency, and active input', () =>
     parseAmount: Number,
     round2: value => Math.round(value * 100) / 100,
     periodFactor: period => [12 / 2080, 12 / 260, 1, 12][period],
+    convertCurrencyAmount: (amount, from, to, snapshot) => {
+      const fromRate = snapshot.rates[from], toRate = snapshot.rates[to];
+      return Number.isFinite(fromRate) && Number.isFinite(toRate)
+        ? Math.round(amount / fromRate * toRate * 100) / 100 : null;
+    },
+    fxSnapshot: { rates: { EUR: 1, SEK: 10, USD: 1.2 } }, calculatorFxSnapshot: null,
     inputPeriod: 2, lastEdited: 'gross', currentLang: 'en', calculatorCurrency: 'EUR', getCurrencySymbol: () => '€',
   };
   vm.runInNewContext(html.slice(start, end), context);
   context.updateSalaryPresets();
   assert.equal(buttons[1].textContent, '2,000 EUR');
   assert.equal(buttons[1]['aria-pressed'], 'true');
+  context.calculatorCurrency = 'SEK';
+  input.value = '40000';
+  context.updateSalaryPresets();
+  assert.equal(buttons[2].value, 40000);
+  assert.equal(buttons[2].textContent, '40,000 SEK');
+  assert.equal(buttons[2]['aria-pressed'], 'true');
+  context.calculatorCurrency = 'USD';
+  input.value = '4800';
+  context.updateSalaryPresets();
+  assert.equal(buttons[2].value, 4800);
+  assert.equal(buttons[2].textContent, '4,800 USD');
+  context.calculatorCurrency = 'EUR';
   context.inputPeriod = 0;
   context.currentLang = 'de';
   input.value = '11.54';
@@ -162,4 +180,9 @@ test('salary presets follow the input period, currency, and active input', () =>
   assert.equal(buttons[1].textContent, '11,54 EUR');
   assert.equal(buttons[1]['aria-pressed'], 'true');
   assert.equal(buttons[0]['aria-pressed'], 'false');
+  context.calculatorCurrency = 'SEK';
+  context.fxSnapshot.rates = { EUR: 1 };
+  context.updateSalaryPresets();
+  assert.equal(buttons[2].disabled, true);
+  assert.equal(buttons[2].textContent, '— SEK');
 });
