@@ -1846,7 +1846,8 @@
             button.setAttribute('aria-pressed', 'false');
             return;
           }
-          const value = round2(monthlyAmount * periodFactor(inputPeriod));
+          const periodAmount = monthlyAmount * periodFactor(inputPeriod);
+          const value = Math.abs(periodAmount) < 100 ? round2(periodAmount) : Number(periodAmount.toPrecision(2));
           button.disabled = false;
           button.value = value;
           button.textContent = `${value.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${calculatorCurrency}`;
