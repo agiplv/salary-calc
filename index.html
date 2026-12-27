@@ -1837,7 +1837,17 @@
       function updateSalaryPresets() {
         const amount = parseAmount(getInputByMode(lastEdited).value);
         document.querySelectorAll('.salary-presets .chip').forEach(button => {
-          const value = round2(Number(button.dataset.monthly) * periodFactor(inputPeriod));
+          const monthlyAmount = convertCurrencyAmount(Number(button.dataset.monthly), 'EUR',
+            calculatorCurrency, calculatorFxSnapshot || fxSnapshot);
+          if (monthlyAmount === null) {
+            button.disabled = true;
+            button.value = '';
+            button.textContent = `— ${calculatorCurrency}`;
+            button.setAttribute('aria-pressed', 'false');
+            return;
+          }
+          const value = round2(monthlyAmount * periodFactor(inputPeriod));
+          button.disabled = false;
           button.value = value;
           button.textContent = `${value.toLocaleString(currentLang, { maximumFractionDigits: 2 })} ${calculatorCurrency}`;
           button.setAttribute('aria-pressed', String(amount === value));
