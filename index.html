@@ -485,6 +485,27 @@
         border-color: var(--f7-theme-color);
         color: var(--f7-theme-color);
       }
+      .compare-country-sheet .sheet-heading span {
+        margin-top: 3px; color: var(--f7-theme-color); font-size: 15px; font-weight: 700; line-height: 1.3;
+      }
+      .compare-base-sheet .compare-base-amount { margin-top: 0; }
+      .compare-base-sheet .compare-base-amount-input {
+        display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 12px 18px;
+        border: 1px solid var(--salary-card-border); border-radius: 20px; background: var(--salary-surface);
+      }
+      .compare-base-sheet .compare-base-amount-input:focus-within {
+        outline: 2px solid var(--f7-theme-color); outline-offset: 2px;
+      }
+      .compare-base-sheet .compare-base-amount-input input {
+        flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0;
+        background: transparent; color: var(--f7-text-color); font-family: inherit;
+        font-size: clamp(32px, 9vw, 40px); font-weight: 700; line-height: 1.1;
+      }
+      .compare-base-sheet .compare-base-amount-input input::-webkit-inner-spin-button,
+      .compare-base-sheet .compare-base-amount-input input::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+      .compare-base-sheet .compare-base-amount-currency {
+        flex: 0 0 auto; color: var(--salary-muted); font-size: 16px; font-weight: 700; letter-spacing: .04em;
+      }
       .tax-year-control {
         display: flex; align-items: center; gap: 8px; padding: 0 16px;
         border: 1px solid var(--salary-card-border); border-radius: 16px;
@@ -1332,21 +1353,19 @@
                 <a href="#" class="link sheet-close" id="compare-base-done"></a>
               </div>
               <div class="page-content sheet-content">
-                <div class="list list-strong list-dividers inset">
-                  <ul>
-                    <li class="item-content item-input item-input-outline">
-                      <div class="item-inner">
-                        <div class="item-title item-label" id="compare-base-amount-label"></div>
-                        <div class="item-input-wrap"><input id="compare-base-amount" type="number" min="0" step="any" inputmode="decimal"></div>
-                      </div>
-                    </li>
-                    <li class="item-content item-input compare-currency-control">
-                      <div class="item-inner">
-                        <div class="item-title item-label" id="compare-currency-label"></div>
-                        <div class="item-input-wrap"><select id="compare-currency-select" aria-labelledby="compare-currency-label"></select></div>
-                      </div>
-                    </li>
-                  </ul>
+                <div class="compare-base-amount context-block">
+                  <label class="context-block-title" id="compare-base-amount-label" for="compare-base-amount"></label>
+                  <div class="compare-base-amount-input">
+                    <input id="compare-base-amount" type="number" min="0" step="any" inputmode="decimal" aria-labelledby="compare-base-amount-label">
+                    <span class="compare-base-amount-currency" id="compare-base-currency" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="context-block">
+                  <div class="context-block-title" id="compare-currency-label"></div>
+                  <div class="tax-year-control">
+                    <select id="compare-currency-select" aria-labelledby="compare-currency-label"></select>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
+                  </div>
                 </div>
                 <div class="context-block">
                   <div class="context-block-title" id="compare-base-mode-label"></div>
@@ -3360,6 +3379,7 @@
         const periodContainer = $('compare-base-period');
         periodContainer.replaceChildren();
         currencyOptionsMarkup(comparisonCurrencySelect, comparison.currency || COUNTRIES[comparison.countries[0]].currency);
+        $('compare-base-currency').textContent = comparisonCurrencySelect.value;
         comparisonCurrencySelect.disabled = false;
         periods.forEach((period, index) => {
           const button = scenarioElement('button', t[['periodHourly', 'periodDaily', 'periodMonthly', 'periodYearly'][index]], 'button');
