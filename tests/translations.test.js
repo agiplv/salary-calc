@@ -111,3 +111,22 @@ test('comparison picker count reports selected and available countries', () => {
   assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /comparison\.countries\.length.*t\.selectedCountries\.replace\('\{available\}'/);
   assert.doesNotMatch(translations.en.selectedCountries, /5/);
 });
+
+test('comparison count is prominent and comparison currency follows Calculator Parameters styling', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /\.compare-country-sheet \.sheet-heading span\s*\{[^}]*font-size:\s*15px;[^}]*font-weight:\s*700/s);
+  assert.match(html, /class="tax-year-control">\s*<select id="compare-currency-select" aria-labelledby="compare-currency-label"><\/select>\s*<svg/s);
+  assert.match(html, /<span class="compare-base-amount-currency" id="compare-base-currency" aria-hidden="true"><\/span>/);
+  assert.match(html, /\$\('compare-base-currency'\)\.textContent = comparisonCurrencySelect\.value/);
+});
+
+test('Latvian and Russian comparison currency copy is translated and has no obsolete five-country limit', () => {
+  for (const language of ['lv', 'ru']) {
+    assert.notEqual(translations[language].referenceCurrency, translations.en.referenceCurrency);
+    assert.notEqual(translations[language].compareCurrency, translations.en.compareCurrency);
+    assert.notEqual(translations[language].compareCurrencyNote, translations.en.compareCurrencyNote);
+    assert.notEqual(translations[language].fxRateDate, translations.en.fxRateDate);
+    assert.notEqual(translations[language].fxRateUnavailable, translations.en.fxRateUnavailable);
+    assert.doesNotMatch(translations[language].chooseCountries, /5/);
+  }
+});
