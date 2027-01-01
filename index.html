@@ -3562,7 +3562,8 @@
         const t = I18N[currentLang];
         const code = item.type === 'calculation' ? item.country : item.leader || item.countries[0];
         $('saved-action-title').textContent = item.title;
-        $('saved-action-subtitle').textContent = `${getCountryFlag(code)} ${getCountryLabel(code)}${item.savedNet === undefined ? '' : ` · ${scenarioMoney(item.savedNet, code, item.type === 'calculation' ? item.outputPeriod : item.period)}`}`;
+        const currency = item.currency || COUNTRIES[code].currency;
+        $('saved-action-subtitle').textContent = `${getCountryFlag(code)} ${getCountryLabel(code)}${item.savedNet === undefined ? '' : ` · ${scenarioMoney(item.savedNet, code, item.type === 'calculation' ? item.outputPeriod : item.period, currency)}`}`;
         $('saved-action-open').textContent = item.type === 'calculation' ? t.openCalculation : t.openComparison;
         $('saved-action-rename').textContent = t.renameScenario;
         $('saved-action-copy').textContent = t.copySummary;
@@ -3615,7 +3616,8 @@
             net = item.savedNet ?? leader?.net;
           }
           const netCurrencyCode = item.type === 'calculation' ? item.country : (leaderCode || codes[0]);
-          open.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, netCurrencyCode, item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period), 'saved-card-net'));
+          const displayCurrency = item.currency || COUNTRIES[netCurrencyCode].currency;
+          open.append(title, scenarioElement('strong', net === undefined ? '' : scenarioMoney(net, netCurrencyCode, item.type === 'calculation' ? (item.outputPeriod ?? item.period) : item.period, displayCurrency), 'saved-card-net'));
           const metadata = scenarioElement('div', undefined, 'saved-card-meta');
           if (item.type === 'calculation') {
             const grossForCard = item.savedGross ?? result.gross;

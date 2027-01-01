@@ -505,6 +505,46 @@ test('same-currency comparison works without FX data; missing cross-currency rat
   assert.equal(vm.runInContext("calculateComparison('ru').exchangeUnavailable", context), true);
 });
 
+test('saved calculation preserves selected display currency in card and action sheet', () => {
+  const context = createContext();
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const start = html.indexOf('      function openSavedActions(item) {');
+  const end = html.indexOf('      function saveScenario(type)', start);
+  assert.ok(start !== -1 && end !== -1);
+  vm.runInContext(`
+    const nodes = {};
+    const makeNode = (tag, text, className) => ({
+      tag, textContent: text || '', className: className || '', children: [], attrs: {},
+      append(...items) { this.children.push(...items); },
+      appendChild(item) { this.children.push(item); },
+      replaceChildren() { this.children = []; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+      addEventListener() {},
+    });
+    const container = makeNode('div');
+    const $ = id => nodes[id] ||= makeNode('div');
+    $('saved-results'); nodes['saved-results'] = container;
+    scenarioElement = makeNode;
+    scenarioMoney = (value, code, period, currency = COUNTRIES[code].currency) => String(value) + ' ' + currency;
+    savedResultForCalculation = () => ({ gross: 40000, net: 32000 });
+    getCountryFlag = () => 'flag';
+    getCountryLabel = () => 'Latvia';
+    getModeLabel = () => 'Gross';
+    currentLang = 'en';
+    I18N.en = { savedActions: 'Saved actions', openCalculation: 'Open calculation',
+      renameScenario: 'Rename', copySummary: 'Copy', deleteScenario: 'Delete', cancel: 'Cancel' };
+    app.sheet = { open() {} };
+    const item = { type: 'calculation', title: 'SE salary', country: 'lv', currency: 'SEK',
+      amount: 40000, mode: 'gross', period: 2, outputPeriod: 2, savedNet: 32000, savedGross: 40000 };
+    savedScenarios = [item];
+    savedScenarioType = 'calculation';
+  `, context);
+  vm.runInContext(html.slice(start, end), context);
+  vm.runInContext('renderSavedScenarios(); openSavedActions(savedScenarios[0])', context);
+  assert.equal(vm.runInContext("container.children[0].children[0].children.find(node => node.className === 'saved-card-net').textContent", context), '32000 SEK');
+  assert.match(vm.runInContext("nodes['saved-action-subtitle'].textContent", context), /32000 SEK/);
+});
+
 test('legacy saved comparisons continue treating the same number as each country’s local currency', () => {
   const context = createContext();
   vm.runInContext(`
