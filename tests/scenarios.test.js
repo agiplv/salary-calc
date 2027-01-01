@@ -298,7 +298,7 @@ test('removing comparison countries clears their options and allows an empty lis
   assert.equal(vm.runInContext("'lv' in comparison.countryOptions", context), false);
 });
 
-test('empty comparison does not show a leader or a 100% tax rate', () => {
+test('zero-amount comparison shows an amount CTA instead of misleading result cards', () => {
   const context = createContext();
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const start = html.indexOf('      function renderComparisonResults() {');
@@ -311,7 +311,8 @@ test('empty comparison does not show a leader or a 100% tax rate', () => {
       appendChild(node) { this.children.push(node); },
       replaceChildren() { this.children = []; },
       setAttribute(name, value) { this.attrs[name] = value; },
-      addEventListener() {},
+      listeners: {},
+      addEventListener(name, handler) { this.listeners[name] = handler; },
     });
     const results = makeElement('div');
     const document = { createElement: makeElement };
@@ -319,16 +320,24 @@ test('empty comparison does not show a leader or a 100% tax rate', () => {
     const getCountryLabel = code => code;
     const getCountryFlag = () => '';
     const round2 = value => Math.round(value * 100) / 100;
-    I18N.en = { taxes: 'Taxes', netLabel: 'Net', employerTab: 'Employer', optionsSection: 'Adjustments' };
+    I18N.en = {
+      taxes: 'Taxes', netLabel: 'Net', employerTab: 'Employer', optionsSection: 'Adjustments',
+      enterAmount: 'Enter a salary greater than zero.', baseAmount: 'Base amount',
+    };
+    let openedSheet = null;
+    app.sheet = { open: target => { openedSheet = target; } };
     comparison = { amount: 0, mode: 'gross', period: 2, countries: ['lv'] };
   ` + html.slice(start, end) + `
     renderComparisonResults();
     const descendants = node => [node, ...node.children.flatMap(descendants)];
     const rendered = descendants(results);
   `, context);
-  assert.equal(vm.runInContext("rendered.some(node => node.className.includes('compare-rank'))", context), false);
-  assert.equal(vm.runInContext("rendered.find(node => node.className === 'ratio-tax').style.width", context), '0%');
-  assert.equal(vm.runInContext("rendered.some(node => node.textContent === 'Taxes: —')", context), true);
+  assert.equal(vm.runInContext('results.children.length', context), 1);
+  assert.equal(vm.runInContext("rendered.some(node => node.className.includes('compare-card'))", context), false);
+  assert.equal(vm.runInContext("rendered.find(node => node.tag === 'strong').textContent", context), 'Enter a salary greater than zero.');
+  assert.equal(vm.runInContext("rendered.find(node => node.tag === 'button').textContent", context), 'Base amount');
+  vm.runInContext("rendered.find(node => node.tag === 'button').listeners.click()", context);
+  assert.equal(vm.runInContext('openedSheet', context), '.compare-base-sheet');
 });
 
 test('comparison with no countries renders a localized selection prompt and no cards', () => {

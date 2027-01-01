@@ -345,6 +345,15 @@
       .saved-actions-sheet .saved-actions-delete { color: var(--f7-color-red); }
       .saved-rename-sheet .button { margin-top: 16px; }
       .scenario-message { color: var(--salary-muted); font-size: 13px; }
+      .compare-empty-state, .saved-empty-state {
+        box-sizing: border-box; max-width: 720px; margin: 24px auto; padding: 28px 22px;
+        border: 1px solid var(--salary-card-border); border-radius: 24px;
+        background: var(--salary-surface); text-align: center;
+      }
+      .compare-empty-state strong { display: block; margin-bottom: 8px; font-size: 18px; }
+      .compare-empty-state p, .saved-empty-state p { margin: 0 0 18px; color: var(--salary-muted); line-height: 1.5; }
+      .compare-empty-state .button, .saved-empty-actions .button { min-height: 44px; margin: 4px; }
+      .saved-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
       .saved-segments { margin: 12px 0; }
       .compare-base-pill { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; margin: 2px 0 10px; padding: 0 20px; border: 1px solid var(--salary-card-border); border-radius: 999px; background: var(--salary-glass); color: var(--f7-text-color); font-size: 16px; font-weight: 700; }
       .compare-card { margin: 10px 0; }
@@ -396,7 +405,14 @@
       .settings-heading { margin: 0 20px 20px; font-size: 28px; letter-spacing: -.03em; }
       .ios #tax-settings-section .settings-tax-heading { display: block; padding-top: 12px; padding-bottom: 12px; }
       .settings-tax-heading .item-title { white-space: normal; overflow-wrap: anywhere; }
-      .settings-tax-country { margin-top: 4px; color: var(--salary-muted); font-size: 14px; overflow-wrap: anywhere; }
+      .settings-tax-country {
+        position: relative; display: block; width: fit-content; max-width: 100%; margin-top: 4px;
+        padding: 7px 34px 7px 10px; border: 1px solid var(--salary-card-border); border-radius: 12px;
+        background: var(--salary-pill-bg); color: var(--f7-text-color); font: inherit; font-size: 14px;
+        text-align: left; overflow-wrap: anywhere; cursor: pointer;
+      }
+      .settings-tax-country::after { content: '⌄'; position: absolute; right: 12px; color: var(--f7-theme-color); }
+      .settings-tax-country:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
       .settings-tax-currency { display: inline-block; margin-top: 7px; padding: 5px 9px; border: 1px solid rgba(10,132,255,.24); border-radius: 999px; background: rgba(10,132,255,.09); color: var(--f7-theme-color); font-size: 12px; font-weight: 650; }
       .compare-currency-control { margin-top: 18px; }
       .compare-currency-control select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--salary-card-border); border-radius: 14px; background: var(--salary-surface); color: var(--f7-text-color); font: inherit; }
@@ -527,6 +543,16 @@
       .context-country-list li:last-child .context-country-button { border-bottom: 0; }
       .context-country-list .context-country-button:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: -4px; }
       .context-country-list .context-country-name { flex: 1; font-size: 16px; }
+      .country-search { position: sticky; top: 0; z-index: 2; margin: 0 0 12px; padding: 4px 0 10px; background: var(--salary-background); }
+      .country-search input {
+        box-sizing: border-box; width: 100%; min-height: 46px; padding: 10px 14px;
+        border: 1px solid var(--salary-card-border); border-radius: 14px;
+        background: var(--salary-surface); color: var(--f7-text-color); font: inherit;
+      }
+      .country-search input:focus-visible { outline: 2px solid var(--f7-theme-color); outline-offset: 2px; }
+      .compare-country-currency { margin-left: auto; padding-left: 12px; color: var(--salary-muted); font-size: 12px; font-weight: 700; }
+      .fx-retry-button { min-height: 36px; margin: 4px 0; }
+      .fx-retry-button[hidden] { display: none !important; }
       .context-country-list .context-country-check {
         width: 20px; height: 20px; color: transparent;
       }
@@ -617,6 +643,12 @@
       .breakdown-flow-ribbon { transition: opacity .15s ease; }
       .breakdown-flow-node-label { font-size: 10.5px; font-weight: 600; }
       .breakdown-flow-node-value { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      @media (max-width: 600px) {
+        #breakdown-flow-svg::after {
+          content: '↓'; display: block; width: 28px; height: 20px; margin: -2px auto 0;
+          color: var(--salary-muted); font-size: 18px; font-weight: 700; line-height: 20px; text-align: center; opacity: .75;
+        }
+      }
       .breakdown-flow-node-share { font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
       .breakdown-flow-source-label { font-size: 9px; font-weight: 700; }
       .breakdown-flow-source-value { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -1182,6 +1214,7 @@
                 </button>
                 <div id="compare-results"></div>
                 <p class="block-footer" id="compare-note"></p>
+                <button type="button" class="button button-outline fx-retry-button" id="compare-fx-retry" hidden>↻</button>
               </div>
               <div class="page-content tab" id="tab-saved">
                 <h1 id="saved-heading"></h1>
@@ -1269,7 +1302,7 @@
                   <li class="item-content">
                     <div class="item-inner settings-tax-heading">
                       <div class="item-title" id="lbl-taxSettings">Tax Settings</div>
-                      <div class="settings-tax-country" id="settings-tax-country"></div>
+                      <button type="button" class="settings-tax-country" id="settings-tax-country" aria-haspopup="dialog" aria-controls="context-sheet"></button>
                       <div class="settings-tax-currency" id="settings-tax-currency"></div>
                     </div>
                   </li>
@@ -1285,7 +1318,7 @@
              </div>
             </div>
           </div>
-          <div class="sheet-modal salary-sheet context-sheet" data-backdrop="true" data-swipe-to-close="true">
+          <div class="sheet-modal salary-sheet context-sheet" data-backdrop="true" data-swipe-to-close="true" id="context-sheet">
             <div class="sheet-modal-inner">
               <div class="sheet-swipe-handle" aria-hidden="true"></div>
               <div class="sheet-header">
@@ -1318,6 +1351,7 @@
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>
                     </div>
                     <p class="currency-note" id="calculator-currency-note" role="status" aria-live="polite"></p>
+                    <button type="button" class="button button-outline fx-retry-button" id="calculator-fx-retry" hidden>↻</button>
                   </div>
                   <div class="context-block">
                     <div class="context-block-title" id="lbl-taxYear">Tax year</div>
@@ -1328,6 +1362,7 @@
                   </div>
                   <div class="context-block">
                     <div class="context-block-title" id="context-country-label"></div>
+                    <div class="country-search"><input id="context-country-search" type="search" autocomplete="off" placeholder="Select country" aria-label="Select country"></div>
                     <div class="list context-country-list">
                       <ul id="context-country-options"></ul>
                     </div>
@@ -1353,8 +1388,9 @@
                 <div class="sheet-heading"><strong id="compare-picker-title"></strong><span id="compare-picker-count"></span></div>
                 <a href="#" class="link sheet-close" id="compare-picker-done"></a>
               </div>
-              <div class="page-content sheet-content">
-                <div class="list list-strong list-dividers inset compare-country-list" id="compare-country-list"></div>
+                  <div class="page-content sheet-content">
+                    <div class="country-search"><input id="compare-country-search" type="search" autocomplete="off" placeholder="Select country" aria-label="Select countries"></div>
+                    <div class="list list-strong list-dividers inset compare-country-list" id="compare-country-list"></div>
               </div>
             </div>
           </div>
@@ -1581,6 +1617,8 @@
         li.querySelector('.context-country-button').addEventListener('click', event => {
           event.preventDefault();
           applyCountry(config.code);
+          $('context-country-search').value = '';
+          app.sheet.close('.context-sheet');
         });
         contextCountryOptions.appendChild(li);
       });
@@ -1812,9 +1850,22 @@
         return t[key];
       }
 
+      function filterContextCountryOptions() {
+        const query = $('context-country-search').value.trim().toLocaleLowerCase(currentLang);
+        let matches = 0;
+        document.querySelectorAll('#context-country-options li[data-context-country]').forEach(li => {
+          const code = li.dataset.contextCountry;
+          const searchable = `${getCountryLabel(code)} ${COUNTRIES[code].currency}`.toLocaleLowerCase(currentLang);
+          li.hidden = Boolean(query) && !searchable.includes(query);
+          if (!li.hidden) matches += 1;
+        });
+        $('context-country-options').parentElement.hidden = matches === 0;
+      }
+
       function syncSelectionLabels() {
         countryCurrent.textContent = `${getCountryFlag(currentCountry)} ${getCountryLabel(currentCountry)}`;
         $('settings-tax-country').textContent = countryCurrent.textContent;
+        $('settings-tax-country').setAttribute('aria-label', `${I18N[currentLang].selectCountry}: ${getCountryLabel(currentCountry)}`);
         $('settings-tax-currency').textContent = I18N[currentLang].taxSettingsCurrency.replace('{currency}', COUNTRIES[currentCountry].currency);
         if (typeof calculatorCurrencySelect !== 'undefined') calculatorCurrencySelect.value = calculatorCurrency;
         if (comparison && typeof comparisonCurrencySelect !== 'undefined') comparisonCurrencySelect.value = comparison.currency || COUNTRIES[comparison.countries[0]].currency;
@@ -1827,6 +1878,7 @@
         const taxYear = currentTaxYear || I18N[currentLang].taxYearUnavailable;
         $('context-summary').textContent = `${countryCurrent.textContent} · ${taxYear} · ${sourceModeCurrent.textContent} · ${inputPeriodCurrent.textContent}`;
         syncContextOptions();
+        filterContextCountryOptions();
       }
 
       function syncContextOptions() {
@@ -2093,6 +2145,10 @@
         document.querySelectorAll('#context-country-options [data-context-country]').forEach(button => {
           button.querySelector('.context-country-name').textContent = getCountryLabel(button.dataset.contextCountry);
         });
+        $('context-country-search').placeholder = t.selectCountry;
+        $('context-country-search').setAttribute('aria-label', t.selectCountry);
+        $('compare-country-search').placeholder = t.selectCountry;
+        $('compare-country-search').setAttribute('aria-label', t.selectCountries);
         inputPeriodSelect.value = ['hourly', 'daily', 'monthly', 'yearly'][inputPeriod];
         [...dependentsSelect.options].forEach(option => {
           const count = Number(option.value);
@@ -2497,6 +2553,9 @@
       }
       let fxSnapshot = readFxSnapshot() || { base: 'EUR', date: '', rates: { EUR: 1 }, provider: 'Frankfurter' };
       let calculatorFxSnapshot = null;
+      let fxRefreshFailed = false;
+      let fxRefreshing = false;
+      let compareCountrySearchQuery = '';
       function convertCurrency(amount, from, to, snapshot = fxSnapshot) {
         if (!Number.isFinite(amount) || !from || !to) return null;
         if (from === to) return amount;
@@ -2536,7 +2595,9 @@
         });
         select.value = currencyCodes.includes(selected) ? selected : 'EUR';
       }
-      async function refreshFxSnapshot() {
+      async function refreshFxSnapshot(force = false) {
+        if (fxRefreshing) return;
+        fxRefreshing = true;
         try {
           const response = await fetch(FX_ENDPOINT, { cache: 'no-store' });
           if (!response.ok) throw new Error(`FX request failed: ${response.status}`);
@@ -2550,16 +2611,22 @@
           const next = { base: 'EUR', date, rates, provider: 'Frankfurter' };
           if (!validFxSnapshot(next)) throw new Error('No valid FX rates received');
           fxSnapshot = next;
+          fxRefreshFailed = false;
           try { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(next)); } catch {}
-          if (!calculatorFxSnapshot || !calculatorFxSnapshot.date) recalc();
-          if (comparison && (!comparison.fxSnapshot || !comparison.fxSnapshot.date)) {
+          if (force) calculatorFxSnapshot = null;
+          if (force || !calculatorFxSnapshot || !calculatorFxSnapshot.date) recalc();
+          if (comparison && (force || !comparison.fxSnapshot || !comparison.fxSnapshot.date)) {
             comparison.fxSnapshot = next;
             renderScenarioUI();
           }
           updateCurrencyNotes();
         } catch (error) {
+          fxRefreshFailed = true;
           console.warn('Reference exchange rates unavailable; using cached rates if available.', error);
           updateCurrencyNotes();
+        } finally {
+          fxRefreshing = false;
+          document.querySelectorAll('.fx-retry-button').forEach(button => { button.disabled = false; });
         }
       }
       function updateCurrencyNotes() {
@@ -2567,10 +2634,24 @@
         const snapshot = calculatorFxSnapshot || fxSnapshot;
         const date = snapshot?.date || '—';
         const localCurrency = COUNTRIES[currentCountry].currency;
-        $('calculator-currency-note').textContent = calculatorCurrency === localCurrency
-          ? t.calculatorLocalCurrencyNote.replace('{currency}', localCurrency)
-          : t.calculatorFxNote.replace('{local}', localCurrency).replace('{currency}', calculatorCurrency).replace('{date}', date);
-        if (comparison) $('compare-note').textContent = `${t.compareCurrencyNote} ${t.fxRateDate.replace('{date}', (comparison.fxSnapshot || fxSnapshot)?.date || '—')}`;
+        $('calculator-currency-note').textContent = fxRefreshFailed && !snapshot?.date
+          ? t.fxRateUnavailable
+          : calculatorCurrency === localCurrency
+            ? t.calculatorLocalCurrencyNote.replace('{currency}', localCurrency)
+            : t.calculatorFxNote.replace('{local}', localCurrency).replace('{currency}', calculatorCurrency).replace('{date}', date);
+        document.querySelectorAll('.fx-retry-button').forEach(button => {
+          button.hidden = !fxRefreshFailed && !button.hasAttribute('data-always-retry');
+          button.disabled = fxRefreshing;
+          button.textContent = '↻';
+          button.setAttribute('aria-label', t.fxRateUnavailable);
+          button.title = t.fxRateUnavailable;
+        });
+        if (comparison) {
+          const comparisonSnapshot = comparison.fxSnapshot || fxSnapshot;
+          $('compare-note').textContent = fxRefreshFailed && !comparisonSnapshot?.date
+            ? t.fxRateUnavailable
+            : `${t.compareCurrencyNote} ${t.fxRateDate.replace('{date}', comparisonSnapshot?.date || '—')}`;
+        }
       }
 
       function snapshotSettings(countries) {
@@ -3113,6 +3194,10 @@
         $('compare-add-label').textContent = t.addCountry;
         $('open-country-picker').setAttribute('aria-label', t.addCountry);
         $('compare-picker-title').textContent = t.selectCountries;
+        $('compare-country-search').placeholder = t.selectCountry;
+        $('compare-country-search').setAttribute('aria-label', t.selectCountries);
+        $('context-country-search').placeholder = t.selectCountry;
+        $('context-country-search').setAttribute('aria-label', t.selectCountry);
         $('country-adjustment-done').textContent = t.done;
         $('country-adjustment-empty').textContent = t.noQuickAdjustments;
         $('compare-picker-done').textContent = t.done;
@@ -3147,6 +3232,7 @@
         renderComparePicker();
         renderCompareBaseSheet();
         renderComparisonResults();
+        updateCurrencyNotes();
       }
 
       function renderComparisonResults() {
@@ -3156,6 +3242,17 @@
         results.replaceChildren();
         if (!comparison.countries.length) {
           results.appendChild(scenarioElement('p', t.chooseCountries, 'scenario-message'));
+          return;
+        }
+        if (!(comparison.amount > 0)) {
+          const empty = scenarioElement('div', undefined, 'compare-empty-state');
+          empty.setAttribute('role', 'status');
+          empty.appendChild(scenarioElement('strong', t.enterAmount));
+          const setAmount = scenarioElement('button', t.baseAmount, 'button button-fill');
+          setAmount.type = 'button';
+          setAmount.addEventListener('click', () => app.sheet.open('.compare-base-sheet'));
+          empty.appendChild(setAmount);
+          results.appendChild(empty);
           return;
         }
         const ranked = comparison.countries.map(code => ({ code, result: calculateComparison(code) }))
@@ -3180,7 +3277,11 @@
             if (result.unavailable) {
               const message = scenarioElement('p', t.fxRateUnavailable, 'compare-fx-unavailable');
               const content = scenarioElement('div', undefined, 'card-content card-content-padding compare-card-body');
-              content.append(scenarioElement('div', `${getCountryFlag(code)} ${getCountryLabel(code)}`, 'compare-country-name'), message);
+              const retry = scenarioElement('button', '↻', 'button button-outline fx-retry-button');
+              retry.type = 'button';
+              retry.setAttribute('data-always-retry', '');
+              retry.setAttribute('aria-label', t.fxRateUnavailable);
+              content.append(scenarioElement('div', `${getCountryFlag(code)} ${getCountryLabel(code)}`, 'compare-country-name'), message, retry);
               card.appendChild(content);
               results.appendChild(card);
               return;
@@ -3263,10 +3364,15 @@
         const availableCountries = VALID_COUNTRIES.filter(code =>
           (!comparison.taxYear || Object.hasOwn(COUNTRIES[code].taxData.years, comparison.taxYear)));
         $('compare-picker-count').textContent = `${comparison.countries.length} ${t.selectedCountries.replace('{available}', availableCountries.length)}`;
+        const search = $('compare-country-search');
+        search.value = compareCountrySearchQuery;
+        const query = compareCountrySearchQuery.trim().toLocaleLowerCase(currentLang);
+        const filteredCountries = availableCountries.filter(code =>
+          `${getCountryLabel(code)} ${COUNTRIES[code].currency}`.toLocaleLowerCase(currentLang).includes(query));
         const list = $('compare-country-list');
         list.replaceChildren();
         const ul = document.createElement('ul');
-        availableCountries.forEach(code => {
+        filteredCountries.forEach(code => {
           const label = scenarioElement('label', undefined, 'item-checkbox item-content');
           const checkbox = document.createElement('input');
           checkbox.type = 'checkbox';
@@ -3282,6 +3388,7 @@
           const checkboxIcon = scenarioElement('i', undefined, 'icon icon-checkbox');
           const inner = scenarioElement('div', undefined, 'item-inner');
           inner.appendChild(scenarioElement('div', `${getCountryFlag(code)} ${getCountryLabel(code)}`, 'item-title'));
+          inner.appendChild(scenarioElement('div', COUNTRIES[code].currency, 'compare-country-currency'));
           label.append(checkbox, checkboxIcon, inner);
           ul.appendChild(label);
         });
@@ -3470,7 +3577,17 @@
         container.replaceChildren();
         const visible = savedScenarios.filter(item => item.type === savedScenarioType);
         if (!visible.length) {
-          container.appendChild(scenarioElement('p', t.nothingSaved, 'scenario-message'));
+          const empty = scenarioElement('div', undefined, 'saved-empty-state');
+          empty.appendChild(scenarioElement('p', t.nothingSaved, 'scenario-message'));
+          const actions = scenarioElement('div', undefined, 'saved-empty-actions');
+          [[t.tabCalculator, '#tab-calculator'], [t.compare, '#tab-compare']].forEach(([label, target]) => {
+            const button = scenarioElement('button', label, 'button button-outline');
+            button.type = 'button';
+            button.addEventListener('click', () => app.tab.show(target));
+            actions.appendChild(button);
+          });
+          empty.appendChild(actions);
+          container.appendChild(empty);
           return;
         }
         visible.forEach(item => {
@@ -3632,8 +3749,27 @@
 
       $('open-country-picker').addEventListener('click', () => {
         if (!comparison) useCalculatorForComparison();
+        compareCountrySearchQuery = '';
+        $('compare-country-search').value = '';
         renderComparePicker();
         app.sheet.open('.compare-country-sheet');
+      });
+      $('settings-tax-country').addEventListener('click', () => {
+        $('context-country-search').value = '';
+        filterContextCountryOptions();
+        app.sheet.open('.context-sheet');
+        setTimeout(() => $('context-country-label').scrollIntoView({ block: 'start' }), 100);
+      });
+      $('context-country-search').addEventListener('input', filterContextCountryOptions);
+      $('compare-country-search').addEventListener('input', event => {
+        compareCountrySearchQuery = event.target.value;
+        renderComparePicker();
+      });
+      document.addEventListener('click', event => {
+        const retry = event.target.closest('.fx-retry-button');
+        if (!retry) return;
+        event.preventDefault();
+        refreshFxSnapshot(true);
       });
       $('open-compare-base').addEventListener('click', () => {
         if (!comparison) useCalculatorForComparison();
@@ -3688,7 +3824,8 @@
         const convertedInput = convertCalculatorInputValue(sourceInput.value, previousCurrency, nextCurrency, fxSnapshot);
         if (convertedInput === null) {
           calculatorCurrencySelect.value = previousCurrency;
-          $('calculator-currency-note').textContent = I18N[currentLang].fxRateUnavailable;
+          fxRefreshFailed = true;
+          updateCurrencyNotes();
           return;
         }
         calculatorCurrency = nextCurrency;
@@ -3711,7 +3848,8 @@
         if (convertedAmount === null) {
           comparisonCurrencySelect.value = previousCurrency;
           $('compare-base-currency').textContent = previousCurrency;
-          $('compare-note').textContent = I18N[currentLang].fxRateUnavailable;
+          fxRefreshFailed = true;
+          updateCurrencyNotes();
           return;
         }
         comparison.amount = convertedAmount;
