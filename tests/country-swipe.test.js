@@ -83,7 +83,10 @@ test('tax settings country label follows the selected country and language', () 
   const start = html.indexOf('      function syncSelectionLabels() {');
   const end = html.indexOf('      function updateSalaryPresets()', start);
   assert.ok(start !== -1 && end !== -1);
-  const elements = { 'settings-tax-country': {}, 'settings-tax-currency': {}, 'context-summary': {} };
+  const elements = {
+    'settings-tax-country': { setAttribute(name, value) { this[name] = value; } },
+    'settings-tax-currency': {}, 'context-summary': {},
+  };
   const context = {
     countryCurrent: {}, sourceModeCurrent: {}, inputPeriodCurrent: {}, langCurrent: {},
     currentCountry: 'lv', currentLang: 'en', currentTaxYear: '2026', lastEdited: 'gross', inputPeriod: 2,
@@ -91,6 +94,7 @@ test('tax settings country label follows the selected country and language', () 
     calculatorCurrency: 'EUR', calculatorCurrencySelect: { value: 'EUR' }, comparison: null,
     I18N: { en: { periodMonthly: 'Monthly', taxYearUnavailable: 'No verified year', taxSettingsCurrency: 'Local tax currency · {currency}' }, de: { periodMonthly: 'Monatlich', taxSettingsCurrency: 'Lokale Steuerwährung · {currency}' } },
     document: { querySelectorAll: () => [] },
+    filterContextCountryOptions: () => {},
     $: id => elements[id],
     getCountryFlag: country => country.toUpperCase(),
     getCountryLabel: country => ({ en: { lv: 'Latvia', de: 'Germany' }, de: { lv: 'Lettland', de: 'Deutschland' } })[context.currentLang][country],

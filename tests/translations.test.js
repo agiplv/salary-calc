@@ -148,3 +148,33 @@ test('Latvian and Russian comparison currency copy is translated and has no obso
     assert.doesNotMatch(translations[language].chooseCountries, /5/);
   }
 });
+
+test('country pickers search localized names and currency codes and expose local currency', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function filterContextCountryOptions\(\)[\s\S]*?getCountryLabel\(code\).*?COUNTRIES\[code\]\.currency/);
+  assert.match(html, /compareCountrySearchQuery[\s\S]*?getCountryLabel\(code\).*?COUNTRIES\[code\]\.currency/);
+  assert.match(html, /scenarioElement\('div', COUNTRIES\[code\]\.currency, 'compare-country-currency'\)/);
+  assert.match(html, /settings-tax-country'\)\.addEventListener\('click'/);
+});
+
+test('Saved empty state offers direct Calculator and Compare navigation', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function renderSavedScenarios\(\)[\s\S]*?saved-empty-state/);
+  assert.match(html, /\[\[t\.tabCalculator, '#tab-calculator'\], \[t\.compare, '#tab-compare'\]\]/);
+  assert.match(html, /app\.tab\.show\(target\)/);
+});
+
+test('mobile Sankey view includes a downward cue for chart continuation', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /@media \(max-width: 600px\)\s*\{\s*#breakdown-flow-svg::after\s*\{\s*content: '↓'/);
+});
+
+test('FX retry forces refresh, disables while active, and preserves last-rate date context', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function refreshFxSnapshot\(force = false\)/);
+  assert.match(html, /if \(force\) calculatorFxSnapshot = null/);
+  assert.match(html, /if \(force \|\| !calculatorFxSnapshot \|\| !calculatorFxSnapshot\.date\) recalc\(\)/);
+  assert.match(html, /button\.disabled = fxRefreshing/);
+  assert.match(html, /refreshFxSnapshot\(true\)/);
+  assert.match(html, /fxRateDate\.replace\('\{date\}'/);
+});
